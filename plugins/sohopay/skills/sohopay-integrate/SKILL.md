@@ -16,7 +16,8 @@ Activate **one** row. Do not load the others. Do not plan.
 | Staging / `https://staging.sohopay.xyz/install` | `sohopay-setup-staging` |
 | Sandbox read-only / `https://sandbox.mcp.sohopay.xyz/mcp` | `sohopay-setup-sandbox` |
 | ChatGPT official setup (`https://mcp.sohopay.xyz/mcp`) | `sohopay-chatgpt-connect` |
-| ChatGPT Sandbox read-only setup (`https://sandbox.mcp.sohopay.xyz/mcp`) | `sohopay-chatgpt-connect-sandbox` |
+| ChatGPT Sandbox availability status (`https://sandbox.mcp.sohopay.xyz/mcp`) | `sohopay-chatgpt-connect-sandbox` |
+| ChatGPT Sandbox internal developer custom-MCP testing ONLY | `sohopay-chatgpt-dev-test-sandbox` |
 | Instinct (`instinct.com`) Sandbox read-only via Vault | `sohopay-instinct-connect-sandbox` |
 | Connect MCP | `sohopay-mcp-connect` |
 | Staging MCP | `sohopay-mcp-connect-staging` |

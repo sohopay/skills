@@ -288,15 +288,28 @@ const chatgptProd = readFileSync(join(ROOT, 'chatgpt-connect.md'), 'utf8');
 if (!/https:\/\/mcp\.sohopay\.xyz\/mcp/.test(chatgptProd) || !/get_context/.test(chatgptProd)) {
   fail('chatgpt-connect.md must document production MCP URL and get_context');
 }
+if (/Add custom MCP server/i.test(chatgptProd)) {
+  fail('chatgpt-connect.md must NEVER instruct consumers to manually add a custom MCP server');
+}
 if (/plugin_asdk_app_6ae704ae61e0819191b56bbbf4e3b243/.test(chatgptProd)) {
   fail('chatgpt-connect.md must NEVER contain a Versine plugin ID');
 }
 const chatgptSandbox = readFileSync(join(ROOT, 'chatgpt-connect-sandbox.md'), 'utf8');
-if (!/https:\/\/sandbox\.mcp\.sohopay\.xyz\/mcp/.test(chatgptSandbox) || !/session:read/.test(chatgptSandbox) || !/get_context/.test(chatgptSandbox)) {
-  fail('chatgpt-connect-sandbox.md must document sandbox MCP URL, session:read, and get_context');
+if (!/https:\/\/sandbox\.mcp\.sohopay\.xyz\/mcp/.test(chatgptSandbox) || !/ChatGPT integration not yet available/i.test(chatgptSandbox)) {
+  fail('chatgpt-connect-sandbox.md must document sandbox isolation and honest unavailable status');
+}
+if (/Add custom MCP server/i.test(chatgptSandbox)) {
+  fail('chatgpt-connect-sandbox.md must NEVER instruct consumers to manually add a custom MCP server');
 }
 if (/plugin_asdk_app_6ae704ae61e0819191b56bbbf4e3b243/.test(chatgptSandbox)) {
   fail('chatgpt-connect-sandbox.md must NEVER contain a Versine plugin ID');
+}
+const chatgptDevTest = readFileSync(join(ROOT, 'chatgpt-dev-test-sandbox.md'), 'utf8');
+if (!/INTERNAL DEVELOPER TESTING ONLY/.test(chatgptDevTest) || !/https:\/\/sandbox\.mcp\.sohopay\.xyz\/mcp/.test(chatgptDevTest) || !/session:read/.test(chatgptDevTest) || !/get_context/.test(chatgptDevTest)) {
+  fail('chatgpt-dev-test-sandbox.md must be explicitly marked INTERNAL DEVELOPER TESTING ONLY and pin sandbox MCP URL, session:read, and get_context');
+}
+if (/plugin_asdk_app_6ae704ae61e0819191b56bbbf4e3b243/.test(chatgptDevTest)) {
+  fail('chatgpt-dev-test-sandbox.md must NEVER contain a Versine plugin ID');
 }
 const chatgptPluginManifestPath = join(ROOT, 'plugins/chatgpt-sohopay/plugin.json');
 const chatgptPluginMcpPath = join(ROOT, 'plugins/chatgpt-sohopay/mcp.json');

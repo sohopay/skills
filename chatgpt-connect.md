@@ -7,24 +7,26 @@
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
 SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
-# Skill: sohopay-chatgpt-connect
+# Skill: Connect SohoPay in ChatGPT
 
 **Substitute SKILLS_BASE into every fetch URL below** — replace `{SKILLS_BASE}` with the value on the line above before running any `curl`.
 
 # Connect SohoPay in ChatGPT
 
-**Environment:** SohoPay Production (`https://mcp.sohopay.xyz/mcp`). Sandbox read-only testing uses `{SKILLS_BASE}/chatgpt-connect-sandbox.md` and must not be mixed with production.
+**Status:** **ChatGPT integration not yet available.**
+
+**Environment:** SohoPay Production (`https://mcp.sohopay.xyz/mcp`). Sandbox (`https://sandbox.mcp.sohopay.xyz/mcp`) and Staging (`https://staging.mcp.sohopay.xyz/mcp`) are strictly isolated and must never be mixed with Production.
 
 ## Current Directory Availability
 
-- **Status:** Pending OpenAI Plugin Directory publication.
+- **OpenAI Plugin Directory status:** Pending production endpoint deployment and OpenAI Plugin Directory publication.
 - **Assigned SohoPay plugin ID:** None published yet. Do **not** invent a plugin ID or substitute another provider's ID.
 - **Consumer rule:** End users must **not** be instructed to manually configure a custom MCP server URL.
 
 Until SohoPay is approved and published in the OpenAI Plugin Directory:
 
 1. Check whether an official SohoPay integration is available in this ChatGPT account.
-2. If SohoPay is **not** yet available in the directory or active tools, report clearly that SohoPay is pending OpenAI Plugin Directory publication and stop without making any account or payment changes.
+2. If SohoPay is **not** yet available in the directory or active tools, report clearly that the official SohoPay ChatGPT integration is not yet available and stop without making any account or payment changes.
 3. Never ask the user to paste passwords, SMS/email OTP codes, API keys, or access tokens into chat.
 
 ## Once Published (Native Connection Flow)

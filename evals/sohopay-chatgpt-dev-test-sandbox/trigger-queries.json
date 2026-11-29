@@ -1,0 +1,26 @@
+[
+  {
+    "query": "Internal developer test: how do I verify sandbox.mcp.sohopay.xyz with a custom MCP server in ChatGPT web?",
+    "should_trigger": true
+  },
+  {
+    "query": "As a SohoPay engineer, give me the private ChatGPT web custom MCP developer testing steps for sandbox.",
+    "should_trigger": true
+  },
+  {
+    "query": "How do I test SohoPay Sandbox OAuth and get_context in an internal ChatGPT web workspace?",
+    "should_trigger": true
+  },
+  {
+    "query": "Internal dev checklist for testing sandbox.mcp.sohopay.xyz custom MCP revocation in ChatGPT web.",
+    "should_trigger": true
+  },
+  {
+    "query": "I am a SohoPay customer. Connect my SohoPay account in ChatGPT.",
+    "should_trigger": false
+  },
+  {
+    "query": "Pay a merchant over HTTP 402 using x402.",
+    "should_trigger": false
+  }
+]
