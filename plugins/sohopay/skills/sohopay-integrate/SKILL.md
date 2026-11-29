@@ -14,8 +14,11 @@ Activate **one** row. Do not load the others. Do not plan.
 |--------|-------|
 | Set up / `https://sohopay.xyz/install` | `sohopay-setup` |
 | Staging / `https://staging.sohopay.xyz/install` | `sohopay-setup-staging` |
+| Sandbox read-only / `https://sandbox.mcp.sohopay.xyz/mcp` | `sohopay-setup-sandbox` |
+| Instinct (`instinct.com`) Sandbox read-only via Vault | `sohopay-instinct-connect-sandbox` |
 | Connect MCP | `sohopay-mcp-connect` |
 | Staging MCP | `sohopay-mcp-connect-staging` |
+| Sandbox read-only MCP | `sohopay-mcp-connect-sandbox` |
 | Onboard / wallet proof / workload key / agent grant | `sohopay-onboard` |
 | Operate (human-direct) | `sohopay-human-direct` |
 | HTTP 402 / pay / VOUCHER_ISSUED | `sohopay-x402` |

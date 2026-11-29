@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "sohopay": {
+      "transport": "streamable-http",
+      "url": "https://mcp.sohopay.xyz",
+      "auth": "oauth"
+    }
+  }
+}

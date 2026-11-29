@@ -1,0 +1,18 @@
+[
+  {
+    "query": "Register the SohoPay sandbox MCP connector at https://sandbox.mcp.sohopay.xyz/mcp with OAuth",
+    "should_trigger": true
+  },
+  {
+    "query": "Connect Claude.ai or ChatGPT to SohoPay sandbox MCP with session:read",
+    "should_trigger": true
+  },
+  {
+    "query": "Connect to production SohoPay MCP at https://mcp.sohopay.xyz",
+    "should_trigger": false
+  },
+  {
+    "query": "Repay my SohoPay credit balance",
+    "should_trigger": false
+  }
+]

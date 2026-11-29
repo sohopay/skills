@@ -121,16 +121,26 @@ hermes mcp login {MCP_SERVER_ID}
 
 Or add it in one step with `hermes mcp add {MCP_SERVER_ID} --url {MCP_URL} --auth oauth`. On first connect Hermes opens a browser for approval and caches the token under `~/.hermes/mcp-tokens/`.
 
-**ChatGPT** — configured in ChatGPT's own settings, not a CLI or config file. **Creating** a connector is **web-only** (do it at `https://chatgpt.com`); once created, your ChatGPT **desktop app uses it** too. Requires a **paid plan** (Plus, Pro, Business, Enterprise, or Edu) with **Developer Mode**; not available on Free.
+**Claude.ai (web, desktop, and mobile)** - configured in Claude's remote Connectors settings, NOT with `claude mcp add` CLI commands. Never apply Claude Code CLI instructions to Claude.ai or Claude mobile.
 
-1. At `https://chatgpt.com`, enable **Developer Mode**. As of 2026-08 it is under Settings → Apps/Connectors → Advanced settings, but ChatGPT's menu labels shift between releases — if the path differs, look for "Developer Mode" / "Connectors" under **Settings**. On Business/Enterprise workspaces an admin must first allow custom connectors in workspace settings.
-2. Open **Settings → Connectors → Create** and set:
-   - **Name:** `SohoPay` (production) or `SohoPay Staging` (staging)
+1. Open **Settings -> Connectors -> Add custom connector** (or visit `https://claude.ai/customize/connectors` on web). Requires an eligible Claude plan/workspace where custom remote MCP connectors are enabled.
+2. Set:
+   - **Name:** `SohoPay` (production), `SohoPay Staging` (staging), or `SohoPay Sandbox` (sandbox read-only)
+   - **Remote MCP server URL:** `{MCP_URL}`
+3. Click **Connect** so Claude itself initiates Dynamic Client Registration (or client metadata discovery), PKCE (`S256`), and OAuth 2.1 consent in the browser. Never assemble an `/authorize` URL manually.
+4. Approve the requested scope (`session:read` on sandbox read-only), return to Claude, confirm the connector is enabled in the active conversation's tools menu, and run `get_context` once to verify the read. If tools appear stale after a server update, reconnect or refresh the connector in Claude Settings.
+
+**ChatGPT** - configured in ChatGPT's own settings, not a CLI or config file. **Creating** a custom MCP connector is **web-only** (do it at `https://chatgpt.com`); once created and authorized, verify availability in the specific target client and conversation (do not assume mobile compatibility or public directory listing without checking). Requires an eligible **paid plan** (Plus, Pro, Business, Enterprise, or Edu) with **Developer Mode** / custom connectors enabled; not available on Free.
+
+1. At `https://chatgpt.com`, enable **Developer Mode** under Settings -> Apps/Connectors -> Advanced settings (exact menu labels shift between releases). On Business/Enterprise workspaces, an admin must allow custom MCP connectors first.
+2. Open **Settings -> Apps/Connectors -> Create** and set:
+   - **Name:** `SohoPay` (production), `SohoPay Staging` (staging), or `SohoPay Sandbox` (sandbox read-only)
    - **MCP server URL:** `{MCP_URL}`
    - **Authentication:** `OAuth`
-3. On first use ChatGPT opens a browser consent page — approve it to complete the OAuth flow. Then select the connector from the chat's tools menu (web or desktop app) to use its tools.
+3. Let ChatGPT start OAuth 2.1 + PKCE and open the SohoPay consent page. Approve the requested scope (`session:read` on sandbox read-only).
+4. After consent completes, open the connector settings and **refresh approved tool definitions** if `get_context` is missing or stale. Then explicitly select the SohoPay connector in the active conversation's tools menu and call `get_context` once to verify.
 
-ChatGPT connectors are **remote-only** (no local `sohopay-mcp-server`) and support **OAuth or no-auth only** — there is no static-header option, so the headless token fallback below does not apply to ChatGPT. Pass `idempotency_key` in tool arguments on every write.
+ChatGPT connectors are **remote-only** (no local `sohopay-mcp-server`) and support **OAuth or no-auth only** - there is no static-header option, so the headless token fallback below does not apply to ChatGPT. Pass `idempotency_key` in tool arguments on every write (not needed for read-only `get_context`).
 
 ### Headless / CI fallback (no browser)
 

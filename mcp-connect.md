@@ -19,10 +19,11 @@ Execute the hosted path. Do not plan. Local MCP setup is currently not available
 
 | Environment | `{API_BASE}` | `{MCP_URL}` | `{MCP_ORIGIN}` | `{MCP_SERVER_ID}` | `{BORROWER_PORTAL_URL}` |
 |-------------|--------------|-------------|----------------|-------------------|--------------------------|
-| **Production** | `https://api.sohopay.xyz` | `https://mcp.sohopay.xyz` | `https://mcp.sohopay.xyz` | `sohopay` | — (no portal yet; skip the dashboard suggestion) |
+| **Production** | `https://api.sohopay.xyz` | `https://mcp.sohopay.xyz` | `https://mcp.sohopay.xyz` | `sohopay` | - (no portal yet; skip the dashboard suggestion) |
 | **Staging** | `https://staging.api.sohopay.xyz` | `https://staging.mcp.sohopay.xyz/mcp` | `https://staging.mcp.sohopay.xyz` | `sohopay-staging` | `https://staging.borrower.sohopay.xyz/` |
+| **Sandbox (read-only)** | `https://sandbox.api.sohopay.xyz` | `https://sandbox.mcp.sohopay.xyz/mcp` | `https://sandbox.mcp.sohopay.xyz` | `sohopay-sandbox` | - (read-only `session:read` verification; `get_context` / `whoami` only) |
 
-Do not mix production and staging hosts. Staging stub: `{SKILLS_BASE}/mcp-connect-staging.md`.
+Do not mix production, staging, and sandbox hosts. Staging stub: `{SKILLS_BASE}/mcp-connect-staging.md`. Sandbox read-only stub: `{SKILLS_BASE}/mcp-connect-sandbox.md`.
 
 MCP never moves money. Read live `tools/list`. Cursor/ChatGPT: pass `idempotency_key` on writes — `{SKILLS_BASE}/idempotency.md`.
 
@@ -32,11 +33,11 @@ After login, onboarding handoffs use the same browser rules — see the "Browser
 - **Hosted (the only available path, no Node):** per-harness OAuth — [references/harnesses.md](#hosted-reference-harnesses)
 - **Local MCP** is currently not available. Do not clone or run `sohopay-mcp-server`. A 404 from that private repo is expected and is not a failed check. Details: [references/local-server.md](#hosted-reference-local-server)
 
-Smoke: `curl -fsSL {MCP_ORIGIN}/health` then a read-only MCP tool (`whoami` or `get_borrower_status`). Unauthenticated `tools/list` must be `401` + `WWW-Authenticate: Bearer`.
+Smoke: `curl -fsSL {MCP_ORIGIN}/health` then a read-only MCP tool (`get_context` or `whoami`). An unauthenticated `GET` or `POST` to `{MCP_URL}` returns `401` + `WWW-Authenticate: Bearer` with `resource_metadata` - that is normal RFC 9728 OAuth 2.1 discovery, not a server outage.
 
 `Mcp-Session-Id` is MCP transport, not SohoPay `session_id`.
 
-Next: **sohopay-human-direct** (`{SKILLS_BASE}/human-direct-flow.md`) or **sohopay-onboard** (`{SKILLS_BASE}/borrower-onboard.md`).
+For sandbox read-only verification (`session:read`), stop after one verified `get_context` call; do not run full onboarding or spending setup. For full production/staging operation, next: **sohopay-human-direct** (`{SKILLS_BASE}/human-direct-flow.md`) or **sohopay-onboard** (`{SKILLS_BASE}/borrower-onboard.md`).
 
 ---
 
@@ -171,16 +172,26 @@ hermes mcp login {MCP_SERVER_ID}
 
 Or add it in one step with `hermes mcp add {MCP_SERVER_ID} --url {MCP_URL} --auth oauth`. On first connect Hermes opens a browser for approval and caches the token under `~/.hermes/mcp-tokens/`.
 
-**ChatGPT** — configured in ChatGPT's own settings, not a CLI or config file. **Creating** a connector is **web-only** (do it at `https://chatgpt.com`); once created, your ChatGPT **desktop app uses it** too. Requires a **paid plan** (Plus, Pro, Business, Enterprise, or Edu) with **Developer Mode**; not available on Free.
+**Claude.ai (web, desktop, and mobile)** - configured in Claude's remote Connectors settings, NOT with `claude mcp add` CLI commands. Never apply Claude Code CLI instructions to Claude.ai or Claude mobile.
 
-1. At `https://chatgpt.com`, enable **Developer Mode**. As of 2026-08 it is under Settings → Apps/Connectors → Advanced settings, but ChatGPT's menu labels shift between releases — if the path differs, look for "Developer Mode" / "Connectors" under **Settings**. On Business/Enterprise workspaces an admin must first allow custom connectors in workspace settings.
-2. Open **Settings → Connectors → Create** and set:
-   - **Name:** `SohoPay` (production) or `SohoPay Staging` (staging)
+1. Open **Settings -> Connectors -> Add custom connector** (or visit `https://claude.ai/customize/connectors` on web). Requires an eligible Claude plan/workspace where custom remote MCP connectors are enabled.
+2. Set:
+   - **Name:** `SohoPay` (production), `SohoPay Staging` (staging), or `SohoPay Sandbox` (sandbox read-only)
+   - **Remote MCP server URL:** `{MCP_URL}`
+3. Click **Connect** so Claude itself initiates Dynamic Client Registration (or client metadata discovery), PKCE (`S256`), and OAuth 2.1 consent in the browser. Never assemble an `/authorize` URL manually.
+4. Approve the requested scope (`session:read` on sandbox read-only), return to Claude, confirm the connector is enabled in the active conversation's tools menu, and run `get_context` once to verify the read. If tools appear stale after a server update, reconnect or refresh the connector in Claude Settings.
+
+**ChatGPT** - configured in ChatGPT's own settings, not a CLI or config file. **Creating** a custom MCP connector is **web-only** (do it at `https://chatgpt.com`); once created and authorized, verify availability in the specific target client and conversation (do not assume mobile compatibility or public directory listing without checking). Requires an eligible **paid plan** (Plus, Pro, Business, Enterprise, or Edu) with **Developer Mode** / custom connectors enabled; not available on Free.
+
+1. At `https://chatgpt.com`, enable **Developer Mode** under Settings -> Apps/Connectors -> Advanced settings (exact menu labels shift between releases). On Business/Enterprise workspaces, an admin must allow custom MCP connectors first.
+2. Open **Settings -> Apps/Connectors -> Create** and set:
+   - **Name:** `SohoPay` (production), `SohoPay Staging` (staging), or `SohoPay Sandbox` (sandbox read-only)
    - **MCP server URL:** `{MCP_URL}`
    - **Authentication:** `OAuth`
-3. On first use ChatGPT opens a browser consent page — approve it to complete the OAuth flow. Then select the connector from the chat's tools menu (web or desktop app) to use its tools.
+3. Let ChatGPT start OAuth 2.1 + PKCE and open the SohoPay consent page. Approve the requested scope (`session:read` on sandbox read-only).
+4. After consent completes, open the connector settings and **refresh approved tool definitions** if `get_context` is missing or stale. Then explicitly select the SohoPay connector in the active conversation's tools menu and call `get_context` once to verify.
 
-ChatGPT connectors are **remote-only** (no local `sohopay-mcp-server`) and support **OAuth or no-auth only** — there is no static-header option, so the headless token fallback below does not apply to ChatGPT. Pass `idempotency_key` in tool arguments on every write.
+ChatGPT connectors are **remote-only** (no local `sohopay-mcp-server`) and support **OAuth or no-auth only** - there is no static-header option, so the headless token fallback below does not apply to ChatGPT. Pass `idempotency_key` in tool arguments on every write (not needed for read-only `get_context`).
 
 ### Headless / CI fallback (no browser)
 

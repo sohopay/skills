@@ -15,8 +15,11 @@ export const HOSTED_BASE = 'https://agents.sohopay.xyz';
 export const HOSTED_SKILL_DIRS = [
   'sohopay-setup',
   'sohopay-setup-staging',
+  'sohopay-setup-sandbox',
+  'sohopay-instinct-connect-sandbox',
   'sohopay-mcp-connect',
   'sohopay-mcp-connect-staging',
+  'sohopay-mcp-connect-sandbox',
   'sohopay-onboard',
   'sohopay-handle',
   'sohopay-human-direct',

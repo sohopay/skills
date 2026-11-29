@@ -17,6 +17,18 @@
       "url": "https://agents.sohopay.xyz/skills/v1/setup-staging.md"
     },
     {
+      "name": "setup-sandbox",
+      "title": "SohoPay Agent Setup (Sandbox Read-Only)",
+      "description": "Connect to SohoPay Sandbox MCP in read-only mode (session:read) and verify one get_context read for an existing borrower. Use when connecting to sandbox.mcp.sohopay.xyz or sandbox read-only verification - not for production, staging, or spending onboarding.",
+      "url": "https://agents.sohopay.xyz/skills/v1/setup-sandbox.md"
+    },
+    {
+      "name": "instinct-connect-sandbox",
+      "title": "Connect Instinct (instinct.com) to SohoPay Sandbox (Read-Only)",
+      "description": "Connect a user's existing Instinct assistant (instinct.com) to SohoPay Sandbox in read-only mode using Instinct's Vault and a SohoPay-issued revocable read-only credential. Use when connecting Instinct (instinct.com) via Messages and Vault - not for ChatGPT/Claude OAuth MCP, Inkbox bots, or spending.",
+      "url": "https://agents.sohopay.xyz/skills/v1/instinct-connect-sandbox.md"
+    },
+    {
       "name": "mcp-connect",
       "title": "Connect to SohoPay MCP Server",
       "description": "Register hosted SohoPay MCP and complete OAuth. Use when connecting MCP, OAuth, or tools/list after setup — not for onboarding or payments.",
@@ -27,6 +39,12 @@
       "title": "Connect to SohoPay MCP Server (Staging)",
       "description": "Register sohopay-staging at staging.mcp.sohopay.xyz/mcp. Use when connecting staging MCP — not production.",
       "url": "https://agents.sohopay.xyz/skills/v1/mcp-connect-staging.md"
+    },
+    {
+      "name": "mcp-connect-sandbox",
+      "title": "Connect to SohoPay MCP Server (Sandbox Read-Only)",
+      "description": "Register sohopay-sandbox at https://sandbox.mcp.sohopay.xyz/mcp with OAuth scope session:read and verify one read-only get_context call. Use when connecting sandbox MCP in read-only mode - not for production, staging, or spending setup.",
+      "url": "https://agents.sohopay.xyz/skills/v1/mcp-connect-sandbox.md"
     },
     {
       "name": "borrower-onboard",
@@ -98,5 +116,6 @@
   "fullContext": "https://agents.sohopay.xyz/skills/v1/llms-full.txt",
   "mcpServer": "https://mcp.sohopay.xyz",
   "mcpServerStaging": "https://staging.mcp.sohopay.xyz/mcp",
+  "mcpServerSandbox": "https://sandbox.mcp.sohopay.xyz/mcp",
   "openApi": "https://api.sohopay.xyz/api/docs"
 }

@@ -1,0 +1,18 @@
+[
+  {
+    "query": "Connect my assistant to SohoPay sandbox in read-only mode using sandbox.mcp.sohopay.xyz",
+    "should_trigger": true
+  },
+  {
+    "query": "Verify my existing SohoPay sandbox borrower with session:read and get_context only",
+    "should_trigger": true
+  },
+  {
+    "query": "Set up https://sohopay.xyz/install for production x402 payments",
+    "should_trigger": false
+  },
+  {
+    "query": "Pay this HTTP 402 merchant invoice right now",
+    "should_trigger": false
+  }
+]

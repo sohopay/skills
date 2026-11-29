@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "name": "sohopay",
+  "display_name": "SohoPay",
+  "version": "0.1.0",
+  "description": "Connect ChatGPT to SohoPay's remote MCP server using OAuth 2.1 + PKCE to check borrower account context and explicitly authorized SohoPay workflows.",
+  "publisher": {
+    "name": "SohoPay",
+    "website": "https://sohopay.xyz",
+    "support_email": "support@sohopay.xyz"
+  },
+  "mcp": {
+    "transport": "streamable-http",
+    "url": "https://mcp.sohopay.xyz",
+    "auth": {
+      "type": "oauth2",
+      "pkce": "S256",
+      "discovery": "rfc9728-protected-resource-metadata"
+    }
+  },
+  "skills": [
+    "https://agents.sohopay.xyz/skills/v1/setup.md",
+    "https://agents.sohopay.xyz/skills/v1/mcp-connect.md",
+    "https://agents.sohopay.xyz/skills/v1/bootstrap.md"
+  ],
+  "distribution": {
+    "channel": "public-template",
+    "directory_submitted": false,
+    "directory_approved": false,
+    "mobile_verified": false,
+    "notes": "Private sandbox testing uses sandbox-testing.json (https://sandbox.mcp.sohopay.xyz/mcp, session:read) and is kept strictly separate from public publication."
+  },
+  "license": "Apache-2.0"
+}

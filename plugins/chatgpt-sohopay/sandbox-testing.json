@@ -1,0 +1,26 @@
+{
+  "channel": "private-sandbox-testing-only",
+  "do_not_publish_publicly": true,
+  "name": "SohoPay Sandbox (Read-Only)",
+  "mcp": {
+    "transport": "streamable-http",
+    "url": "https://sandbox.mcp.sohopay.xyz/mcp",
+    "authorization_server": "https://sandbox.api.sohopay.xyz",
+    "auth": {
+      "type": "oauth2",
+      "pkce": "S256",
+      "initial_scope": "session:read",
+      "expected_redirect_uris": [
+        "https://chatgpt.com/connector_platform_oauth_redirect"
+      ]
+    },
+    "permitted_tools": [
+      "get_context",
+      "whoami"
+    ]
+  },
+  "skills": [
+    "https://agents.sohopay.xyz/skills/v1/setup-sandbox.md",
+    "https://agents.sohopay.xyz/skills/v1/mcp-connect-sandbox.md"
+  ]
+}

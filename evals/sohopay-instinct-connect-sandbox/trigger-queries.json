@@ -1,0 +1,18 @@
+[
+  {
+    "query": "Connect my Instinct assistant at instinct.com to SohoPay Sandbox in read-only mode using Instinct Vault",
+    "should_trigger": true
+  },
+  {
+    "query": "Verify my SohoPay sandbox account from Instinct using a revocable sk_instinct_ro_ credential",
+    "should_trigger": true
+  },
+  {
+    "query": "Connect Claude.ai to SohoPay MCP over OAuth",
+    "should_trigger": false
+  },
+  {
+    "query": "Pay an HTTP 402 invoice right now",
+    "should_trigger": false
+  }
+]

@@ -13,6 +13,8 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
 Execute this checklist in order. Do not write a plan, recap, or load other SohoPay skills until a step names them.
 
+For **sandbox (read-only)** verification, load **sohopay-setup-sandbox** (`{SKILLS_BASE}/setup-sandbox.md`) instead and stop after one verified `get_context` call with `session:read` - do not run signer install, terminal registration, workload keys, or spending onboarding on the sandbox read-only path.
+
 For **staging**, first load **sohopay-setup-staging** (`{SKILLS_BASE}/setup-staging.md`) to pin the staging row, then run this checklist against those staging hosts — do not mix production and staging hosts. If you already arrived here from **sohopay-setup-staging** with the staging row pinned, continue the checklist below; do not loop back.
 
 CRITICAL: **sohopay-mcp-server** is the MCP runtime and **sohopay-backend** is the source of truth. Do not hold borrower private keys. MCP transports signatures only.
@@ -29,10 +31,10 @@ Browser consent and handoff pages (verbatim URLs, polling, harness limits): [ref
 
 - [ ] Step 1–2: harness + network-only prereqs — [references/prereqs.md](#hosted-reference-prereqs)
 - [ ] Step 3: sticky skills — **skip** unless asked — [references/sticky-install.md](#hosted-reference-sticky-install)
-- [ ] Signer, before MCP: if `sohopay-signer` is missing or older than the pin, run `npm i -g @sohopay/agent-signer@0.4.0` and continue. Do not stop, and do not ask the operator to reply. Never use `sudo` or change npm settings; stop if the install fails. ChatGPT skips the local signer. Details: [references/prereqs.md](#hosted-reference-prereqs)
-- [ ] Step 4: activate **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`). Hosted MCP origin — **production:** `https://mcp.sohopay.xyz`. **Staging path:** use the staging MCP origin pinned by **sohopay-setup-staging** (`https://staging.mcp.sohopay.xyz`), never the production host
-- [ ] Step 5: smoke the **hosted** connection — health + read-only `whoami` / `get_borrower_status`. Do not run `npm run smoke`. Local MCP setup is currently not available
-- [ ] Step 6: onboard until spendable credit — **sohopay-onboard** (`{SKILLS_BASE}/borrower-onboard.md`): one `get_context` step at a time until `purchasing_power.can_pay` is true. Do not wait for the first payment, and do not start one
+- [ ] Signer, before MCP (full onboarding / spending only): skip on read-only connection checks (`setup-sandbox.md`), ChatGPT, and Claude.ai web/mobile (no local signer). On local CLI/IDE full onboarding, if `sohopay-signer` is missing or older than the pin, run `npm i -g @sohopay/agent-signer@0.4.0` and continue. Do not stop, and do not ask the operator to reply. Never use `sudo` or change npm settings; stop if the install fails. Details: [references/prereqs.md](#hosted-reference-prereqs)
+- [ ] Step 4: activate **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`). Hosted MCP origin — **production:** `https://mcp.sohopay.xyz`. **Staging path:** use the staging MCP origin pinned by **sohopay-setup-staging** (`https://staging.mcp.sohopay.xyz`), never the production host. **Sandbox read-only path:** use `{SKILLS_BASE}/mcp-connect-sandbox.md` (`https://sandbox.mcp.sohopay.xyz/mcp`, `session:read`)
+- [ ] Step 5: smoke the **hosted** connection — health + read-only `get_context` / `whoami`. Treat an unauthenticated `401` + `WWW-Authenticate: Bearer` on `/mcp` as expected OAuth discovery, not an outage. Do not run `npm run smoke`. Local MCP setup is currently not available
+- [ ] Step 6 (only when full onboarding / spending was explicitly requested; skip for read-only connection checks): onboard until spendable credit — **sohopay-onboard** (`{SKILLS_BASE}/borrower-onboard.md`): one `get_context` step at a time until `purchasing_power.can_pay` is true. Do not wait for the first payment, and do not start one
 - [ ] Report — [references/report.md](#hosted-reference-report). Give it even when onboarding ended the turn on a blocker (`COMPLETE_PROFILE`, a status, or a borrower handoff)
 - [ ] Then operate via **sohopay-human-direct** (`{SKILLS_BASE}/human-direct-flow.md`). Load spend / x402 only when that checklist reaches them
 
@@ -124,11 +126,11 @@ For reproducibility, pin fetches to a commit SHA you have reviewed rather than a
 
 ## Step 1: Identify the harness
 
-The harness is **the agent environment actually executing this document** — not merely a tool installed on the machine. You most likely already know which you are: Claude Code, Cursor, Codex, Hermes, or the ChatGPT desktop app. **Start from that self-knowledge.**
+The harness is **the agent environment actually executing this document** - not merely a tool installed on the machine. You most likely already know which you are: Claude.ai (web/desktop/mobile), Claude Code CLI, ChatGPT (web/desktop), Cursor, Codex, or Hermes. **Start from that self-knowledge.**
 
-**Claude.ai chat is not Claude Code.** If you are running on claude.ai (web chat, a Claude Project, or the claude.ai sandbox), you are **not** a supported MCP client: there is no `claude mcp` config to write, and sandbox egress often blocks SohoPay hosts. **STOP**, report that to the operator, and tell them to re-run this setup from **Claude Code** on their machine.
+**Claude.ai (web/desktop/mobile) is a supported remote MCP host, distinct from Claude Code CLI.** Do **not** run `claude mcp add` CLI commands or look for local config files when running in Claude.ai or Claude mobile. Instead, have the operator connect SohoPay through Claude's **Settings -> Connectors -> Add custom connector** flow (or `https://claude.ai/customize/connectors`) using `{MCP_URL}`, complete OAuth consent in the browser, and enable the connector in the active conversation. Remote-only hosts (Claude.ai and ChatGPT) have no local `sohopay-signer` install; skip the local signer step.
 
-The probes below only detect *installed* CLIs, which can differ from the harness you are running in — e.g. the ChatGPT desktop app may find `claude` / `cursor` / `codex` installed alongside it without being any of them. Treat the output as a hint, not the answer:
+The probes below only detect *installed* CLIs, which can differ from the harness you are running in - e.g. the ChatGPT desktop app or Claude desktop may find `claude` / `cursor` / `codex` installed alongside it without being any of them. Treat the output as a hint, not the answer:
 
 ```bash
 command -v claude >/dev/null 2>&1 && echo "installed: claude"
@@ -137,16 +139,16 @@ command -v codex >/dev/null 2>&1 && echo "installed: codex"
 command -v hermes >/dev/null 2>&1 || test -d "$HOME/.hermes" && echo "installed: hermes"
 ```
 
-- If you know which harness you are, use that — even if the probes list other tools.
+- If you know which harness you are, use that - even if the probes list other tools.
 - Configure SohoPay for the harness the operator will actually **use it from**, not merely one that happens to be installed.
-- If your own identity and the probes disagree, if more than one plausible target exists, or if you have no CLI signal at all (e.g. the ChatGPT desktop app), **ask the operator which harness to configure SohoPay for and wait.** Record the answer; do not assume.
-- **GUI clients are not on `PATH` and will not appear above.** If you are running inside the **ChatGPT app** (a supported MCP client via Developer Mode connectors), the commands above detect only installed CLIs — ChatGPT itself won't show up. Treat `chatgpt` as the harness and follow its connector path in `mcp-connect.md`; do not pick a CLI you don't actually use.
+- If your own identity and the probes disagree, if more than one plausible target exists, or if you have no CLI signal at all (e.g. Claude.ai or the ChatGPT app), **ask the operator which harness to configure SohoPay for and wait.** Record the answer; do not assume.
+- **GUI and web clients are not on `PATH` and will not appear above.** If you are running inside **Claude.ai / Claude mobile** or **ChatGPT**, follow its remote connector path in `mcp-connect.md` (or `mcp-connect-sandbox.md` for sandbox read-only); do not pick a CLI you are not running in.
 
 ## Step 2: Check prerequisites
 
 Required for the default hosted path: **network access** (ability to fetch skill docs and reach the MCP origin). Do not install Node for its own sake, and do not run `node --version` except as part of the signer install below.
 
-When `sohopay-signer` is missing, or `sohopay-signer capabilities --output json` reports an `implementation_version` older than `0.4.0`, run this command yourself and continue the checklist in the same turn. Do not stop. Do not ask the operator to run it or to reply:
+**Skip local signer install** on sandbox read-only connections (`setup-sandbox.md`) and on remote-only hosts (ChatGPT, Claude.ai web/mobile). On local CLI/IDE full onboarding, when `sohopay-signer` is missing, or `sohopay-signer capabilities --output json` reports an `implementation_version` older than `0.4.0`, run this command yourself and continue the checklist in the same turn. Do not stop. Do not ask the operator to run it or to reply:
 
 ```bash
 npm i -g @sohopay/agent-signer@0.4.0
@@ -197,8 +199,8 @@ npm --version
 | Cursor | `npx skills add sohopay/skills -g -y -a cursor` |
 | Codex | `npx skills add sohopay/skills -g -y -a codex` |
 | Hermes | `npx skills add sohopay/skills -g -y -a hermes-agent` |
-| ChatGPT app | Skip — no `npx skills` target; read hosted docs when connecting |
-| Claude.ai chat | Do not install. You should already have STOPped in Step 1. |
+| ChatGPT app | Skip - no `npx skills` target; read hosted docs when connecting |
+| Claude.ai / Claude mobile | Skip - no `npx skills` target; connect via Settings -> Connectors -> Add custom connector |
 
 Re-running is safe; it updates in place. Install lands sibling folders such as `~/.claude/skills/sohopay-setup/` (not `sohopay-integrate/docs/`).
 

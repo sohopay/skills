@@ -19,7 +19,7 @@ npm --version
 | Cursor | `npx skills add sohopay/skills -g -y -a cursor` |
 | Codex | `npx skills add sohopay/skills -g -y -a codex` |
 | Hermes | `npx skills add sohopay/skills -g -y -a hermes-agent` |
-| ChatGPT app | Skip — no `npx skills` target; read hosted docs when connecting |
-| Claude.ai chat | Do not install. You should already have STOPped in Step 1. |
+| ChatGPT app | Skip - no `npx skills` target; read hosted docs when connecting |
+| Claude.ai / Claude mobile | Skip - no `npx skills` target; connect via Settings -> Connectors -> Add custom connector |
 
 Re-running is safe; it updates in place. Install lands sibling folders such as `~/.claude/skills/sohopay-setup/` (not `sohopay-integrate/docs/`).

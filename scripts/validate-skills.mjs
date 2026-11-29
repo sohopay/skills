@@ -242,6 +242,56 @@ for (const [stubFile, canonical] of Object.entries(ENV_PRESET_STUBS)) {
   pass(`${stubFile} env-preset stub`);
 }
 
+// Environment, host-support, and read-only boundary drift checks
+const mcpConnect = readFileSync(join(ROOT, 'mcp-connect.md'), 'utf8');
+const setupSandbox = readFileSync(join(ROOT, 'setup-sandbox.md'), 'utf8');
+const mcpConnectSandbox = readFileSync(join(ROOT, 'mcp-connect-sandbox.md'), 'utf8');
+
+if (/you are \*\*not\*\* a supported MCP client/i.test(setup)) {
+  fail('setup.md regressed to claiming Claude.ai is not a supported MCP client');
+}
+if (!/https:\/\/sandbox\.mcp\.sohopay\.xyz\/mcp/.test(setup) || !/https:\/\/sandbox\.mcp\.sohopay\.xyz\/mcp/.test(mcpConnect)) {
+  fail('setup.md and mcp-connect.md must document the sandbox MCP URL https://sandbox.mcp.sohopay.xyz/mcp');
+}
+if (!/https:\/\/sandbox\.api\.sohopay\.xyz/.test(mcpConnect) || !/session:read/.test(setupSandbox) || !/get_context/.test(setupSandbox)) {
+  fail('sandbox read-only docs must pin sandbox.api.sohopay.xyz, session:read, and get_context');
+}
+if (!/https:\/\/sandbox\.mcp\.sohopay\.xyz\/mcp/.test(setupSandbox) || !/https:\/\/sandbox\.mcp\.sohopay\.xyz\/mcp/.test(mcpConnectSandbox)) {
+  fail('setup-sandbox.md and mcp-connect-sandbox.md must pin https://sandbox.mcp.sohopay.xyz/mcp');
+}
+if (!/Claude\.ai/i.test(mcpConnect) || !/claude\.ai\/customize\/connectors/i.test(mcpConnect)) {
+  fail('mcp-connect.md must document Claude.ai remote connector setup');
+}
+if (!/401/.test(mcpConnect) || !/WWW-Authenticate/i.test(mcpConnect)) {
+  fail('mcp-connect.md must document expected unauthenticated 401 + WWW-Authenticate discovery');
+}
+if (index.mcpServerSandbox !== 'https://sandbox.mcp.sohopay.xyz/mcp') {
+  fail('index.json must expose mcpServerSandbox = https://sandbox.mcp.sohopay.xyz/mcp');
+}
+const instinctSandbox = readFileSync(join(ROOT, 'instinct-connect-sandbox.md'), 'utf8');
+if (!/instinct\.com/.test(instinctSandbox) || !/sk_instinct_ro_/.test(instinctSandbox) || !/sandbox\.api\.sohopay\.xyz\/api\/v1\/agent-context/.test(instinctSandbox)) {
+  fail('instinct-connect-sandbox.md must document instinct.com Vault flow, sk_instinct_ro_ credential, and GET /api/v1/agent-context');
+}
+if (/\+16504849720/.test(instinctSandbox)) {
+  fail('instinct-connect-sandbox.md must NEVER hardcode an Inkbox phone number as Instinct');
+}
+if (/the credential was revoked or expired in SohoPay/.test(instinctSandbox) || !/Distinguish missing or invalid credentials from expired or revoked credentials/.test(instinctSandbox)) {
+  fail('instinct-connect-sandbox.md 401 guidance must distinguish missing/invalid credentials from expired/revoked credentials');
+}
+if (!/Do not describe every `403` as an attempted write/.test(instinctSandbox)) {
+  fail('instinct-connect-sandbox.md 403 guidance must not describe every 403 as an attempted write');
+}
+const chatgptPluginManifestPath = join(ROOT, 'plugins/chatgpt-sohopay/plugin.json');
+if (!existsSync(chatgptPluginManifestPath)) {
+  fail('missing distributable ChatGPT plugin manifest plugins/chatgpt-sohopay/plugin.json');
+} else {
+  const pkg = JSON.parse(readFileSync(chatgptPluginManifestPath, 'utf8'));
+  if (!pkg.mcp?.url || !pkg.name || pkg.mcp.auth?.type !== 'oauth2') {
+    fail('plugins/chatgpt-sohopay/plugin.json must specify name, remote mcp.url, and oauth2 auth');
+  }
+}
+pass('sandbox read-only, host-support, and ChatGPT plugin drift checks');
+
 const staleBundle = join(SKILLS_DIR, 'sohopay-integrate/docs');
 if (existsSync(staleBundle)) {
   fail(`stale bundle dir ${staleBundle} — delete it; skills now live as sibling SKILL.md folders`);
