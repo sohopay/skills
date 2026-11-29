@@ -3,7 +3,7 @@
   "mcpServers": {
     "sohopay": {
       "type": "streamable-http",
-      "url": "https://mcp.sohopay.xyz"
+      "url": "https://mcp.sohopay.xyz/mcp"
     }
   }
 }

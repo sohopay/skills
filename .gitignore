@@ -4,3 +4,4 @@ node_modules/
 verify-bootstrap.log
 infra/cdk.out/
 infra/dist/
+dist/

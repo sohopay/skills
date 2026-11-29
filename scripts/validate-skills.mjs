@@ -292,12 +292,43 @@ if (/plugin_asdk_app_6ae704ae61e0819191b56bbbf4e3b243/.test(chatgptSandbox)) {
   fail('chatgpt-connect-sandbox.md must NEVER contain a Versine plugin ID');
 }
 const chatgptPluginManifestPath = join(ROOT, 'plugins/chatgpt-sohopay/plugin.json');
-if (!existsSync(chatgptPluginManifestPath)) {
-  fail('missing distributable ChatGPT plugin manifest plugins/chatgpt-sohopay/plugin.json');
+const chatgptPluginMcpPath = join(ROOT, 'plugins/chatgpt-sohopay/mcp.json');
+if (!existsSync(chatgptPluginManifestPath) || !existsSync(chatgptPluginMcpPath)) {
+  fail('missing distributable ChatGPT plugin manifest plugins/chatgpt-sohopay/plugin.json or mcp.json');
 } else {
-  const pkg = JSON.parse(readFileSync(chatgptPluginManifestPath, 'utf8'));
-  if (!pkg.mcp?.url || !pkg.name || pkg.mcp.auth?.type !== 'oauth2') {
-    fail('plugins/chatgpt-sohopay/plugin.json must specify name, remote mcp.url, and oauth2 auth');
+  const pkgRaw = readFileSync(chatgptPluginManifestPath, 'utf8');
+  const mcpRaw = readFileSync(chatgptPluginMcpPath, 'utf8');
+  if (/plugin_asdk_app_6ae704ae61e0819191b56bbbf4e3b243/.test(pkgRaw + mcpRaw)) {
+    fail('plugins/chatgpt-sohopay must NEVER contain a Versine plugin ID');
+  }
+  if (/test_credentials|reviewer_instructions|clientSecret|sk_instinct_ro_/i.test(pkgRaw + mcpRaw)) {
+    fail('plugins/chatgpt-sohopay must NEVER embed credentials or secrets');
+  }
+  const pkg = JSON.parse(pkgRaw);
+  const mcpCfg = JSON.parse(mcpRaw);
+  const openaiExt = pkg.extensions?.['com.openai'];
+  const iface = openaiExt?.interface;
+  if (
+    pkg.$schema !== 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json' ||
+    !pkg.name ||
+    !iface?.displayName ||
+    iface.displayName.length > 30 ||
+    !iface.shortDescription ||
+    iface.shortDescription.length > 30 ||
+    !iface.websiteURL?.startsWith('https://') ||
+    !iface.supportURL?.startsWith('https://') ||
+    !iface.privacyPolicyURL?.startsWith('https://') ||
+    !iface.termsOfServiceURL?.startsWith('https://') ||
+    !existsSync(join(ROOT, 'plugins/chatgpt-sohopay', (iface.logo ?? '').replace(/^\.\//, ''))) ||
+    !existsSync(join(ROOT, 'plugins/chatgpt-sohopay', (iface.composerIcon ?? '').replace(/^\.\//, ''))) ||
+    !existsSync(join(ROOT, 'plugins/chatgpt-sohopay', (openaiExt?.onboardingSkill ?? '').replace(/^\.\//, ''))) ||
+    openaiExt?.review?.test_cases?.positive?.length !== 5 ||
+    openaiExt?.review?.test_cases?.negative?.length !== 3 ||
+    mcpCfg.$schema !== 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json' ||
+    mcpCfg.mcpServers?.sohopay?.type !== 'streamable-http' ||
+    !mcpCfg.mcpServers?.sohopay?.url?.startsWith('https://')
+  ) {
+    fail('plugins/chatgpt-sohopay must conform to OpenAI Agent Plugins submission schema (manifest, mcp.json, assets, onboardingSkill, 5 positive + 3 negative review cases)');
   }
 }
 pass('sandbox read-only, host-support, and ChatGPT plugin drift checks');
