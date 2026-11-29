@@ -281,6 +281,16 @@ if (/the credential was revoked or expired in SohoPay/.test(instinctSandbox) || 
 if (!/Do not describe every `403` as an attempted write/.test(instinctSandbox)) {
   fail('instinct-connect-sandbox.md 403 guidance must not describe every 403 as an attempted write');
 }
+if (!/Password/.test(instinctSandbox)) {
+  fail('instinct-connect-sandbox.md must clarify that Instinct Vault Password field receives the SohoPay sk_instinct_ro_ credential');
+}
+const chatgptSandbox = readFileSync(join(ROOT, 'chatgpt-connect-sandbox.md'), 'utf8');
+if (!/https:\/\/sandbox\.mcp\.sohopay\.xyz\/mcp/.test(chatgptSandbox) || !/session:read/.test(chatgptSandbox) || !/get_context/.test(chatgptSandbox)) {
+  fail('chatgpt-connect-sandbox.md must document sandbox MCP URL, session:read, and get_context');
+}
+if (/plugin_asdk_app_6ae704ae61e0819191b56bbbf4e3b243/.test(chatgptSandbox)) {
+  fail('chatgpt-connect-sandbox.md must NEVER contain a Versine plugin ID');
+}
 const chatgptPluginManifestPath = join(ROOT, 'plugins/chatgpt-sohopay/plugin.json');
 if (!existsSync(chatgptPluginManifestPath)) {
   fail('missing distributable ChatGPT plugin manifest plugins/chatgpt-sohopay/plugin.json');

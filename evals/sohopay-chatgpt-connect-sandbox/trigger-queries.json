@@ -1,0 +1,18 @@
+[
+  {
+    "query": "Set up SohoPay Sandbox in ChatGPT and run one read-only get_context check",
+    "should_trigger": true
+  },
+  {
+    "query": "Why is the SohoPay Sandbox connector unavailable in my ChatGPT conversation?",
+    "should_trigger": true
+  },
+  {
+    "query": "Connect Instinct via Apple Messages and Instinct Vault",
+    "should_trigger": false
+  },
+  {
+    "query": "Pay an HTTP 402 invoice using SohoPay production",
+    "should_trigger": false
+  }
+]

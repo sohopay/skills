@@ -31,6 +31,7 @@ metadata:
 
 1. **Request the credential through Instinct's Vault:**
    - Ask the user through Instinct's own secure Vault to store a SohoPay Sandbox read-only API credential (`sk_instinct_ro_...`), which the user generates inside the authenticated SohoPay Sandbox app under **Assistants -> Instinct**.
+   - Note: Instinct's Vault entry field may be labeled **Password**. The user must store the complete SohoPay-issued read-only API credential (`sk_instinct_ro_...`) in that Vault field - never an arbitrary password, SohoPay login password, passkey, or OTP code.
 2. **Verify with one read-only account check:**
    - Once the credential is available in Instinct's Vault, perform one HTTP request:
      ```bash

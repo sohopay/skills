@@ -23,6 +23,12 @@
       "url": "https://agents.sohopay.xyz/skills/v1/setup-sandbox.md"
     },
     {
+      "name": "chatgpt-connect-sandbox",
+      "title": "Set up SohoPay Sandbox in ChatGPT (Read-Only)",
+      "description": "Connect ChatGPT to SohoPay Sandbox in read-only mode over OAuth 2.1 + PKCE and verify with one get_context call. Use when setting up SohoPay Sandbox in ChatGPT web or checking why the SohoPay connector is unavailable - not for production payments, Claude, or Instinct.",
+      "url": "https://agents.sohopay.xyz/skills/v1/chatgpt-connect-sandbox.md"
+    },
+    {
       "name": "instinct-connect-sandbox",
       "title": "Connect Instinct (instinct.com) to SohoPay Sandbox (Read-Only)",
       "description": "Connect a user's existing Instinct assistant (instinct.com) to SohoPay Sandbox in read-only mode using Instinct's Vault and a SohoPay-issued revocable read-only credential. Use when connecting Instinct (instinct.com) via Messages and Vault - not for ChatGPT/Claude OAuth MCP, Inkbox bots, or spending.",

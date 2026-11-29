@@ -1,9 +1,9 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "sohopay": {
-      "transport": "streamable-http",
-      "url": "https://mcp.sohopay.xyz",
-      "auth": "oauth"
+      "type": "streamable-http",
+      "url": "https://mcp.sohopay.xyz"
     }
   }
 }
