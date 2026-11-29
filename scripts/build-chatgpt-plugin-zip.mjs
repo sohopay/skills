@@ -7,6 +7,7 @@
  * `assets/*`, and `skills/*`). Strictly excludes `README.md`,
  * `sandbox-testing.json`, secrets, and reviewer credentials.
  */
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -95,6 +96,12 @@ for (const tc of negative) {
     fail('Each negative test case requires description and prompt.');
   }
 }
+const demoUrl = openai.review?.demo_recording_url;
+if (demoUrl !== undefined && demoUrl !== null) {
+  if (typeof demoUrl !== 'string' || !demoUrl.startsWith('https://') || /example\.com/i.test(demoUrl)) {
+    fail('review.demo_recording_url must be a real HTTPS URL (not example.com) when present.');
+  }
+}
 
 if (mcp.$schema !== 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json') {
   fail('mcp.json $schema must be https://agent-plugins.org/schemas/1.0.0/mcp.schema.json');
@@ -130,8 +137,21 @@ rmSync(OUT_ZIP, { force: true });
 
 execFileSync('zip', ['-X', '-q', OUT_ZIP, ...filesToPack], { cwd: PKG_DIR, stdio: 'inherit' });
 
-const zipSize = statSync(OUT_ZIP).size;
-console.log(`Built ${OUT_ZIP} (${zipSize} bytes) with ${filesToPack.length} files:`);
+const zipBytes = readFileSync(OUT_ZIP);
+const sha256 = createHash('sha256').update(zipBytes).digest('hex');
+let gitCommit = 'unknown';
+try {
+  gitCommit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+} catch {
+  // ignore outside git checkout
+}
+
+console.log(`Built ${OUT_ZIP}`);
+console.log(`  version: ${plugin.version}`);
+console.log(`  size:    ${zipBytes.length} bytes`);
+console.log(`  sha256:  ${sha256}`);
+console.log(`  source:  ${gitCommit}`);
+console.log(`  files (${filesToPack.length}):`);
 for (const f of filesToPack) {
-  console.log(`  - ${f}`);
+  console.log(`    - ${f}`);
 }

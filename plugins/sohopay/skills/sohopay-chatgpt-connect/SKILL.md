@@ -1,0 +1,43 @@
+---
+name: sohopay-chatgpt-connect
+description: >
+  Connect ChatGPT to the official SohoPay integration over OAuth 2.1 + PKCE and run
+  one read-only get_context check. Use when connecting ChatGPT to official SohoPay - not
+  for private sandbox testing or manual custom MCP setup.
+license: Apache-2.0
+metadata:
+  hosted_name: chatgpt-connect
+  version: "1.0"
+---
+
+# Connect SohoPay in ChatGPT
+
+**Environment:** SohoPay Production (`https://mcp.sohopay.xyz/mcp`). Sandbox read-only testing uses `{SKILLS_BASE}/chatgpt-connect-sandbox.md` and must not be mixed with production.
+
+## Current Directory Availability
+
+- **Status:** Pending OpenAI Plugin Directory publication.
+- **Assigned SohoPay plugin ID:** None published yet. Do **not** invent a plugin ID or substitute another provider's ID.
+- **Consumer rule:** End users must **not** be instructed to manually configure a custom MCP server URL.
+
+Until SohoPay is approved and published in the OpenAI Plugin Directory:
+
+1. Check whether an official SohoPay integration is available in this ChatGPT account.
+2. If SohoPay is **not** yet available in the directory or active tools, report clearly that SohoPay is pending OpenAI Plugin Directory publication and stop without making any account or payment changes.
+3. Never ask the user to paste passwords, SMS/email OTP codes, API keys, or access tokens into chat.
+
+## Once Published (Native Connection Flow)
+
+Once OpenAI assigns and publishes SohoPay's real `plugin_asdk_app_...` identifier, this document will be updated with SohoPay's verified `suggest_plugins` call and directory installation link (`https://chatgpt.com/plugins/<assigned_id>?directoryTab=openai`) so ChatGPT renders its native **Connect SohoPay** flow directly in conversation.
+
+## First Verification Check (Read-Only)
+
+After the user completes OAuth 2.1 + PKCE sign-in and consent inside ChatGPT:
+
+1. Call `get_context` once with no arguments.
+2. Report the real tool output: connection status, borrower identity if present, credit readiness, and granted permissions.
+3. Do **not** initiate payments, repayments, transfers, or account changes during setup verification.
+
+## Reconnect or Revoke
+
+To revoke access, disconnect SohoPay in ChatGPT settings and revoke the grant inside the SohoPay app. After revocation, verify that a fresh `get_context` call is rejected (`401`) before reconnecting.

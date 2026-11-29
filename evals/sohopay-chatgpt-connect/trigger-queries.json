@@ -1,0 +1,26 @@
+[
+  {
+    "query": "Set up SohoPay by following https://agents.sohopay.xyz/skills/v1/chatgpt-connect.md and run one read-only get_context check.",
+    "should_trigger": true
+  },
+  {
+    "query": "Connect the official SohoPay integration in ChatGPT and confirm my connection.",
+    "should_trigger": true
+  },
+  {
+    "query": "How do I connect SohoPay in ChatGPT without adding a custom MCP server?",
+    "should_trigger": true
+  },
+  {
+    "query": "Check if the official SohoPay ChatGPT plugin is published yet.",
+    "should_trigger": true
+  },
+  {
+    "query": "Connect SohoPay Sandbox in ChatGPT using chatgpt-connect-sandbox.md.",
+    "should_trigger": false
+  },
+  {
+    "query": "Pay an HTTP 402 merchant invoice right now with x402.",
+    "should_trigger": false
+  }
+]

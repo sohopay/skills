@@ -23,6 +23,12 @@
       "url": "https://agents.sohopay.xyz/skills/v1/setup-sandbox.md"
     },
     {
+      "name": "chatgpt-connect",
+      "title": "sohopay-chatgpt-connect",
+      "description": "Connect ChatGPT to the official SohoPay integration over OAuth 2.1 + PKCE and run one read-only get_context check. Use when connecting ChatGPT to official SohoPay - not for private sandbox testing or manual custom MCP setup.",
+      "url": "https://agents.sohopay.xyz/skills/v1/chatgpt-connect.md"
+    },
+    {
       "name": "chatgpt-connect-sandbox",
       "title": "Set up SohoPay Sandbox in ChatGPT (Read-Only)",
       "description": "Connect ChatGPT to SohoPay Sandbox in read-only mode over OAuth 2.1 + PKCE and verify with one get_context call. Use when setting up SohoPay Sandbox in ChatGPT web or checking why the SohoPay connector is unavailable - not for production payments, Claude, or Instinct.",

@@ -16,6 +16,7 @@ export const HOSTED_SKILL_DIRS = [
   'sohopay-setup',
   'sohopay-setup-staging',
   'sohopay-setup-sandbox',
+  'sohopay-chatgpt-connect',
   'sohopay-chatgpt-connect-sandbox',
   'sohopay-instinct-connect-sandbox',
   'sohopay-mcp-connect',

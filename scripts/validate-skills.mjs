@@ -284,6 +284,13 @@ if (!/Do not describe every `403` as an attempted write/.test(instinctSandbox)) 
 if (!/Password/.test(instinctSandbox)) {
   fail('instinct-connect-sandbox.md must clarify that Instinct Vault Password field receives the SohoPay sk_instinct_ro_ credential');
 }
+const chatgptProd = readFileSync(join(ROOT, 'chatgpt-connect.md'), 'utf8');
+if (!/https:\/\/mcp\.sohopay\.xyz\/mcp/.test(chatgptProd) || !/get_context/.test(chatgptProd)) {
+  fail('chatgpt-connect.md must document production MCP URL and get_context');
+}
+if (/plugin_asdk_app_6ae704ae61e0819191b56bbbf4e3b243/.test(chatgptProd)) {
+  fail('chatgpt-connect.md must NEVER contain a Versine plugin ID');
+}
 const chatgptSandbox = readFileSync(join(ROOT, 'chatgpt-connect-sandbox.md'), 'utf8');
 if (!/https:\/\/sandbox\.mcp\.sohopay\.xyz\/mcp/.test(chatgptSandbox) || !/session:read/.test(chatgptSandbox) || !/get_context/.test(chatgptSandbox)) {
   fail('chatgpt-connect-sandbox.md must document sandbox MCP URL, session:read, and get_context');
