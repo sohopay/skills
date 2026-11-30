@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /**
- * Builds and validates the upload-ready OpenAI Agent Plugins submission ZIP
- * (`dist/sohopay-chatgpt-plugin.zip`) from `plugins/chatgpt-sohopay/`.
+ * Builds and validates an upload-ready OpenAI Agent Plugins submission ZIP.
+ *
+ * Targets:
+ *   - default / --target=production -> plugins/chatgpt-sohopay         -> dist/sohopay-chatgpt-plugin.zip
+ *   - --target=sandbox              -> plugins/chatgpt-sohopay-sandbox -> dist/sohopay-chatgpt-sandbox-plugin.zip
  *
  * Includes ONLY public submission files (`plugin.json`, `mcp.json`, referenced
  * `assets/*`, and `skills/*`). Strictly excludes `README.md`,
@@ -15,9 +18,24 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
-const PKG_DIR = join(ROOT, 'plugins/chatgpt-sohopay');
+
+const targetArg = process.argv.find((a) => a.startsWith('--target='))?.split('=')[1] ?? 'production';
+if (targetArg !== 'production' && targetArg !== 'sandbox') {
+  console.error(`ERROR: Unsupported --target=${targetArg}. Expected "production" or "sandbox".`);
+  process.exit(1);
+}
+
+const PKG_DIR = join(
+  ROOT,
+  targetArg === 'sandbox' ? 'plugins/chatgpt-sohopay-sandbox' : 'plugins/chatgpt-sohopay',
+);
 const DIST_DIR = join(ROOT, 'dist');
-const OUT_ZIP = join(DIST_DIR, 'sohopay-chatgpt-plugin.zip');
+const OUT_ZIP = join(
+  DIST_DIR,
+  targetArg === 'sandbox' ? 'sohopay-chatgpt-sandbox-plugin.zip' : 'sohopay-chatgpt-plugin.zip',
+);
+const EXPECTED_URL =
+  targetArg === 'sandbox' ? 'https://sandbox.mcp.sohopay.xyz/mcp' : 'https://mcp.sohopay.xyz/mcp';
 
 function fail(msg) {
   console.error(`ERROR: ${msg}`);
@@ -111,8 +129,8 @@ if (servers.length !== 1) {
   fail('mcp.json must declare exactly one remote MCP server for plugin submission.');
 }
 const [, serverDef] = servers[0];
-if (serverDef?.type !== 'streamable-http' || typeof serverDef?.url !== 'string' || !serverDef.url.startsWith('https://')) {
-  fail('mcp.json server must use type "streamable-http" and an HTTPS url.');
+if (serverDef?.type !== 'streamable-http' || serverDef?.url !== EXPECTED_URL) {
+  fail(`mcp.json server for target=${targetArg} must use type "streamable-http" and url "${EXPECTED_URL}".`);
 }
 if (serverDef.headers && Object.keys(serverDef.headers).length > 0) {
   fail('Public OpenAI submission rejects nonempty server headers in mcp.json.');
@@ -147,6 +165,7 @@ try {
 }
 
 console.log(`Built ${OUT_ZIP}`);
+console.log(`  target:  ${targetArg}`);
 console.log(`  version: ${plugin.version}`);
 console.log(`  size:    ${zipBytes.length} bytes`);
 console.log(`  sha256:  ${sha256}`);

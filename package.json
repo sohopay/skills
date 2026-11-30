@@ -9,6 +9,7 @@
     "generate:llms-full": "node scripts/generate-llms-full.mjs",
     "build": "npm run generate:hosted && npm run generate:llms-full",
     "build:chatgpt-plugin": "node scripts/build-chatgpt-plugin-zip.mjs",
+    "build:chatgpt-plugin:sandbox": "node scripts/build-chatgpt-plugin-zip.mjs --target=sandbox",
     "eval": "node evals/runner/run.mjs --adapter replay --suite all",
     "eval:replay": "node evals/runner/run.mjs --adapter replay",
     "eval:live": "node evals/runner/run.mjs --adapter claude-code --live"
