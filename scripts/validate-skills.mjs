@@ -295,8 +295,8 @@ if (/plugin_asdk_app_6ae704ae61e0819191b56bbbf4e3b243/.test(chatgptProd)) {
   fail('chatgpt-connect.md must NEVER contain a Versine plugin ID');
 }
 const chatgptSandbox = readFileSync(join(ROOT, 'chatgpt-connect-sandbox.md'), 'utf8');
-if (!/https:\/\/sandbox\.mcp\.sohopay\.xyz\/mcp/.test(chatgptSandbox) || !/ChatGPT integration not yet available/i.test(chatgptSandbox)) {
-  fail('chatgpt-connect-sandbox.md must document sandbox isolation and honest unavailable status');
+if (!/https:\/\/sandbox\.mcp\.sohopay\.xyz\/mcp/.test(chatgptSandbox) || !/plugin_asdk_app_6b0d6dde4a2881919f4f5ca71363489e/.test(chatgptSandbox) || !/suggest_plugins/.test(chatgptSandbox)) {
+  fail('chatgpt-connect-sandbox.md must document sandbox isolation, suggest_plugins, and the registered SohoPay Sandbox plugin ID');
 }
 if (/Add custom MCP server/i.test(chatgptSandbox)) {
   fail('chatgpt-connect-sandbox.md must NEVER instruct consumers to manually add a custom MCP server');

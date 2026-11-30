@@ -30,8 +30,8 @@
     },
     {
       "name": "chatgpt-connect-sandbox",
-      "title": "SohoPay Sandbox in ChatGPT - Availability Status",
-      "description": "Report official ChatGPT availability status for SohoPay Sandbox and enforce environment isolation. Use when a user asks to connect SohoPay Sandbox in ChatGPT - not for production, Claude, Instinct, or internal developer custom-MCP testing.",
+      "title": "Set Up SohoPay Sandbox in ChatGPT (Read-Only)",
+      "description": "Connect a borrower's SohoPay Sandbox account in ChatGPT using the registered SohoPay Sandbox plugin (plugin_asdk_app_6b0d6dde4a2881919f4f5ca71363489e) for read-only account context via OAuth 2.1 (session:read). Use when a user asks to connect SohoPay Sandbox in ChatGPT - not for production, Claude, Instinct, or internal developer custom-MCP testing.",
       "url": "https://agents.sohopay.xyz/skills/v1/chatgpt-connect-sandbox.md"
     },
     {
