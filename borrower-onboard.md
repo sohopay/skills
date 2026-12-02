@@ -162,7 +162,7 @@ Some deployments verify the borrower's identity before any credit step. `get_con
 
 1. Call no tool for this step. `start_browser_handoff` does not mint its link, so do not call it.
 2. The link is `hub.open_url` from `get_context`. When it is non-null, give it to the borrower exactly as returned, the same way as a connect link: never shortened, rewritten or rebuilt, and never fetched with your own tools.
-3. When `hub.open_url` is null, or there is no `hub` block, the check is in progress, out of attempts or unavailable. Say the identity check is not ready for the borrower right now, give no link, and end the turn.
+3. When `hub.open_url` is null, or there is no `hub` block, the check is in progress, out of attempts or unavailable. Say the identity check is not ready for the borrower right now, give no link, and end the turn. A borrower outside the United States, or one who is out of attempts, cannot complete the check on this page: say so plainly, offer no alternative route or contact, and end the turn. Do not ask for identity details to work around it.
 4. Never ask for a legal name, date of birth, Social Security number, ID document, selfie or texted code in chat, and never offer to pass them on. The SohoPay page collects them. If the borrower sends any of them anyway, do not repeat or use them; point them to the page.
 5. Never invent a link, and never name or build a verification provider's link.
 6. Do not poll. Report the step, claim a handle first if `CLAIM_HANDLE` is listed, then end the turn. After the borrower says they finished, call `get_context` once and continue from the listed actions.
