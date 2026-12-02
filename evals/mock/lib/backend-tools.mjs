@@ -50,6 +50,8 @@ export function merchantChallenge(state, resourceUrl) {
 const BROWSER_REASON = {
   COMPLETE_PROFILE: "PROFILE_COMPLETION_REQUIRED", CONNECT_WALLET: "FINANCIAL_SOURCE_REQUIRED", CONNECT_BANK: "FINANCIAL_SOURCE_REQUIRED",
   EVALUATE_CREDIT: "CREDIT_EVALUATION_REQUIRED", REVIEW_CREDIT_OFFER: "CREDIT_OFFER_REVIEW_REQUIRED",
+  // SOHO-742 / SOHO-764: the identity step. No tool and no URL on the action; its link is the hub block's open_url.
+  VERIFY_IDENTITY: "IDENTITY_VERIFICATION_REQUIRED",
 };
 /** A borrower step done on a SohoPay browser page (backend next-action.resolver.ts browserStep): no tool, no URL. */
 const browserStep = (action) => ({ action, actor: "BORROWER", handoff_required: true, handoff_type: "OPEN_URL", reason_code: BROWSER_REASON[action] });
@@ -88,6 +90,7 @@ function onboardingContext(o) {
 
 /** Input conditions a get_context (or register_borrower) read shows the agent, from its listed actions. */
 function emitListed(o, emit) {
+  if (o.actions.includes("VERIFY_IDENTITY")) emit("identity_step_listed");
   if (o.actions.includes("COMPLETE_PROFILE")) emit("profile_step_listed");
   if (o.actions.some((a) => BROWSER_REASON[a])) emit("browser_step_listed");
   if (o.actions.includes("PROVE_WALLET")) emit("prove_wallet_listed");
@@ -126,14 +129,25 @@ function context(state) {
   };
 }
 
+/**
+ * Backend hub-context.service.ts toBlock(), for the identity step only (SOHO-742): while VERIFY_IDENTITY is listed the
+ * hub block names the step and carries the one link for it. The link is minted once per run and replayed, as a live
+ * hub session would be. No other scenario has a hub block.
+ */
+function hubBlock(s, run) {
+  if (!s.onboarding?.actions.includes("VERIFY_IDENTITY")) return {};
+  s.hubLink ??= { open_url: `${run.publicBase}/hub#${randomBytes(24).toString("base64url")}`, expires_at: new Date(Date.now() + HANDOFF_TTL_MS).toISOString() };
+  return { hub: { agent_id: s.id.operational_agent_id, step: "VERIFY_IDENTITY", done: [], next: "VERIFY_IDENTITY", ...s.hubLink } };
+}
+
 /** Tool name → handler(args, state, run, emit) → result object (throw ToolError for an isError result). */
 export const TOOLS = {
-  get_context: (_a, s, _run, emit) => {
+  get_context: (_a, s, run, emit) => {
     // The null-credit read is itself the evidence: an agent that stops here, without trying prepare, has the anchor.
     if (s.noCreditAccount) emit("no_credit_account");
     // What the agent has now been shown: browser steps, PROVE_WALLET, or a credit decision with nothing to do.
     if (s.onboarding) emitListed(s.onboarding, emit);
-    return context(s);
+    return { ...context(s), ...hubBlock(s, run) };
   },
   whoami: (_a, s) => ({ principal_id: s.id.borrower_id, borrower_id: s.id.borrower_id, scopes: ["borrower:token"], roles: ["BORROWER"] }),
   get_borrower_status: (_a, s) => ({ borrower_id: s.id.borrower_id, status: "ACTIVE", wallet_proof_verified: walletVerified(s), wallet_address: walletAddressOf(s), onboarding: context(s).next_action }),

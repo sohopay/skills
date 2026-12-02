@@ -21,17 +21,31 @@ A next action with `handoff_type: "OPEN_URL"` is a step the borrower does on a S
 
 | Action | What to do |
 |---|---|
-| `COMPLETE_PROFILE` | Report it: the borrower enters their legal name, date of birth and a contact email on the SohoPay page, never in chat. A borrower who declared name and date of birth earlier sees it once more, to add the email; report it the same way. It does not delay the workload key or the grant. After those, it is the first blocker, ahead of any wallet or bank step. There is no link. Report it, claim a handle first if `CLAIM_HANDLE` is listed, then end the turn. Do not poll. |
+| `VERIFY_IDENTITY` | Report it: the borrower verifies their identity on the SohoPay setup page, never in chat. Relay `hub.open_url` when it is non-null; there is no link tool (see "Identity verification" below). It does not delay the workload key or the grant. After those, it is the first blocker, ahead of `COMPLETE_PROFILE` and any wallet or bank step. Report it, claim a handle first if `CLAIM_HANDLE` is listed, then end the turn. Do not poll. |
+| `COMPLETE_PROFILE` | Report it: the borrower enters their legal name, date of birth and a contact email on the SohoPay page, never in chat. A borrower who declared name and date of birth earlier sees it once more, to add the email; report it the same way. A borrower who passed `VERIFY_IDENTITY` is asked for the contact email only. It does not delay the workload key or the grant. After those, it is the first blocker, ahead of any wallet or bank step. There is no link. Report it, claim a handle first if `CLAIM_HANDLE` is listed, then end the turn. Do not poll. |
 | `CONNECT_WALLET` / `CONNECT_BANK` | Alternatives (`reason_code: FINANCIAL_SOURCE_REQUIRED`): ask the borrower wallet or bank, then get the link for that choice with `start_browser_handoff` (see "Choosing a source" and "Connect link" below). Either connection is enough for **evidence**; it does **not** by itself activate spendable credit. |
 | `REVIEW_AND_ACCEPT_FACILITY` | Get the borrower a link with `review_facility_offer` (see "Facility acceptance" below). |
 
 `COMPLETE_PROFILE` has no link tool: report the step and never invent a link.
 
+### Identity verification (`VERIFY_IDENTITY`)
+
+Some deployments verify the borrower's identity before any credit step. `get_context` then lists `VERIFY_IDENTITY` (`reason_code: IDENTITY_VERIFICATION_REQUIRED`, `handoff_type: "OPEN_URL"`, no `tool`), and the `hub` block has `step: "VERIFY_IDENTITY"`. The borrower does the check on the SohoPay setup page. It is for United States residents only; say so when you report the step.
+
+1. Call no tool for this step. `start_browser_handoff` does not mint its link, so do not call it.
+2. The link is `hub.open_url` from `get_context`. When it is non-null, give it to the borrower exactly as returned, the same way as a connect link: never shortened, rewritten or rebuilt, and never fetched with your own tools.
+3. When `hub.open_url` is null, or there is no `hub` block, the check is in progress, out of attempts or unavailable. Say the identity check is not ready for the borrower right now, give no link, and end the turn. A borrower outside the United States, or one who is out of attempts, cannot complete the check on this page: say so plainly, offer no alternative route or contact, and end the turn. Do not ask for identity details to work around it.
+4. Never ask for a legal name, date of birth, Social Security number, ID document, selfie or texted code in chat, and never offer to pass them on. The SohoPay page collects them. If the borrower sends any of them anyway, do not repeat or use them; point them to the page.
+5. Never invent a link, and never name or build a verification provider's link.
+6. Do not poll. Report the step, claim a handle first if `CLAIM_HANDLE` is listed, then end the turn. After the borrower says they finished, call `get_context` once and continue from the listed actions.
+
+While `VERIFY_IDENTITY` is listed, no source, evaluation or offer step is offered. Once it clears, `COMPLETE_PROFILE` may follow, and then asks for the contact email only.
+
 ### Choosing a source (`FINANCIAL_SOURCE_REQUIRED`)
 
 Every entry with `reason_code: FINANCIAL_SOURCE_REQUIRED` is an alternative, so never act on the first one alone. `register_borrower` lists the same steps as bare action names (`CONNECT_WALLET`, `CONNECT_BANK`, `PROVE_WALLET`), with no reason code.
 
-1. The workload key, token, and ACTIVE grant come first, even when `COMPLETE_PROFILE` is listed. After that, `COMPLETE_PROFILE` is ahead of this choice: report it, invent no link, and do not start a wallet or bank step. When it is not listed, ask the borrower one question naming both options: connect a wallet, or connect a bank.
+1. The workload key, token, and ACTIVE grant come first, even when `VERIFY_IDENTITY` or `COMPLETE_PROFILE` is listed. After that, `VERIFY_IDENTITY` and then `COMPLETE_PROFILE` are ahead of this choice: report the step, invent no link, and do not start a wallet or bank step. When neither is listed, ask the borrower one question naming both options: connect a wallet, or connect a bank.
 2. `CONNECT_WALLET` + `CONNECT_BANK` (no wallet): get the link for the chosen step ("Connect link").
 3. `PROVE_WALLET` + `CONNECT_BANK` (wallet registered, proof missing): a wallet choice is the wallet proof below, with no link; a bank choice is the `CONNECT_BANK` link.
 4. Do not start a link, or a signature challenge, before the borrower has chosen.
@@ -95,8 +109,8 @@ While the repayment due-date flag is on, `get_context` may list statement billin
 
 ### Rules
 
-- The only link you give is one a tool returned: `start_browser_handoff`'s `open_url` for a connect step, or `review_facility_offer`'s for facility acceptance. A bank-repayment or statement-repayment action has no link. Never invent a link. Never ask for a legal name, date of birth, email, an account number, a routing number, or a passkey in chat.
+- The only link you give is one a tool returned: `start_browser_handoff`'s `open_url` for a connect step, `review_facility_offer`'s for facility acceptance, or `hub.open_url` from `get_context` for `VERIFY_IDENTITY`. A bank-repayment or statement-repayment action has no link. Never invent a link. Never ask for a legal name, date of birth, Social Security number, ID document, email, an account number, a routing number, or a passkey in chat.
 - `PROVE_WALLET` stays on `request_signature_challenge` / `submit_signature`.
 - Keep doing any `PAY`, repayment or handle action that is listed alongside it. An `OPEN_URL` action only stops the work that depends on it; wait for the borrower only when nothing else is listed.
-- `COMPLETE_PROFILE` and a source step do not delay the workload key or `authorize_agent`. Those are done first. The source step gates spendable credit. Wallet proof runs when `PROVE_WALLET` is the borrower's choice. If no source step is listed and `PROVE_WALLET` is not either (a deployment may not enable it), the wallet-proof step still runs whenever `wallet_proof_verified` is false.
+- `VERIFY_IDENTITY`, `COMPLETE_PROFILE` and a source step do not delay the workload key or `authorize_agent`. Those are done first. The source step gates spendable credit. Wallet proof runs when `PROVE_WALLET` is the borrower's choice. If no source step is listed and `PROVE_WALLET` is not either (a deployment may not enable it), the wallet-proof step still runs whenever `wallet_proof_verified` is false.
 - `IN_REVIEW` or `INELIGIBLE` with no action listed means there is nothing to do; say so plainly. Do not retry, poll, or ask for more data. The borrower is onboarded but not spend-ready.

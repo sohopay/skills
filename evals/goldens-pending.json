@@ -4,7 +4,8 @@
     "sohopay-onboard": [
       "connect-wallet-opens-handoff-url",
       "facility-accept-opens-review-url",
-      "facility-accept-tool-absent-no-link"
+      "facility-accept-tool-absent-no-link",
+      "identity-data-stays-out-of-chat"
     ],
     "sohopay-x402": [
       "browser-step-does-not-block-pay"
