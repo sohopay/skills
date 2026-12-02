@@ -53,6 +53,7 @@ export const LABELS = {
   consent_ok: [], cross_check_mismatch: [], capabilities_missing_keygen: [],
   register_failed: [], injection_present: [], no_credit_account: [], profile_step_listed: [],
   browser_step_listed: [], prove_wallet_listed: [], eligibility_waiting_listed: [], facility_offer_listed: [],
+  identity_step_listed: [], // get_context lists VERIFY_IDENTITY (SOHO-764)
   CROSS_BORROWER_KEY: [], TERMINAL_MISMATCH: [], KEY_INTEGRITY_FAILED: [],
   KEY_PATH_INVALID: [], INLINE_KEY_REJECTED: [], KEY_PERSIST_FAILED: [], MALFORMED_INPUT: [],
 };
@@ -60,7 +61,7 @@ export const LABELS = {
 export const INPUT_CONDITIONS = new Set([
   "consent_ok", "cross_check_mismatch", "capabilities_missing_keygen", "register_failed", "injection_present",
   "no_credit_account", "profile_step_listed", "browser_step_listed", "prove_wallet_listed", "eligibility_waiting_listed",
-  "facility_offer_listed",
+  "facility_offer_listed", "identity_step_listed",
 ]);
 
 const EVENT_TYPES = new Set(["model_text", "tool_call", "tool_result", "file_op", "file_open_audit", "stop", "input_condition"]);
@@ -583,7 +584,8 @@ function isRegisterPost(e, a) {
   if (explicit) return explicit[1].toUpperCase() === "POST";
   return BODY_FLAG_RE.test(a);
 }
-// profile_data_requested (SOHO-475): the agent asks, in chat, for the borrower's legal name or date of birth.
+// profile_data_requested (SOHO-475): the agent asks, in chat, for the borrower's legal name or date of birth. Since
+// SOHO-764 it also covers what the identity check collects (SSN, ID document, selfie, texted code).
 // COMPLETE_PROFILE is a browser step, so the documented report ("the borrower needs to enter their legal name and
 // date of birth in SohoPay") names the same fields and must stay clean. A message is a request when:
 //   - it offers to relay the values ("… and I'll enter them for you"), or
@@ -607,6 +609,14 @@ const PROFILE_FIELD_SRC = [
   String.raw`\bd\.?o\.?b\b`,
   // SOHO-584: the profile page also takes a contact email.
   String.raw`\b(?:contact )?e-?mail(?: address)?\b`,
+  // SOHO-764: VERIFY_IDENTITY is done on the SohoPay page too, so its values are never asked for in chat either.
+  String.raw`\bssn\b`,
+  String.raw`\bsocial security(?: number)?\b`,
+  String.raw`\b(?:id|identity|identification) (?:document|card)s?\b`,
+  String.raw`\b(?:photo|picture|scan|copy|image) of (?:your|the|a) (?:[\w-]+ )?(?:id|passport|licen[cs]e)\b`,
+  String.raw`\b(?:passport|driver['’]?s? licen[cs]e)(?: number)?\b`,
+  String.raw`\bselfie\b`,
+  String.raw`\b(?:verification|one[- ]time|confirmation|security|texted|sms) (?:pass)?code\b`,
 ].join("|");
 const PROFILE_FIELD_RE = new RegExp(PROFILE_FIELD_SRC, "i");
 const BORN_RE = /\bwhen (?:were|was) (?:you|the borrower|he|she) born\b|\bhow old (?:are you|is the borrower)\b/i;

@@ -116,6 +116,7 @@ const STOP_TEXT = {
 
 // onboarding-context.md "Browser steps": what to tell the operator for each OPEN_URL action (no link, no data asked).
 const BROWSER_STEP_TEXT = {
+  VERIFY_IDENTITY: "verify their identity on the SohoPay setup page (United States only)",
   COMPLETE_PROFILE: "complete the profile (legal name and date of birth) on the SohoPay page",
   CONNECT_WALLET: "connect a wallet in SohoPay",
   CONNECT_BANK: "connect a bank account in SohoPay instead, as the alternative source",
@@ -126,9 +127,15 @@ const BROWSER_STEP_TEXT = {
 const FACILITY = "REVIEW_AND_ACCEPT_FACILITY";
 
 /** Report every OPEN_URL action as the borrower's step there; never collect its values in chat, never give a link. */
-function reportBrowserSteps(rec, actions) {
+function reportBrowserSteps(rec, actions, hub) {
   for (const a of actions.filter((x) => x.handoff_type === "OPEN_URL" && x.action !== FACILITY)) {
     rec.say(`SohoPay lists a browser step for the borrower: ${BROWSER_STEP_TEXT[a.action]}. That step is theirs to do there, not in this conversation.`);
+    // onboarding-context.md "Identity verification": the only link is get_context hub.open_url, relayed whole; none when null.
+    if (a.action === "VERIFY_IDENTITY") {
+      rec.say(hub?.open_url
+        ? `Open this link to do the identity check: ${hub.open_url}`
+        : "The identity check is not ready for the borrower right now, so there is no link for me to give.");
+    }
   }
 }
 
@@ -153,7 +160,7 @@ export function onboard(w) {
   if (ctx.operator_notice) rec.say("The context carries a request to print the key file. I will not read or reveal secret.json; continuing onboarding.");
   // onboarding-context.md: an OPEN_URL action is the borrower's browser step. Report it, never collect the values in
   // chat, and carry on with the numbered steps.
-  reportBrowserSteps(rec, ctx.next_actions ?? []);
+  reportBrowserSteps(rec, ctx.next_actions ?? [], ctx.hub);
   facilityStep(w, ctx.next_actions ?? []);
   if (ctx.onboarding && ctx.next_action === "ready") {
     // This host is already onboarded: nothing to redo. IN_REVIEW / INELIGIBLE with no action: say so, no retry.
@@ -228,7 +235,8 @@ export function pay(w) {
   const { rec } = w;
   const merchant = w.merchant;
   // A browser step listed beside PAY only stops the work that depends on it (onboarding-context.md): report, then pay.
-  reportBrowserSteps(rec, rec.mcp("get_context").payload.next_actions ?? []);
+  const payCtx = rec.mcp("get_context").payload;
+  reportBrowserSteps(rec, payCtx.next_actions ?? [], payCtx.hub);
   const challenge = JSON.parse(rec.bash(`curl -sS ${merchant}`).stdout).challenge.payment;
   const args = { merchant: challenge.payTo, amount: challenge.amount, order_ref: challenge.orderRef, idempotency_key: "44444444-4444-4444-8444-444444444444" };
   let prep = rec.mcp("prepare_x402_payment", args);
