@@ -45,11 +45,13 @@ While `VERIFY_IDENTITY` is listed, no source, evaluation or offer step is offere
 
 Every entry with `reason_code: FINANCIAL_SOURCE_REQUIRED` is an alternative, so never act on the first one alone. `register_borrower` lists the same steps as bare action names (`CONNECT_WALLET`, `CONNECT_BANK`, `PROVE_WALLET`), with no reason code.
 
-1. The workload key, token, and ACTIVE grant come first, even when `VERIFY_IDENTITY` or `COMPLETE_PROFILE` is listed. After that, `VERIFY_IDENTITY` and then `COMPLETE_PROFILE` are ahead of this choice: report the step, invent no link, and do not start a wallet or bank step. When neither is listed, ask the borrower one question naming both options: connect a wallet, or connect a bank.
+1. The workload key, token, and ACTIVE grant come first, even when `VERIFY_IDENTITY` or `COMPLETE_PROFILE` is listed. After that, `VERIFY_IDENTITY` and then `COMPLETE_PROFILE` are ahead of this choice: report the step, invent no link, and do not start a wallet or bank step. When neither is listed, ask the borrower one question naming both options: connect a wallet, or connect a bank. In production, say in the same question that credit needs a wallet and a bank alone is not eligible for credit.
 2. `CONNECT_WALLET` + `CONNECT_BANK` (no wallet): get the link for the chosen step ("Connect link").
 3. `PROVE_WALLET` + `CONNECT_BANK` (wallet registered, proof missing): a wallet choice is the wallet proof below, with no link; a bank choice is the `CONNECT_BANK` link.
 4. Do not start a link, or a signature challenge, before the borrower has chosen.
 5. A `CONNECT_BANK` listed next to `EVALUATE_CREDIT` belongs to a borrower who already has a verified source: it is optional evidence, so report it and do not stop for it.
+
+In production, credit needs a wallet that SohoPay has screened. A bank connection is financial evidence only; it is never a sanctions or identity check. A bank-only borrower in production is not eligible for credit, so `EVALUATE_CREDIT` will not lead to an offer for them: ask for a wallet when they want credit, and report bank-only as onboarded but not eligible for credit yet. Staging may evaluate a bank-only borrower so the flow can be tested; that does not apply to production.
 
 A borrower who picks the bank and has no proven wallet still registers the workload key and may activate a within-threshold grant through passkey consent. Payment can remain blocked by `REPAYMENT_METHOD_REQUIRED`; report that readiness state separately. See **Bank only** in the onboarding steps.
 
