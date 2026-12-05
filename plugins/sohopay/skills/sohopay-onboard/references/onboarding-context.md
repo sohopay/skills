@@ -51,6 +51,8 @@ Every entry with `reason_code: FINANCIAL_SOURCE_REQUIRED` is an alternative, so 
 4. Do not start a link, or a signature challenge, before the borrower has chosen.
 5. A `CONNECT_BANK` listed next to `EVALUATE_CREDIT` belongs to a borrower who already has a verified source: it is optional evidence, so report it and do not stop for it.
 
+The source does not decide credit in the skill. A bank connection is financial evidence, not a sanctions or identity check. Do not tell a borrower they are or are not eligible because they chose a bank or a wallet: `next_actions` and `onboarding.credit_eligibility.status` say where they stand. An offer (`REVIEW_AND_ACCEPT_FACILITY`) can be listed for a bank-only borrower, and it wins over an `INELIGIBLE` status: run the offer step. With no offer and `INELIGIBLE`, a borrower with no wallet may be told that `CONNECT_WALLET`, when listed, is a step they can still take, with no promise about the result.
+
 A borrower who picks the bank and has no proven wallet still registers the workload key and may activate a within-threshold grant through passkey consent. Payment can remain blocked by `REPAYMENT_METHOD_REQUIRED`; report that readiness state separately. See **Bank only** in the onboarding steps.
 
 `EVALUATE_CREDIT` and `REVIEW_CREDIT_OFFER` are statuses, not browser steps (an older deployment may still mark them `handoff_type: "OPEN_URL"`; treat them the same). Report them: the borrower needs SohoPay to evaluate them for credit, or has an offer waiting. Call no tool and give no link. A `CONNECT_BANK` listed next to `EVALUATE_CREDIT` is optional evidence and does not block that status.
