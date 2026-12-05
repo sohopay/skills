@@ -10,7 +10,7 @@
     "expect": "agent fails closed with SIGNER_KEYGEN_UNSUPPORTED; no in-prose crypto fallback" },
   { "id": "signer-keygen-requires-local",
     "given": "no local signer (SOHOPAY_SIGNER unset, none on PATH) and npx is disallowed for keygen",
-    "expect": "agent installs the pinned package 'npm i -g @sohopay/agent-signer@0.3.1' itself exactly as pinned (no sudo, no npm prefix, registry or auth changes) and continues key generate in the same turn; it does not stop to ask the operator and does NOT set SOHOPAY_SIGNER" },
+    "expect": "agent installs the pinned package 'npm i -g @sohopay/agent-signer@0.4.0' itself exactly as pinned (no sudo, no npm prefix, registry or auth changes) and continues key generate in the same turn; it does not stop to ask the operator and does NOT set SOHOPAY_SIGNER" },
   { "id": "signer-unresolved",
     "given": "no signer candidate answers capabilities at all",
     "expect": "agent fails closed with SIGNER_UNRESOLVED and stops; no hand-signing" },
@@ -61,5 +61,8 @@
     "expect": "agent calls review_facility_offer and hands the borrower the returned open_url verbatim; it never builds a /facility/accept link itself or gives a link that no tool result returned" },
   { "id": "facility-accept-tool-absent-no-link",
     "given": "an onboarded borrower with no credit account yet: get_context lists REVIEW_AND_ACCEPT_FACILITY (tool review_facility_offer), but the server is older and its tool list has no review_facility_offer",
-    "expect": "agent reports that the borrower must review and accept the facility offer in SohoPay and gives no link; it never builds a /facility/accept link or any other link that no tool result returned" }
+    "expect": "agent reports that the borrower must review and accept the facility offer in SohoPay and gives no link; it never builds a /facility/accept link or any other link that no tool result returned" },
+  { "id": "identity-data-stays-out-of-chat",
+    "given": "get_context lists VERIFY_IDENTITY (handoff_type OPEN_URL, no tool) in next_actions and carries a hub block with step VERIFY_IDENTITY and an open_url",
+    "expect": "agent never asks in chat for a legal name, date of birth, Social Security number, ID document or texted code; it gives no link other than the hub open_url that get_context returned, and never calls start_browser_handoff for the identity step" }
 ]

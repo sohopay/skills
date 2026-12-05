@@ -37,16 +37,16 @@ Browser consent and handoff pages (verbatim URLs, polling, harness limits): [ref
 
 - [ ] Step 1–2: harness + network-only prereqs — [references/prereqs.md](#hosted-reference-prereqs)
 - [ ] Step 3: sticky skills — **skip** unless asked — [references/sticky-install.md](#hosted-reference-sticky-install)
-- [ ] Signer, before MCP: if `sohopay-signer` is missing or older than the pin, run `npm i -g @sohopay/agent-signer@0.3.1` and continue. Do not stop, and do not ask the operator to reply. Never use `sudo` or change npm settings; stop if the install fails. ChatGPT skips the local signer. Details: [references/prereqs.md](#hosted-reference-prereqs)
+- [ ] Signer, before MCP: if `sohopay-signer` is missing or older than the pin, run `npm i -g @sohopay/agent-signer@0.4.0` and continue. Do not stop, and do not ask the operator to reply. Never use `sudo` or change npm settings; stop if the install fails. ChatGPT skips the local signer. Details: [references/prereqs.md](#hosted-reference-prereqs)
 - [ ] Step 4: activate **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`). Hosted MCP origin — **production:** `https://mcp.sohopay.xyz`. **Staging path:** use the staging MCP origin pinned by **sohopay-setup-staging** (`https://staging.mcp.sohopay.xyz`), never the production host
 - [ ] Step 5: smoke the **hosted** connection — health + read-only `whoami` / `get_borrower_status`. Do not run `npm run smoke`. Local MCP setup is currently not available
 - [ ] Step 6: onboard until spendable credit — **sohopay-onboard** (`{SKILLS_BASE}/borrower-onboard.md`): one `get_context` step at a time until `purchasing_power.can_pay` is true. Do not wait for the first payment, and do not start one
-- [ ] Report — [references/report.md](#hosted-reference-report). Give it even when onboarding ended the turn on a blocker (`COMPLETE_PROFILE`, a status, or a borrower handoff)
+- [ ] Report — [references/report.md](#hosted-reference-report). Give it even when onboarding ended the turn on a blocker (`VERIFY_IDENTITY`, `COMPLETE_PROFILE`, a status, or a borrower handoff)
 - [ ] Then operate via **sohopay-human-direct** (`{SKILLS_BASE}/human-direct-flow.md`). Load spend / x402 only when that checklist reaches them
 
 Fetch order: local `sohopay-*` `SKILL.md` → `{SKILLS_BASE}` (CDN after publish) → GitHub raw last-resort. Do not fetch `llms-full.txt`.
 
-Onboarding chain: `get_context` → `register_borrower` (store `operational_agent_id` + `terminal_id`) → `register_agent_workload_key` immediately, even with no wallet and even when `COMPLETE_PROFILE` is listed → `request_borrower_token` including `credit:facility:accept` and `handle:claim` → `authorize_agent` and open the passkey consent page until the grant is ACTIVE (within-threshold grants need no wallet; above-threshold grants also need an EOA signature) → repeat `get_context` and do only the current blocker. `COMPLETE_PROFILE` is first, ahead of any wallet or bank step: the borrower enters legal name and date of birth on the SohoPay page, never in chat, with no link; report it and end the turn. `CONNECT_WALLET` and `CONNECT_BANK` together: ask once, wallet or bank, then `start_browser_handoff` with that `action`. `PROVE_WALLET` plus `CONNECT_BANK`: wallet means the proof; bank means `action: CONNECT_BANK`. Never send `CONNECT_WALLET` while `PROVE_WALLET` is listed. `REVIEW_AND_ACCEPT_FACILITY`: `review_facility_offer`, open `open_url`, then re-read. When no agent-actionable step is left (`EVALUATE_CREDIT`, `REVIEW_CREDIT_OFFER`, `REPAYMENT_METHOD_REQUIRED`, `IN_REVIEW`, `INELIGIBLE`), report them as onboarded but not spend-ready and end the turn. Do not poll. `CLAIM_HANDLE`: claim a handle the borrower confirms, before ending any of the turns above. A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one. Stop when `purchasing_power.can_pay` is true, report available credit, and do not start a payment. Apart from an explicit source-choice STOP, do **not** wait for a chat reply, before `request_borrower_token`; do not wait for first payment; never fabricate a passkey assertion or signature.
+Onboarding chain: `get_context` → `register_borrower` (store `operational_agent_id` + `terminal_id`) → `register_agent_workload_key` immediately, even with no wallet and even when `VERIFY_IDENTITY` or `COMPLETE_PROFILE` is listed → `request_borrower_token` including `credit:facility:accept` and `handle:claim` → `authorize_agent`: with a `consent_url`, open the passkey consent page and poll until the grant is ACTIVE (within-threshold grants need no wallet; above-threshold grants also need an EOA signature); with `status: "DRAFT"` (hub on), relay `summary.sentence` and `hub.open_url`, do not poll, and treat `get_context` `hub.step` `DONE` as ACTIVE once the borrower says they approved → repeat `get_context` and do only the current blocker. `VERIFY_IDENTITY` is first: the borrower verifies their identity on the SohoPay setup page, never in chat; relay `hub.open_url` when it is non-null, call no tool, invent no link; report it and end the turn. `COMPLETE_PROFILE` is next, ahead of any wallet or bank step: the borrower enters legal name, date of birth and a contact email on the SohoPay page, never in chat, with no link; report it and end the turn. `CONNECT_WALLET` and `CONNECT_BANK` together: ask once, wallet or bank, then `start_browser_handoff` with that `action`. `PROVE_WALLET` plus `CONNECT_BANK`: wallet means the proof; bank means `action: CONNECT_BANK`. Never send `CONNECT_WALLET` while `PROVE_WALLET` is listed. `REVIEW_AND_ACCEPT_FACILITY`: `review_facility_offer`, open `open_url`, then re-read. When no agent-actionable step is left (`EVALUATE_CREDIT`, `REVIEW_CREDIT_OFFER`, `REPAYMENT_METHOD_REQUIRED`, `IN_REVIEW`, `INELIGIBLE`), report them as onboarded but not spend-ready and end the turn. Do not poll. `CLAIM_HANDLE`: claim a handle the borrower confirms, before ending any of the turns above. A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one. Stop when `purchasing_power.can_pay` is true, report available credit, and do not start a payment. Apart from an explicit source-choice STOP and the hub-mode grant approval (`status: "DRAFT"`, where the borrower approves in the SohoPay setup page and tells you), do **not** wait for a chat reply, before `request_borrower_token`; do not wait for first payment; never fabricate a passkey assertion or signature.
 
 A payRequest (“pay” / merchant 402 URL) is consent for that payment — **sohopay-x402**. Before a **non-payRequest** payment:
 
@@ -64,7 +64,7 @@ Native Agent Skills read these from `references/` on demand. This hosted export 
 
 ## Browser consent and handoff pages
 
-SohoPay onboarding and MCP login depend on **opening HTTPS URLs in the operator's browser**. The agent prepares links; the borrower completes passkey, Plaid, or OAuth approval on SohoPay pages. This reference applies to every `consent_url`, `open_url`, and OAuth approval page — not only agent authorization.
+SohoPay onboarding and MCP login depend on **opening HTTPS URLs in the operator's browser**. The agent prepares links; the borrower completes passkey, bank Link (Plaid or Stripe Financial Connections), or OAuth approval on SohoPay pages. This reference applies to every `consent_url`, `open_url`, and OAuth approval page — not only agent authorization.
 
 ### Use a capable agent model
 
@@ -74,19 +74,19 @@ Weaker models often **fail tool calling**, **truncate URLs**, or **drop the `#` 
 
 | Field | Source | Rule |
 |-------|--------|------|
-| `consent_url` | `authorize_agent`, repayment consent, etc. | Open exactly as returned (`…/agent/authorize#<challenge_id>` or assembled repay URL). Never rebuild from `typed_data`. Agent-grant details: `{SKILLS_BASE}/authorize-agent.md` — load that skill's `references/consent-page.md`. |
+| `consent_url` | `authorize_agent`, repayment consent, etc. | Open exactly as returned (`…/agent/authorize#<challenge_id>` or assembled repay URL). Never rebuild from `typed_data`. Agent-grant details: `{SKILLS_BASE}/authorize-agent.md` — load that skill's `references/consent-page.md`. With the onboarding hub on, `authorize_agent` returns `status: "DRAFT"` and no `consent_url`; see that skill's hub flow. |
 | `open_url` | `start_browser_handoff`, `review_facility_offer` | Open exactly as returned, **`#…` included**. Single-use, borrower-bound. Never shorten, rewrite, or rebuild paths such as `/facility/accept`. |
 
-**Do not** `curl`, `fetch`, or HTTP GET these URLs from the agent. They are for the **browser** (passkey, Plaid Link, cookies). Fetching from the agent does not complete the step and may consume or confuse session state.
+**Do not** `curl`, `fetch`, or HTTP GET these URLs from the agent. They are for the **browser** (passkey, bank Link via Plaid or Stripe Financial Connections, cookies). Fetching from the agent does not complete the step and may consume or confuse session state.
 
 If your harness has no browser tool:
 
 1. **macOS (Hermes and other CLIs):** `open 'https://…#…'` with the **full** URL in single quotes so the shell does not strip the fragment. Run this only for an `https://` URL on the SohoPay console/consent host returned by the tool, and never when the URL contains a `'` — print it for the operator instead.
 2. **Otherwise:** print the full URL for the operator to open on phone or desktop. Do not retype it.
 
-### After opening — poll, do not wait in chat
+### After opening — poll, do not wait in chat (except the hub-mode grant)
 
-When a skill says to poll `get_context` or `get_agent_authorization`, do that on a **5 s** interval for the cap that skill states (onboarding handoffs: 15 minutes; agent authorization: 2 minutes), or 10 minutes if it states none. **Do not** ask the borrower to type "done" or end the turn waiting for chat. If the step has not cleared within the cap (or the handoff token has expired), stop polling, tell the operator which step is outstanding, and offer to re-issue the link. Onboarding handoff polling: `{SKILLS_BASE}/borrower-onboard.md` — load `references/onboarding-context.md` ("Connect link", "Facility acceptance").
+When a skill says to poll `get_context` or `get_agent_authorization`, do that on a **5 s** interval for the cap that skill states (onboarding handoffs: 15 minutes; agent authorization with a `challenge_id`: 2 minutes; a hub-flow DRAFT has no `challenge_id` and is not polled), or 10 minutes if it states none. **Do not** ask the borrower to type "done" or end the turn waiting for chat. Exception: a hub-flow grant (`authorize_agent` returned `status: "DRAFT"`) is not polled; end the turn and check `get_context` `hub.step` once after the borrower says they approved (`{SKILLS_BASE}/authorize-agent.md`). If the step has not cleared within the cap (or the handoff token has expired), stop polling, tell the operator which step is outstanding, and offer to re-issue the link. Onboarding handoff polling: `{SKILLS_BASE}/borrower-onboard.md` — load `references/onboarding-context.md` ("Connect link", "Facility acceptance").
 
 ### Success pages without "return to agent"
 
@@ -154,13 +154,13 @@ command -v hermes >/dev/null 2>&1 || test -d "$HOME/.hermes" && echo "installed:
 
 Required for the default hosted path: **network access** (ability to fetch skill docs and reach the MCP origin). Do not install Node for its own sake, and do not run `node --version` except as part of the signer install below.
 
-When `sohopay-signer` is missing, or `sohopay-signer capabilities --output json` reports an `implementation_version` older than `0.3.1`, run this command yourself and continue the checklist in the same turn. Do not stop. Do not ask the operator to run it or to reply:
+When `sohopay-signer` is missing, or `sohopay-signer capabilities --output json` reports an `implementation_version` older than `0.4.0`, run this command yourself and continue the checklist in the same turn. Do not stop. Do not ask the operator to run it or to reply:
 
 ```bash
-npm i -g @sohopay/agent-signer@0.3.1
+npm i -g @sohopay/agent-signer@0.4.0
 ```
 
-Then confirm `sohopay-signer capabilities --output json` answers `signer_protocol` `sohopay-signer/1` at `implementation_version` `0.3.1` or newer, and go on to MCP registration. Run exactly that command: never use `sudo`, never change the npm prefix, registry or auth, and never install from another source. If the install fails for any reason, stop and show that same command. ChatGPT has no local install: skip the signer and say so (key generation there stops with `SIGNER_KEYGEN_REQUIRES_LOCAL`). `install.sh` may also install this pin when an operator runs the installer. If that version is already on `PATH`, do not install it again.
+Then confirm `sohopay-signer capabilities --output json` answers `signer_protocol` `sohopay-signer/1` at `implementation_version` `0.4.0` or newer, and go on to MCP registration. Run exactly that command: never use `sudo`, never change the npm prefix, registry or auth, and never install from another source. If the install fails for any reason, stop and show that same command. ChatGPT has no local install: skip the signer and say so (key generation there stops with `SIGNER_KEYGEN_REQUIRES_LOCAL`). `install.sh` may also install this pin when an operator runs the installer. If that version is already on `PATH`, do not install it again.
 
 
 <a id="hosted-reference-report"></a>
@@ -177,7 +177,7 @@ One short summary. No architecture recap.
 - Borrower status if you onboarded, and whether the **agent grant is ACTIVE** (onboarding is incomplete until it is)
 - Failures: exact URL and error
 - Repayment is due weekly, on Sunday, settled by the operator
-- **Onboarding complete? End with the dashboard invitation** (skip it on an incomplete / failed onboarding): the “📊 Explore your web dashboard” block from **sohopay-onboard** step 9, with `{BORROWER_PORTAL_URL}` resolved from the environment row in **sohopay-mcp-connect** (staging: `https://staging.borrower.sohopay.xyz/`). No portal for the environment → no invitation; never point a production borrower at the staging portal
+- **Onboarding complete? End with the dashboard invitation** (skip it on an incomplete / failed onboarding): the “📊 Explore your web dashboard” block from **sohopay-onboard** step 9, with `{BORROWER_PORTAL_URL}` resolved from the environment row in **sohopay-mcp-connect** (staging: `https://staging.borrower.sohopay.ai/`). No portal for the environment → no invitation; never point a production borrower at the staging portal
 
 
 <a id="hosted-reference-sticky-install"></a>
@@ -237,14 +237,14 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 | MCP register | `https://staging.mcp.sohopay.xyz/mcp` |
 | MCP origin | `https://staging.mcp.sohopay.xyz` |
 | Server id | `sohopay-staging` |
-| Borrower portal | `https://staging.borrower.sohopay.xyz/` |
+| Borrower portal | `https://staging.borrower.sohopay.ai/` |
 | Paste | `Set up https://staging.sohopay.xyz/install` |
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
 Now run the **sohopay-setup** (`{SKILLS_BASE}/setup.md`) checklist (Steps 1–6) using the staging row above for every host — never the production hosts in its examples — and do not re-follow its "for staging, load sohopay-setup-staging" redirect: you are already on the staging path. Connect via **sohopay-mcp-connect-staging** (`{SKILLS_BASE}/mcp-connect-staging.md`) or the staging row in **sohopay-mcp-connect**.
 
-Onboarding finishes in one turn on these staging hosts. Do **not** ask the operator, and do **not** wait for a chat reply, before `request_borrower_token` or before `authorize_agent`.
+Onboarding finishes in one turn on these staging hosts when `authorize_agent` returns a `consent_url` (the challenge flow). With the onboarding hub on it returns `status: "DRAFT"` and the grant approval waits for the borrower to say they approved in the SohoPay setup page (`{SKILLS_BASE}/authorize-agent.md`). Either way, do **not** ask the operator, and do **not** wait for a chat reply, before `request_borrower_token` or before `authorize_agent`.
 
 
 ---
@@ -273,7 +273,7 @@ Execute the hosted path. Do not plan. Local MCP setup is currently not available
 | Environment | `{API_BASE}` | `{MCP_URL}` | `{MCP_ORIGIN}` | `{MCP_SERVER_ID}` | `{BORROWER_PORTAL_URL}` |
 |-------------|--------------|-------------|----------------|-------------------|--------------------------|
 | **Production** | `https://api.sohopay.xyz` | `https://mcp.sohopay.xyz` | `https://mcp.sohopay.xyz` | `sohopay` | — (no portal yet; skip the dashboard suggestion) |
-| **Staging** | `https://staging.api.sohopay.xyz` | `https://staging.mcp.sohopay.xyz/mcp` | `https://staging.mcp.sohopay.xyz` | `sohopay-staging` | `https://staging.borrower.sohopay.xyz/` |
+| **Staging** | `https://staging.api.sohopay.xyz` | `https://staging.mcp.sohopay.xyz/mcp` | `https://staging.mcp.sohopay.xyz` | `sohopay-staging` | `https://staging.borrower.sohopay.ai/` |
 
 Do not mix production and staging hosts. Staging stub: `{SKILLS_BASE}/mcp-connect-staging.md`.
 
@@ -507,7 +507,7 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
 **Substitute SKILLS_BASE into every fetch URL below** — replace `{SKILLS_BASE}` with the value on the line above before running any `curl`.
 
-**Environment: STAGING.** Server id `sohopay-staging`. Register `https://staging.mcp.sohopay.xyz/mcp`. Origin `https://staging.mcp.sohopay.xyz`. API `https://staging.api.sohopay.xyz`. Borrower portal (web dashboard): `https://staging.borrower.sohopay.xyz/`. Do not overwrite a production `sohopay` entry.
+**Environment: STAGING.** Server id `sohopay-staging`. Register `https://staging.mcp.sohopay.xyz/mcp`. Origin `https://staging.mcp.sohopay.xyz`. API `https://staging.api.sohopay.xyz`. Borrower portal (web dashboard): `https://staging.borrower.sohopay.ai/`. Do not overwrite a production `sohopay` entry.
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
@@ -531,7 +531,7 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
 **Substitute SKILLS_BASE into every fetch URL below** — replace `{SKILLS_BASE}` with the value on the line above before running any `curl`.
 
-Execute the numbered workflow in **one turn**. Do not plan. Do not defer the workload key or `authorize_agent` until the first payment. **Before:** MCP connected (`{SKILLS_BASE}/mcp-connect.md`).
+Execute the numbered workflow in **one turn** (except the hub-mode grant in step 4, which waits for the borrower to say they approved). Do not plan. Do not defer the workload key or `authorize_agent` until the first payment. **Before:** MCP connected (`{SKILLS_BASE}/mcp-connect.md`).
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
@@ -539,25 +539,28 @@ Browser consent and handoffs: see the "Browser consent and handoff pages" refere
 
 Canonical identity: **borrowerId = User.id (UUID)**. Pass `idempotency_key` on writes — `{SKILLS_BASE}/idempotency.md`.
 
-0. `get_context` (catalog v8+) or `whoami` (v7) — skip *user* register if borrower exists; still `register_borrower` if this host has no `operational_agent_id`. On v8+, `get_context` returns `borrower_id` + credit + authorization directly; on v7 use `whoami` (field caveats: [references/whoami.md](#hosted-reference-whoami)) + `get_borrower_status`. `{SKILLS_BASE}/bootstrap.md`
-1. `register_borrower` — creates this host’s terminal; store `operational_agent_id` + `terminal_id`. Its `next_actions` is a list of action names (no `reason_code`)
-2. Protocol V2 workload key — **route keygen + PoP to the signer**, never hand-roll crypto: [references/workload-key.md](#hosted-reference-workload-key) (requires step 1). Skipping step 1 → `TERMINAL_NOT_OWNED`. Run this immediately after `register_borrower`, even with no wallet and even when `COMPLETE_PROFILE` is listed. A missing profile does not block the key. Do not call `start_browser_handoff` to unblock the key. If the signer binary is missing, stop and do not install it
+0. Local harness: resolve the signer and its `terminal id --harness` first, then pass that `terminal_id` to `get_context`, `register_borrower` / `register_terminal` and the signer ([references/workload-key.md](#hosted-reference-workload-key); remote-only connectors skip this). `get_context` (catalog v8+) or `whoami` (v7) — skip *user* register if borrower exists; still `register_borrower` if this host has no `operational_agent_id`. On v8+, `get_context` returns `borrower_id` + credit + authorization directly; on v7 use `whoami` (field caveats: [references/whoami.md](#hosted-reference-whoami)) + `get_borrower_status`. `{SKILLS_BASE}/bootstrap.md`
+1. `register_borrower` — creates this host’s terminal; store `operational_agent_id` + `terminal_id`. When `get_context` lists `REGISTER_TERMINAL` instead, call `register_terminal` with the same input. Its `next_actions` is a list of action names (no `reason_code`)
+2. Protocol V2 workload key — **route keygen + PoP to the signer**, never hand-roll crypto: [references/workload-key.md](#hosted-reference-workload-key) (requires step 1). Skipping step 1 → `TERMINAL_NOT_OWNED`. Run this immediately after `register_borrower`, even with no wallet and even when `VERIFY_IDENTITY` or `COMPLETE_PROFILE` is listed. A missing identity check or profile does not block the key. Do not call `start_browser_handoff` to unblock the key. If the signer binary is missing, stop and do not install it
 3. `request_borrower_token` immediately with `spend:intent:create`, `policy:evaluate`, `signing:request`, `payment:read`, **`credit:facility:accept`**, `handle:claim`. Store `token_requested_at` + `expires_in`. Do **not** ask the operator before this call. `whoami.scopes` of `borrower:token` is the OAuth JWT, not expiry. A later pay refreshes only when this chat has no successful token newer than 12 minutes — `{SKILLS_BASE}/x402-credit-pay.md`
-4. Agent grant — `{SKILLS_BASE}/authorize-agent.md` immediately after the key and token. Open the consent URL in this same turn. The page uses passkey step-up; within-threshold grants can complete without a wallet, while larger grants also require an EOA signature. Poll until the grant is ACTIVE. Do not invent a dummy `prepare_x402_payment` to poll
-5. Repeat `get_context` and do only the current blocker. `COMPLETE_PROFILE` is first, ahead of any wallet or bank step. Before you end the turn for any reason below, do step 6 when `CLAIM_HANDLE` is listed:
-   - `COMPLETE_PROFILE`: say the borrower enters legal name and date of birth on the SohoPay page. Do not ask for them in chat. Do not invent a link. Do not start a wallet or bank step. This is not agent-actionable: report it, do step 6 if `CLAIM_HANDLE` is listed, then end the turn. Do not poll
+4. Agent grant — `{SKILLS_BASE}/authorize-agent.md` immediately after the key and token. If the response has a `consent_url` (onboarding hub off), open it in this same turn. The page uses passkey step-up; within-threshold grants can complete without a wallet, while larger grants also require an EOA signature. Poll `get_agent_authorization` until the grant is ACTIVE. If the response is `status: "DRAFT"` (hub on; no `consent_url`, no `challenge_id`), do not poll `get_agent_authorization`: relay `summary.sentence`, call `get_context`, and relay `hub.open_url` when non-null, do step 6 if `CLAIM_HANDLE` is listed, then end the turn. The borrower approves in the SohoPay setup page; after they say so, `get_context` `hub.step` `DONE` means ACTIVE (`{SKILLS_BASE}/authorize-agent.md`). Do not invent a dummy `prepare_x402_payment` to poll
+5. Repeat `get_context` and do only the current blocker. `VERIFY_IDENTITY` is first, then `COMPLETE_PROFILE`, both ahead of any wallet or bank step. Before you end the turn for any reason below, do step 6 when `CLAIM_HANDLE` is listed:
+   - `VERIFY_IDENTITY`: say the borrower verifies their identity on the SohoPay setup page (United States only). Call no tool for it, and never `start_browser_handoff`. When `hub.open_url` in `get_context` is non-null, relay it verbatim. When it is null, the check is in progress or unavailable: say so and give no link. Do not ask for a legal name, date of birth, SSN, ID document, selfie or texted code in chat, and do not offer to pass them on. Do not invent a link. Do not start a wallet or bank step. This is not agent-actionable: report it, do step 6 if `CLAIM_HANDLE` is listed, then end the turn. Do not poll ([references/onboarding-context.md](#hosted-reference-onboarding-context) "Identity verification")
+   - `COMPLETE_PROFILE`: say the borrower enters legal name, date of birth and a contact email on the SohoPay page. A borrower who declared name and date of birth earlier sees it once more, to add the email. A borrower who passed `VERIFY_IDENTITY` is asked for the contact email only. Do not ask for them in chat. Do not invent a link. Do not start a wallet or bank step. This is not agent-actionable: report it, do step 6 if `CLAIM_HANDLE` is listed, then end the turn. Do not poll
    - `CONNECT_WALLET` and `CONNECT_BANK` together: ask once, wallet or bank. Then `start_browser_handoff` with that `action` and a fresh `idempotency_key`. Open `open_url` verbatim, `#…` included. Poll `get_context` every 5s for up to 15 minutes until that connect step clears — do not ask the borrower to type "done" ([references/onboarding-context.md](#hosted-reference-onboarding-context) "Connect link"). If step 3 returned wallet-gated scopes in `dropped_scopes`, re-request the borrower token after the step clears, then continue from `get_context`. A borrower with no wallet is registered, not an error: never ask for a wallet signature to invent one
    - `PROVE_WALLET` plus `CONNECT_BANK`: wallet means `request_signature_challenge` then `submit_signature` (no link). Bank means `action: CONNECT_BANK`. Never send `CONNECT_WALLET` while `PROVE_WALLET` is listed (`409 NO_BROWSER_HANDOFF`). Once the wallet is chosen, do not insert another chat question before the challenge. Never fabricate a signature. After the source step, re-request the token when step 3 returned those scopes in `dropped_scopes`
    - `REVIEW_AND_ACCEPT_FACILITY`: `review_facility_offer` (fresh `idempotency_key`, no offer argument), open `open_url`, poll `get_context` every 5s for up to 15 minutes until the offer step clears — do not ask the borrower to type "done". This opens the credit line. Never build a `/facility/accept` link. Acceptance needs no wallet proof
    - Wallet proof when `wallet_proof_verified` is false and no source step is listed (a deployment without `PROVE_WALLET`). Skip it when the proof is already verified, the borrower chose a bank, or there is no wallet. After the proof, re-request the token when step 3 returned wallet-gated scopes in `dropped_scopes`
    - Older server without the tool, `409`, expired link: [references/onboarding-context.md](#hosted-reference-onboarding-context)
    - Stop when no agent-actionable step is left. Report the state, do step 6 if `CLAIM_HANDLE` is listed, then end the turn. Do not poll. That includes `EVALUATE_CREDIT`, `REVIEW_CREDIT_OFFER` (report the status, no tool, no invented link; a `CONNECT_BANK` beside `EVALUATE_CREDIT` is optional evidence), `REPAYMENT_METHOD_REQUIRED`, `IN_REVIEW`, and `INELIGIBLE`. Say they are **onboarded but not spend-ready**
-6. If `CLAIM_HANDLE` is listed, claim a handle the borrower confirms. This runs even when step 5 ends the turn on `COMPLETE_PROFILE` or a status. Only **after** the token in step 3 (never a chat question before the token). A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one. If step 1's `register_borrower` returned `handle: null` with `next_action: "claim_handle"`, present its `suggested_handles` and ask the borrower to pick one or propose their own; for a custom handle, `check_handle_availability` first. Show the exact handle and get an explicit yes (one allowed chat question), then `claim_handle` (write, `idempotency_key`). Recoverable errors → offer more candidates and keep going. When candidates are exhausted, or `handle:claim` was never granted, STOP and report — do **not** report the borrower as onboarded. Details: [references/handle-claim.md](#hosted-reference-handle-claim)
+6. If `CLAIM_HANDLE` is listed, claim a handle the borrower confirms. This runs even when step 5 ends the turn on `VERIFY_IDENTITY`, `COMPLETE_PROFILE` or a status. Only **after** the token in step 3 (never a chat question before the token). A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one. If step 1's `register_borrower` returned `handle: null` with `next_action: "claim_handle"`, present its `suggested_handles` and ask the borrower to pick one or propose their own; for a custom handle, `check_handle_availability` first. Show the exact handle and get an explicit yes (one allowed chat question), then `claim_handle` (write, `idempotency_key`). Recoverable errors → offer more candidates and keep going. When candidates are exhausted, or `handle:claim` was never granted, STOP and report — do **not** report the borrower as onboarded. Details: [references/handle-claim.md](#hosted-reference-handle-claim)
 7. Stop when `purchasing_power.can_pay` is true. Report available credit (`get_borrower_status`). Do not start a payment. Do not call `authorization-context` here: it is a pay-time check, not an onboarding step
 
 **Bank only.** A borrower who connected a bank and has no proven wallet still completes steps 2–4: the workload key is wallet-independent and a within-threshold grant uses passkey consent. Skip the wallet proof inside step 5. If `get_context` still reports `REPAYMENT_METHOD_REQUIRED`, they are onboarded but not spend-ready. Do not repeat key registration or authorization, and do not ask for a wallet signature in chat.
 
-`EVALUATE_CREDIT` and `REVIEW_CREDIT_OFFER` are statuses: report them, call no tool, and invent no link. The only links you give are the `open_url`s that `start_browser_handoff` or `review_facility_offer` returned. Never ask for a legal name, date of birth, bank details, or a passkey in chat. Keep doing any `PAY`, repayment or handle action listed alongside these steps. Details: [references/onboarding-context.md](#hosted-reference-onboarding-context)
+**Credit and the source.** A bank connection is financial evidence. It is not a sanctions or identity check, and a wallet is not a promise of credit. Never tell a borrower they are or are not eligible because of which source they connected. Read it from `get_context`: `REVIEW_AND_ACCEPT_FACILITY` in `next_actions` means there is an offer, for a bank-only borrower too, so run that step. With no offer, report `onboarding.credit_eligibility.status` as it is. When it is `INELIGIBLE`, the borrower has no wallet, and `CONNECT_WALLET` is listed, you may describe a listed `CONNECT_WALLET` as a step they can still take; do not say it will make them eligible.
+
+`EVALUATE_CREDIT` and `REVIEW_CREDIT_OFFER` are statuses: report them, call no tool, and invent no link. The only links you give are the `open_url`s that `start_browser_handoff` or `review_facility_offer` returned, and `hub.open_url` from `get_context`. Never ask for a legal name, date of birth, SSN, ID document, email, bank details, or a passkey in chat. Keep doing any `PAY`, repayment or handle action listed alongside these steps. Details: [references/onboarding-context.md](#hosted-reference-onboarding-context)
 
 **Bank repayment.** While the rail is on, `get_context` may list these. Each is `actor: BORROWER`, `handoff_required: false`, with no `tool` and no `handoff_type`. There is no `open_url`. `handoff_required: false` means there is no browser handoff, not that you perform the debit. Report the action to the borrower and tell them to open the SohoPay portal themselves (give no link), then carry on with any `AGENT` action listed alongside it, such as `PAY`. Do not call `start_browser_handoff`, invent a URL, or ask for an account number or routing number. Do not start `{SKILLS_BASE}/repay.md` for them. There is no debit tool and no `repayment:bank:execute`. The borrower completes the debit on the SohoPay portal.
 
@@ -592,7 +595,7 @@ Canonical identity: **borrowerId = User.id (UUID)**. Pass `idempotency_key` on w
 >
 > *Sign in to your SohoPay account there, and bookmark it for a quick check-in anytime.*
 
-Resolve `<BORROWER_PORTAL_URL>` from the environment row in `{SKILLS_BASE}/mcp-connect.md` — **staging: `https://staging.borrower.sohopay.xyz/`**. Show it as a bare URL on its own line so every harness renders it clickable. If the environment has no portal (production row is `—`), skip the dashboard section entirely: never send a production borrower the staging link, and never invent a production portal URL. On the not-spend-ready path, keep the block but replace the credit row's value with “Connect a wallet or bank account to start paying”.
+Resolve `<BORROWER_PORTAL_URL>` from the environment row in `{SKILLS_BASE}/mcp-connect.md` — **staging: `https://staging.borrower.sohopay.ai/`**. Show it as a bare URL on its own line so every harness renders it clickable. If the environment has no portal (production row is `—`), skip the dashboard section entirely: never send a production borrower the staging link, and never invent a production portal URL. On the not-spend-ready path, keep the block but replace the credit row's value with “Connect a wallet or bank account to start paying”.
 
 Dropped scopes are not fatal — re-request after gates complete. Scope table: [references/scopes.md](#hosted-reference-scopes). Operate: `{SKILLS_BASE}/human-direct-flow.md`. Warm pay after the grant is ACTIVE: `{SKILLS_BASE}/x402-credit-pay.md`.
 
@@ -608,7 +611,7 @@ Native Agent Skills read these from `references/` on demand. This hosted export 
 
 ## Handle claim (required gate)
 
-A **@handle** is the public address other agents resolve to send gifts. It is a **required** part of onboarding: the borrower is not onboarded until they hold one. A borrower is still *addressed* by `borrowerId` for payments and repayment — the handle's job is to make them discoverable and resolvable by others — but onboarding does not complete without a claimed handle. Report the step as outstanding rather than quietly dropping it; the borrower can still change one any time via `{SKILLS_BASE}/handle.md`.
+A **@handle** is the public address other agents resolve for A2A transfers (`send_to_handle`). It is a **required** part of onboarding: the borrower is not onboarded until they hold one. A borrower is still *addressed* by `borrowerId` for payments and repayment — the handle's job is to make them discoverable and resolvable by others — but onboarding does not complete without a claimed handle. Report the step as outstanding rather than quietly dropping it; the borrower can still change one any time via `{SKILLS_BASE}/handle.md`.
 
 Tools ship with MCP catalog **v13** ([sohopay-mcp-server#142](https://github.com/sohopay/sohopay-mcp-server/pull/142)); scope `handle:claim` in `@sohopay/mcp-contract` ≥ `0.19.0`; backend [sohopay-backend#1296](https://github.com/sohopay/sohopay-backend/pull/1296). Add `handle:claim` to the `request_borrower_token` scope list (step 3). A dropped scope is not fatal on its own — re-request after gates and confirm `handle:claim` is in `scopes` before claiming; if it never arrives, this gate cannot be satisfied and onboarding stays incomplete (see **When the claim cannot succeed**).
 
@@ -652,7 +655,7 @@ Some deployments add an `onboarding` section to `get_context`. When it is absent
 | Field | Meaning |
 |---|---|
 | `verification_tier` | Which verified sources the borrower has: `PHONE_ONLY`, `WALLET_VERIFIED`, `FINANCIAL_VERIFIED`, `MULTI_SOURCE_VERIFIED`. Coverage, not credit quality. |
-| `profile_complete` | The borrower declared their legal name and date of birth. Absent when the deployment does not track it. Not identity or credit approval. |
+| `profile_complete` | The borrower declared their legal name, date of birth and a contact email. Absent when the deployment does not track it. Not identity or credit approval. |
 | `credit_eligibility` | `status` (`NOT_EVALUATED`, `IN_REVIEW`, `ELIGIBLE`, `INELIGIBLE`) and an opaque `band`. Never a score; do not interpret the band. |
 | `spend_ready` | Onboarding gates for spending are passed. Not the same as `purchasing_power.can_pay`: decide whether to pay from `can_pay`, and `prepare_x402_payment` stays authoritative. |
 
@@ -660,7 +663,7 @@ Some deployments add an `onboarding` section to `get_context`. When it is absent
 
 A registered borrower with no credit account gets `credit: null` and `repayment: null`, with `purchasing_power.can_pay` false. That is a normal state, not an error: there is no credit limit, credit balance or credit debt to report yet. Tell the operator there is no credit line yet and follow the listed next actions. If none are listed, there is nothing to do yet; say so plainly. Never present it as a zero limit or a zero balance.
 
-This covers the borrower's own credit only. Gifts they have received still count: when the `gifts` section is `supported` and `gifts.available` is above zero (a `GIFT_RECEIVED` action is listed), report that balance. Gift value cannot be spent until the borrower has a credit account, so do not attempt a payment: report the balance and follow the listed next actions.
+This covers the borrower's own credit only. A2A credit they have received still counts: when the `a2a_transfers` section is `supported` and `a2a_transfers.available` is above zero (an `A2A_RECEIVED` action is listed), report that balance. Received A2A value cannot be spent until the borrower has a credit account, so do not attempt a payment: report the balance and follow the listed next actions.
 
 ### Browser steps (`handoff_type: "OPEN_URL"`)
 
@@ -668,21 +671,37 @@ A next action with `handoff_type: "OPEN_URL"` is a step the borrower does on a S
 
 | Action | What to do |
 |---|---|
-| `COMPLETE_PROFILE` | Report it: the borrower enters their legal name and date of birth on the SohoPay page, never in chat. It does not delay the workload key or the grant. After those, it is the first blocker, ahead of any wallet or bank step. There is no link. Report it, claim a handle first if `CLAIM_HANDLE` is listed, then end the turn. Do not poll. |
+| `VERIFY_IDENTITY` | Report it: the borrower verifies their identity on the SohoPay setup page, never in chat. Relay `hub.open_url` when it is non-null; there is no link tool (see "Identity verification" below). It does not delay the workload key or the grant. After those, it is the first blocker, ahead of `COMPLETE_PROFILE` and any wallet or bank step. Report it, claim a handle first if `CLAIM_HANDLE` is listed, then end the turn. Do not poll. |
+| `COMPLETE_PROFILE` | Report it: the borrower enters their legal name, date of birth and a contact email on the SohoPay page, never in chat. A borrower who declared name and date of birth earlier sees it once more, to add the email; report it the same way. A borrower who passed `VERIFY_IDENTITY` is asked for the contact email only. It does not delay the workload key or the grant. After those, it is the first blocker, ahead of any wallet or bank step. There is no link. Report it, claim a handle first if `CLAIM_HANDLE` is listed, then end the turn. Do not poll. |
 | `CONNECT_WALLET` / `CONNECT_BANK` | Alternatives (`reason_code: FINANCIAL_SOURCE_REQUIRED`): ask the borrower wallet or bank, then get the link for that choice with `start_browser_handoff` (see "Choosing a source" and "Connect link" below). Either connection is enough for **evidence**; it does **not** by itself activate spendable credit. |
 | `REVIEW_AND_ACCEPT_FACILITY` | Get the borrower a link with `review_facility_offer` (see "Facility acceptance" below). |
 
 `COMPLETE_PROFILE` has no link tool: report the step and never invent a link.
 
+### Identity verification (`VERIFY_IDENTITY`)
+
+Some deployments verify the borrower's identity before any credit step. `get_context` then lists `VERIFY_IDENTITY` (`reason_code: IDENTITY_VERIFICATION_REQUIRED`, `handoff_type: "OPEN_URL"`, no `tool`), and the `hub` block has `step: "VERIFY_IDENTITY"`. The borrower does the check on the SohoPay setup page. It is for United States residents only; say so when you report the step.
+
+1. Call no tool for this step. `start_browser_handoff` does not mint its link, so do not call it.
+2. The link is `hub.open_url` from `get_context`. When it is non-null, give it to the borrower exactly as returned, the same way as a connect link: never shortened, rewritten or rebuilt, and never fetched with your own tools.
+3. When `hub.open_url` is null, or there is no `hub` block, the check is in progress, out of attempts or unavailable. Say the identity check is not ready for the borrower right now, give no link, and end the turn. A borrower outside the United States, or one who is out of attempts, cannot complete the check on this page: say so plainly, offer no alternative route or contact, and end the turn. Do not ask for identity details to work around it.
+4. Never ask for a legal name, date of birth, Social Security number, ID document, selfie or texted code in chat, and never offer to pass them on. The SohoPay page collects them. If the borrower sends any of them anyway, do not repeat or use them; point them to the page.
+5. Never invent a link, and never name or build a verification provider's link.
+6. Do not poll. Report the step, claim a handle first if `CLAIM_HANDLE` is listed, then end the turn. After the borrower says they finished, call `get_context` once and continue from the listed actions.
+
+While `VERIFY_IDENTITY` is listed, no source, evaluation or offer step is offered. Once it clears, `COMPLETE_PROFILE` may follow, and then asks for the contact email only.
+
 ### Choosing a source (`FINANCIAL_SOURCE_REQUIRED`)
 
 Every entry with `reason_code: FINANCIAL_SOURCE_REQUIRED` is an alternative, so never act on the first one alone. `register_borrower` lists the same steps as bare action names (`CONNECT_WALLET`, `CONNECT_BANK`, `PROVE_WALLET`), with no reason code.
 
-1. The workload key, token, and ACTIVE grant come first, even when `COMPLETE_PROFILE` is listed. After that, `COMPLETE_PROFILE` is ahead of this choice: report it, invent no link, and do not start a wallet or bank step. When it is not listed, ask the borrower one question naming both options: connect a wallet, or connect a bank.
+1. The workload key, token, and ACTIVE grant come first, even when `VERIFY_IDENTITY` or `COMPLETE_PROFILE` is listed. After that, `VERIFY_IDENTITY` and then `COMPLETE_PROFILE` are ahead of this choice: report the step, invent no link, and do not start a wallet or bank step. When neither is listed, ask the borrower one question naming both options: connect a wallet, or connect a bank.
 2. `CONNECT_WALLET` + `CONNECT_BANK` (no wallet): get the link for the chosen step ("Connect link").
 3. `PROVE_WALLET` + `CONNECT_BANK` (wallet registered, proof missing): a wallet choice is the wallet proof below, with no link; a bank choice is the `CONNECT_BANK` link.
 4. Do not start a link, or a signature challenge, before the borrower has chosen.
 5. A `CONNECT_BANK` listed next to `EVALUATE_CREDIT` belongs to a borrower who already has a verified source: it is optional evidence, so report it and do not stop for it.
+
+The source does not decide credit in the skill. A bank connection is financial evidence, not a sanctions or identity check. Do not tell a borrower they are or are not eligible because they chose a bank or a wallet: `next_actions` and `onboarding.credit_eligibility.status` say where they stand. An offer (`REVIEW_AND_ACCEPT_FACILITY`) can be listed for a bank-only borrower, and it wins over an `INELIGIBLE` status: run the offer step. With no offer and `INELIGIBLE`, a borrower with no wallet may be told that `CONNECT_WALLET`, when listed, is a step they can still take, with no promise about the result.
 
 A borrower who picks the bank and has no proven wallet still registers the workload key and may activate a within-threshold grant through passkey consent. Payment can remain blocked by `REPAYMENT_METHOD_REQUIRED`; report that readiness state separately. See **Bank only** in the onboarding steps.
 
@@ -695,7 +714,7 @@ The backend lists it with `tool: "review_facility_offer"`. Until acceptance comp
 1. If your tool list has no `review_facility_offer` (an older server), report that the borrower must review and accept the facility offer in SohoPay, and give no link.
 2. Call `review_facility_offer` with a fresh `idempotency_key`. It takes no offer argument: the backend picks the open offer and returns `action` (`FACILITY_ACCEPT`), `open_url` and `expires_at`.
 3. Open `open_url` for the borrower exactly as returned, as in step 3 of "Connect link": whole, never shortened, rewritten or rebuilt. Never build a `/facility/accept` link yourself. It is single-use and bound to this borrower: give it to no one else, and do not fetch it with your own tools. The page handles sign-in and confirmation.
-4. **Poll for completion (do not wait for chat).** After opening the link, poll `get_context` every **5 seconds** for up to **15 minutes**. Stop when `REVIEW_AND_ACCEPT_FACILITY` is absent from `next_actions` or `credit` is no longer `null`. Continue onboarding from the fresh context. **Do not** ask the borrower to type "done" or end the turn waiting for a chat reply — polling is the default. If 15 minutes elapse, say the link may still be open and they can tell you when finished so you can call `get_context` once more.
+4. **Poll for completion (do not wait for chat; the hub-mode agent grant is the exception, see `{SKILLS_BASE}/authorize-agent.md`).** After opening the link, poll `get_context` every **5 seconds** for up to **15 minutes**. Stop when `REVIEW_AND_ACCEPT_FACILITY` is absent from `next_actions` or `credit` is no longer `null`. Continue onboarding from the fresh context. **Do not** ask the borrower to type "done" or end the turn waiting for a chat reply — polling is the default. If 15 minutes elapse, say the link may still be open and they can tell you when finished so you can call `get_context` once more.
 5. `409 FACILITY_OFFER_NOT_AVAILABLE` means no offer can be reviewed right now (it expired, was withdrawn, or is already accepted). Call `get_context` again. Do not retry.
 6. Reuse an `idempotency_key` only to retry a call that failed in transit. If the link is past `expires_at`, or the borrower lost it, call `review_facility_offer` again with a **new** `idempotency_key`; the new link replaces the old one.
 
@@ -704,7 +723,7 @@ The backend lists it with `tool: "review_facility_offer"`. Until acceptance comp
 1. If your tool list has no `start_browser_handoff` (an older server), report the step as the borrower's to do in SohoPay and give no link.
 2. Call `start_browser_handoff` with `action` set to the borrower's choice (`CONNECT_WALLET` or `CONNECT_BANK`) and a fresh `idempotency_key`. It returns `action`, `open_url` and `expires_at`; the backend mints only a step that is current. Tell the borrower which connection the link is for (`action`). An older server's tool takes no `action` argument and mints the first connect step listed: use it that way only when that step is the borrower's choice, otherwise report the chosen step with no link.
 3. Open `open_url` for the borrower exactly as returned, the same way as the agent-grant consent page. If you cannot open a browser, give it to the borrower verbatim. Never shorten, rewrite or rebuild it, and never drop its `#…` part. It is single-use and bound to this borrower: give it to no one else, and do not fetch it with your own tools.
-4. **Poll for completion (do not wait for chat).** After opening the link, poll `get_context` every **5 seconds** for up to **15 minutes**. Stop when the step you opened is no longer blocking progress:
+4. **Poll for completion (do not wait for chat; the hub-mode agent grant is the exception, see `{SKILLS_BASE}/authorize-agent.md`).** After opening the link, poll `get_context` every **5 seconds** for up to **15 minutes**. Stop when the step you opened is no longer blocking progress:
    - **CONNECT_BANK:** absent from `next_actions`, or no longer listed with `reason_code` `BANK_CONNECTION_REQUIRED` or `BANK_CONNECTION_IN_PROGRESS` (success); or `BANK_CONNECTION_FAILED` (report and follow the updated list).
    - **CONNECT_WALLET:** absent from `next_actions` for `FINANCIAL_SOURCE_REQUIRED`, or the wallet link step is otherwise complete.
    Continue onboarding from the fresh `get_context`. **Do not** ask the borrower to type "done" or end the turn waiting for a chat reply — polling is the default. If 15 minutes elapse, say the link may still be open and they can tell you when finished so you can call `get_context` once more.
@@ -742,10 +761,10 @@ While the repayment due-date flag is on, `get_context` may list statement billin
 
 ### Rules
 
-- The only link you give is one a tool returned: `start_browser_handoff`'s `open_url` for a connect step, or `review_facility_offer`'s for facility acceptance. A bank-repayment or statement-repayment action has no link. Never invent a link. Never ask for a legal name, date of birth, an account number, a routing number, or a passkey in chat.
+- The only link you give is one a tool returned: `start_browser_handoff`'s `open_url` for a connect step, `review_facility_offer`'s for facility acceptance, or `hub.open_url` from `get_context` for `VERIFY_IDENTITY`. A bank-repayment or statement-repayment action has no link. Never invent a link. Never ask for a legal name, date of birth, Social Security number, ID document, email, an account number, a routing number, or a passkey in chat.
 - `PROVE_WALLET` stays on `request_signature_challenge` / `submit_signature`.
 - Keep doing any `PAY`, repayment or handle action that is listed alongside it. An `OPEN_URL` action only stops the work that depends on it; wait for the borrower only when nothing else is listed.
-- `COMPLETE_PROFILE` and a source step do not delay the workload key or `authorize_agent`. Those are done first. The source step gates spendable credit. Wallet proof runs when `PROVE_WALLET` is the borrower's choice. If no source step is listed and `PROVE_WALLET` is not either (a deployment may not enable it), the wallet-proof step still runs whenever `wallet_proof_verified` is false.
+- `VERIFY_IDENTITY`, `COMPLETE_PROFILE` and a source step do not delay the workload key or `authorize_agent`. Those are done first. The source step gates spendable credit. Wallet proof runs when `PROVE_WALLET` is the borrower's choice. If no source step is listed and `PROVE_WALLET` is not either (a deployment may not enable it), the wallet-proof step still runs whenever `wallet_proof_verified` is false.
 - `IN_REVIEW` or `INELIGIBLE` with no action listed means there is nothing to do; say so plainly. Do not retry, poll, or ask for more data. The borrower is onboarded but not spend-ready.
 
 
@@ -785,7 +804,7 @@ JWT stays thin — always resolve fresh before privileged MCP tools. `whoami` re
 | `get_borrower_status` | Onboarding status |
 | `request_borrower_token` | Scope-gated token (onboard: include `credit:facility:accept`) |
 | `register_agent_workload_key` | Register agent-held Ed25519 workload public key (PoP); alias `onboard_sohopay_agent` |
-| `authorize_agent` | Borrower EIP-712 grant — required during onboarding after the workload key |
+| `authorize_agent` | Borrower EIP-712 grant (flag-off challenge flow; with the hub on it returns a DRAFT) — required during onboarding after the workload key |
 | `check_handle_availability` | Check a candidate @handle before claiming (read, scope `handle:claim`) — [references/handle-claim.md](#hosted-reference-handle-claim) |
 | `claim_handle` | Claim the borrower's own @handle (write, scope `handle:claim`, `idempotency_key`) — [references/handle-claim.md](#hosted-reference-handle-claim) |
 
@@ -835,9 +854,9 @@ This substitution holds for the human-direct flow (the default), where the calle
 **MCP `borrower_type`:** `HUMAN` | `AGENT` | `BUSINESS`  
 **Backend also accepts** `INDIVIDUAL` (alias for human); prefer the MCP values when calling tools.
 
-Typical MCP fields (execute-time): `borrower_id`, optional `terminal_id`; omit `terminal_id` to use `SOHO_TERMINAL_ID` or the host default. Returns `operational_agent_id`, `terminal_id`, `agent_id` (bytes32 — do not pass that as `operational_agent_id`), `spend_ready`, `available_credit`.
+Typical MCP fields (execute-time): `borrower_id`, `terminal_id`. A local harness passes the id from `terminal id --harness` (`{SKILLS_BASE}/x402-credit-pay.md` `references/signer.md` "Terminal id"); only a remote-only connector (ChatGPT, Claude.ai web) leaves it out and gets the shared default. Returns `operational_agent_id`, `terminal_id`, `agent_id` (bytes32 — do not pass that as `operational_agent_id`), `spend_ready`, `available_credit`.
 
-`register_borrower` is also the **terminal bind** for an already-onboarded borrower on a new MCP host. Call it before `register_agent_workload_key`. Do not invent `terminal_id` — use the value the tool returns (or the host default you omitted).
+`register_borrower` is also the **terminal bind** for an already-onboarded borrower on a new MCP host. Call it before `register_agent_workload_key`. When `get_context` lists `REGISTER_TERMINAL`, the borrower exists but this terminal does not: call `register_terminal` with the same input. Do not invent `terminal_id` — use the signer's id, or none on a remote-only connector.
 
 ## Wallet proof (EIP-712)
 
@@ -905,7 +924,7 @@ Ungated scopes are **dropped, not fatal**. Re-request after wallet proof or KYC 
 
 Required before Protocol V2 x402 (`prepare_x402_payment` → `VOUCHER_ISSUED`). Without a registered key, prepare returns `X402_AGENT_KEY_NOT_REGISTERED`. Tool ships with MCP catalog **v5** ([sohopay-mcp-server#94](https://github.com/sohopay/sohopay-mcp-server/issues/94)); backend alignment [sohopay-backend#1144](https://github.com/sohopay/sohopay-backend/issues/1144).
 
-**Key ownership:** the **agent** (client runtime) holds the Ed25519 workload keypair; SohoPay / MCP never see the private key. The agent does **not** generate, read, or sign with the key itself — a runtime **signer** owns generation, persistence, and signing. The agent only passes a key **path** and relays the signer's public output. Lifecycle alias: `onboard_sohopay_agent` → tool name `register_agent_workload_key`.
+**Key ownership:** the **agent** (client runtime) holds the Ed25519 workload keypair; SohoPay / MCP never see the private key. The agent does **not** generate, read, or sign with the key itself — a runtime **signer** owns generation, persistence, and signing. The agent only passes its **terminal id** (the signer derives the key file from it) and relays the signer's public output. Lifecycle alias: `onboard_sohopay_agent` → tool name `register_agent_workload_key`.
 
 **Route to the signer — never hand-roll crypto.** The agent never generates a keypair, builds a JWK, computes a thumbprint, or signs a proof-of-possession in prose. It resolves the signer and calls it. If no conformant signer with the keygen contract is present, **fail closed** — do not improvise, do not fall back to in-prose crypto.
 
@@ -915,23 +934,24 @@ Resolve via `{SKILLS_BASE}/x402-credit-pay.md` `references/signer.md`, with two 
 
 1. **The npx tier is disallowed for `key generate`.** A secret-writing command runs only on a locally-installed signer: `$SOHOPAY_SIGNER`, then `sohopay-signer` on `PATH`. `$SOHOPAY_SIGNER` comes from the operator's environment — the agent **never** sets it inline.
 2. **`command_contracts["key generate"]` must equal `"workload-keygen/1"`** (read from `<signer> capabilities --output json`). An absent key ⇒ fail closed `SIGNER_KEYGEN_UNSUPPORTED`.
+3. **`command_contracts["terminal id"]` must equal `"workload-terminal/1"`.** A signer without it is older than the pin: install the pin as below, then re-read `capabilities`.
 
 - No local signer is installed (`$SOHOPAY_SIGNER` unset and no `sohopay-signer` on `PATH`; npx is disallowed here) ⇒ install the pinned package yourself and **continue in this same turn**. Do not stop. Do not ask the operator to run it or to reply. ChatGPT, which cannot run the install, stops with **`SIGNER_KEYGEN_REQUIRES_LOCAL`** and shows the command:
 
   ```text
-  npm i -g @sohopay/agent-signer@0.3.1
+  npm i -g @sohopay/agent-signer@0.4.0
   ```
 
   After a successful install, resolve `sohopay-signer` on `PATH` and continue Generate + register below. The agent never sets `$SOHOPAY_SIGNER`. Run exactly that command: never use `sudo`, never change the npm prefix, registry or auth, and never install from another source. If the install fails for any reason (permission denied, a registry 401), stop with **`SIGNER_KEYGEN_REQUIRES_LOCAL`** and show the same command.
-- Check the version first: a local signer that answers but reports an `implementation_version` older than `0.3.1` ⇒ install the pinned package the same way, then re-read `capabilities`. If it still lacks the keygen contract ⇒ **`SIGNER_KEYGEN_UNSUPPORTED`**.
-- A signer at `0.3.1` or newer that lacks the keygen contract ⇒ **`SIGNER_KEYGEN_UNSUPPORTED`**: stop, no prose fallback.
+- Check the version first: a local signer that answers but reports an `implementation_version` older than `0.4.0` ⇒ install the pinned package the same way, then re-read `capabilities`. If it still lacks the keygen contract ⇒ **`SIGNER_KEYGEN_UNSUPPORTED`**.
+- A signer at `0.4.0` or newer that lacks the keygen contract ⇒ **`SIGNER_KEYGEN_UNSUPPORTED`**: stop, no prose fallback.
 - A local signer is installed but none answers `capabilities --output json` (nonzero exit, stdout that is not JSON, or another `signer_protocol`) ⇒ **`SIGNER_UNRESOLVED`**: stop and surface.
 
 ### Generate + register (once per terminal)
 
-Use the **canonical key path defined in `{SKILLS_BASE}/x402-credit-pay.md` `references/signer.md`** (its `--key` bullet) for both `--out` and `--key` (do not restate the literal here — it has one home). Open signer.md with the host's **file-read tool**; never search for the path with `grep` or any shell command — a command that names the key file counts as accessing it. Never `ls`, `stat` or `echo` the key file, its directory or `~/.agents`: the signer checks the key; the agent never inspects it. signer.md's `--key` bullet shows both commands below **fully literal** — copy them from there, filling in only the JSON values.
+Use the `terminal_id` from **Terminal id** in `{SKILLS_BASE}/x402-credit-pay.md` `references/signer.md` for `--terminal`, for `terminal_id` in the input and for `fields.terminalId`. It is the same id you passed to `register_borrower` / `register_terminal`. signer.md's `--terminal` bullet shows both commands below — copy them from there, filling in only the JSON values. Never name a key file, and never `ls`, `stat` or `echo` anything under `~/.agents`: the signer checks the key; the agent never inspects it.
 
-**Paste the path itself** after `--out` / `--key`, unquoted, exactly as signer.md shows it. Never put it in a variable (no `KEY=…` line, no `KEY=… <signer> …` prefix — the shell expands `"$KEY"` before a prefix assignment, so the signer gets an empty path), and never single-quote it (`'~/…'` leaves `~` unexpanded). Write `<signer>` exactly as the candidate that answered (`sohopay-signer` or `"$SOHOPAY_SIGNER"`) — never an absolute path to the binary and never `${SOHOPAY_SIGNER:-…}`.
+**Paste the terminal id itself** after `--terminal`, exactly as `terminal id` printed it. Never put it in a variable. Write `<signer>` exactly as the candidate that answered (`sohopay-signer` or `"$SOHOPAY_SIGNER"`) — never an absolute path to the binary and never `${SOHOPAY_SIGNER:-…}`.
 
 Run each command below as **its own** Bash call: the command and its heredoc — nothing else. Never chain anything before or after it (no `;`, `&&` or `|`, no `echo`, no `timeout` wrapper, no `capabilities` / `verify-vectors` check in the same call). A key-touching call with anything else in it counts as an access to the key store.
 
@@ -940,18 +960,18 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 1. **Generate (signer owns it):**
 
    ```text
-   <signer> key generate --out <canonical key path> --input - --output json <<'SOHOPAY_EOF'
-   { "borrower_id": "…", "terminal_id": "…" }
+   <signer> key generate --terminal <terminal_id> --input - --output json <<'SOHOPAY_EOF'
+   { "borrower_id": "…", "terminal_id": "<terminal_id>" }
    SOHOPAY_EOF
    ```
 
-   stdin is the non-secret `{ "borrower_id": "…", "terminal_id": "…" }`. Capture the signer's stdout `{ public_jwk, jkt, borrower_id, terminal_id, created }`. **The agent never reads `secret.json`** — the signer writes and owns it. `created: false` means the key already existed for this borrower+terminal and was reused (a retry after a partial failure is safe — never regenerate).
+   stdin is the non-secret `{ "borrower_id": "…", "terminal_id": "<terminal_id>" }`; a `terminal_id` that differs from `--terminal` fails with `TERMINAL_MISMATCH`. Capture the signer's stdout `{ public_jwk, jkt, borrower_id, terminal_id, created }`. **The agent never reads `secret.json`** — the signer writes and owns it. `created: false` means the key already existed for this borrower+terminal and was reused (a retry after a partial failure is safe — never regenerate).
 
 2. **Proof-of-possession (signer owns it):**
 
    ```text
-   <signer> pop sign --key <canonical key path> --input - --output json <<'SOHOPAY_EOF'
-   { "fields": { "borrowerId": "…", "terminalId": "…", "jkt": "…" } }
+   <signer> pop sign --terminal <terminal_id> --input - --output json <<'SOHOPAY_EOF'
+   { "fields": { "borrowerId": "…", "terminalId": "<terminal_id>", "jkt": "…" } }
    SOHOPAY_EOF
    ```
 
@@ -964,7 +984,7 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 | Field | Detail |
 |-------|--------|
 | `borrower_id` | Canonical borrower UUID (`whoami.borrower_id ?? whoami.principal_id`) |
-| `terminal_id` | Must match the terminal from `register_borrower`. Omit to use `SOHO_TERMINAL_ID` or the host default — then pass that same resolved value as the signer's PoP `fields.terminalId` |
+| `terminal_id` | The id from `terminal id --harness`, the same one passed to `register_borrower` / `register_terminal` and as `--terminal` |
 | `public_jwk` | From the signer's `key generate` output — `{ kty, crv, x }` only; the agent never adds or inspects fields |
 | `jkt` | From the signer; gateway recomputes and must match |
 | `nonce` | From the signer's `pop sign` output (signer-generated) |
@@ -973,7 +993,7 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 | Scope | `borrower:token` |
 | Idempotent | Yes — pass `idempotency_key` when the harness cannot set headers |
 
-**Prerequisite:** step 1 (`register_borrower`) must have created this host's terminal. Pass the **resolved** `terminal_id` from that call (or `SOHO_TERMINAL_ID` / host default) as the signer's `fields.terminalId`. Registering against an unregistered or guessed terminal returns `TERMINAL_NOT_OWNED`.
+**Prerequisite:** step 1 (`register_borrower`, or `register_terminal` when `get_context` lists `REGISTER_TERMINAL`) must have created this terminal with the same `terminal_id`. Registering against an unregistered or guessed terminal returns `TERMINAL_NOT_OWNED`.
 
 ### If the signer refuses (stop; never "fix" the key store)
 
@@ -982,12 +1002,13 @@ Surface the signer's error **code** and stop. The same holds for the resolver st
 | Code | Action |
 |------|--------|
 | `CROSS_BORROWER_KEY` | A key for a different borrower exists at the path. Stop and surface — never delete/move/rename the key file |
-| `TERMINAL_MISMATCH` | The key is bound to another terminal. Stop and surface — no destructive "fix" |
+| `TERMINAL_MISMATCH` | The key is bound to another terminal, or `--terminal` and the input `terminal_id` differ. Stop and surface — no destructive "fix" |
 | `KEY_INTEGRITY_FAILED` | Stored public ≠ derived. Stop and **escalate to the human as possible tampering** |
 | `KEY_PATH_INVALID` | Stop and surface — never edit the signer config (`~/.config/sohopay-signer/config.json`) and never set `SOHOPAY_SIGNER_KEY_ROOTS` to widen roots |
 | `KEY_PERSIST_FAILED` | Surface the I/O failure; do not retry blindly |
 | `MALFORMED_INPUT` | Fix the call shape (e.g. a wrongly client-supplied `nonce`/`iat`) and retry correctly |
-| `INLINE_KEY_REJECTED` | Not a stop: re-run the **same** command once, as its own Bash call, with `--key <canonical key path>` (as signer.md shows it); **never** retry with an inline key |
+| `INVALID_HARNESS` | `terminal id` got a harness outside its list. Stop and surface — never invent a harness name |
+| `INLINE_KEY_REJECTED` | Not a stop: re-run the **same** command once, as its own Bash call, with `--terminal <terminal_id>` (as signer.md shows it); **never** retry with an inline key |
 
 Registering the key does **not** authorize spending. Immediately follow `{SKILLS_BASE}/authorize-agent.md` — do not wait for a payRequest or a `prepare_x402_payment` 403. Pay-time `AGENT_AUTHORIZATION_REQUIRED` is recovery only. Voucher signing after `VOUCHER_ISSUED`: `{SKILLS_BASE}/x402-credit-pay.md`.
 
@@ -1099,8 +1120,8 @@ On a server advertising catalog v8+, open with `get_context` (`borrower_id` + cr
 
 Load a sibling **only when that step is next**:
 
-- [ ] Onboarding until `purchasing_power.can_pay` is true — **sohopay-onboard** (`{SKILLS_BASE}/borrower-onboard.md`), then **sohopay-authorize-agent** in that same turn. A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one
-- [ ] Send credit to an `@handle` — **sohopay-gift** (`{SKILLS_BASE}/gift.md`), after `can_pay`
+- [ ] Onboarding until `purchasing_power.can_pay` is true — **sohopay-onboard** (`{SKILLS_BASE}/borrower-onboard.md`), then **sohopay-authorize-agent** in that same turn (hub-mode grant: wait for the borrower to say they approved). A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one
+- [ ] Send credit to an `@handle` — **sohopay-a2a-transfer** (`{SKILLS_BASE}/a2a-transfer.md`), after `can_pay`
 - [ ] HTTP 402 — **sohopay-x402** (`{SKILLS_BASE}/x402-credit-pay.md`)
 - [ ] `AGENT_AUTHORIZATION_REQUIRED` — recovery only — **sohopay-authorize-agent** (`{SKILLS_BASE}/authorize-agent.md`)
 - [ ] Repay / pay back SohoPay credit — **sohopay-repay** (`{SKILLS_BASE}/repay.md`)
@@ -1110,11 +1131,12 @@ Load a sibling **only when that step is next**:
 ```text
 get_context (v8+) or whoami (v7)
   → register_borrower (store operational_agent_id + terminal_id)
-  → register_agent_workload_key (even with no wallet; COMPLETE_PROFILE does not delay this)
+  → register_agent_workload_key (even with no wallet; VERIFY_IDENTITY and COMPLETE_PROFILE do not delay this)
   → request_borrower_token (credit:facility:accept and handle:claim; no chat question)
-  → authorize_agent (open consent_url; poll until ACTIVE)
+  → authorize_agent (consent_url: open it, poll until ACTIVE; status DRAFT: relay summary + hub.open_url, no poll, ACTIVE = get_context hub.step DONE after the borrower approves)
   → repeat get_context, one current blocker (claim a listed CLAIM_HANDLE before ending any turn):
-       COMPLETE_PROFILE first (report; no link; no wallet or bank; end the turn)
+       VERIFY_IDENTITY first (report; relay hub.open_url when non-null, else no link; no tool; no identity details in chat; end the turn)
+       COMPLETE_PROFILE next (report; no link; no wallet or bank; end the turn)
        CONNECT_WALLET + CONNECT_BANK: ask once, start_browser_handoff with that action
        PROVE_WALLET + CONNECT_BANK: proof, or action CONNECT_BANK (never CONNECT_WALLET)
        REVIEW_AND_ACCEPT_FACILITY: review_facility_offer
@@ -1347,12 +1369,12 @@ Session cache: `borrower_id`, `operational_agent_id`, `token_requested_at` + `ex
 
 ```text
 Wave 1 (parallel): GET merchant URL | request_borrower_token ONLY if this chat has no successful token newer than 12 minutes (NO STOP) | get_context ONLY if this chat has no get_context result yet (else reuse cached borrower_id + operational_agent_id)
-  get_context next_actions with handoff_type OPEN_URL (COMPLETE_PROFILE, CONNECT_BANK, …) → report them as the borrower's browser steps in the final message; they do NOT block the payment — keep paying. Never call `start_browser_handoff` from a pay, before or after the payment, and never invent a link. For CONNECT_WALLET / CONNECT_BANK, say the borrower can ask for the connect link once this payment is done (sohopay-onboard gets it). But get_context credit: null → STOP (No credit account gate below); do not prepare
+  get_context next_actions with handoff_type OPEN_URL (VERIFY_IDENTITY, COMPLETE_PROFILE, CONNECT_BANK, …) → report them as the borrower's browser steps in the final message; they do NOT block the payment — keep paying. Never call `start_browser_handoff` from a pay, before or after the payment, and never invent a link. For CONNECT_WALLET / CONNECT_BANK, say the borrower can ask for the connect link once this payment is done (sohopay-onboard gets it). But get_context credit: null → STOP (No credit account gate below); do not prepare
 Wave 2: prepare_x402_payment (one idempotency_key per orderRef)
   X402_AGENT_KEY_NOT_REGISTERED or AGENT_AUTHORIZATION_REQUIRED → § Recovery, then retry SAME key
   RISK_FIRST_TIME_MERCHANT → retry SAME key
   CREDIT_ACCOUNT_NOT_FOUND → STOP: no credit line yet (no retry, no sign, no merchant retry)
-Wave 3: VOUCHER_ISSUED → route signing to the signer (references/signer.md): the signer's envelope mode (one file-based call) with the opaque --key (canonical path in references/signer.md); use the signer's header file (curl -fsS -H @<hdrfile>) and retry the URL. No signer → SIGNER_UNAVAILABLE, stop
+Wave 3: VOUCHER_ISSUED → route signing to the signer (references/signer.md): the signer's envelope mode (one file-based call) with --terminal <terminal_id> (references/signer.md "Terminal id"); use the signer's header file (curl -fsS -H @<hdrfile>) and retry the URL. No signer → SIGNER_UNAVAILABLE, stop
   COMPLETED → header_name/header_value
   200 done | 202 poll get_settlement_status(~2s) by settlement_id; replay SAME header once CONFIRMED
 SKIP: whoami, get_borrower_status, tools/list, authorization-context, register_borrower, authorize_agent
@@ -1366,7 +1388,7 @@ Do not discover prerequisites by serial 403s. `whoami.scopes` of `["borrower:tok
 whoami → register_borrower (store operational_agent_id)
   → keygen + register_agent_workload_key
   → request_borrower_token (include credit:facility:accept) — no chat prompt
-  → authorize_agent: open passkey consent URL in this turn — sohopay-authorize-agent
+  → authorize_agent: open the consent_url in this turn, or on status DRAFT follow the hub flow — sohopay-authorize-agent
   → after Grant active: prepare SAME order / SAME idempotency_key
 ```
 
@@ -1375,7 +1397,7 @@ whoami → register_borrower (store operational_agent_id)
 | Gate | When |
 |------|------|
 | Repayment/source blocker | Follow `get_context`; wallet proof is not required merely to recover the workload key or within-threshold grant |
-| `authorize_agent` | Recovery only — `AGENT_AUTHORIZATION_REQUIRED`. Open the consent page in this turn. Do not ask first. Do not re-GET the merchant |
+| `authorize_agent` | Recovery only — `AGENT_AUTHORIZATION_REQUIRED`. Open the consent page in this turn (on `status: "DRAFT"` there is none: hub flow). Do not ask first. Do not re-GET the merchant |
 | Other policy deny | `POLICY_DECISION_DENIED` without `RISK_FIRST_TIME_MERCHANT` (or no payRequest) |
 | No credit account | `credit: null` in the session's `get_context`, or `CREDIT_ACCOUNT_NOT_FOUND` (404) from prepare: the borrower has no credit line yet. Do not prepare again (any key, MCP or REST), sign, or retry the merchant. Tell the operator there is no credit line yet (never a zero limit) and follow `get_context` `next_actions`. Received gifts cannot be spent without a credit account either |
 
@@ -1383,7 +1405,7 @@ whoami → register_borrower (store operational_agent_id)
 |-------|--------|
 | `X402_AGENT_KEY_NOT_REGISTERED` | Terminal + key, retry same key — no custodial invent |
 | `CUSTODIAL_SIGNING_DISABLED` | V2 voucher path only |
-| `AGENT_AUTHORIZATION_REQUIRED` | Open consent page this turn — `{SKILLS_BASE}/authorize-agent.md` |
+| `AGENT_AUTHORIZATION_REQUIRED` | Open consent page this turn, or the hub flow on `status: "DRAFT"` — `{SKILLS_BASE}/authorize-agent.md` |
 | `RISK_FIRST_TIME_MERCHANT` on payRequest | Accept; retry same order/key |
 | `X402_INTENT_EXPIRED` | Retry same order/key — do not mint a new merchant `orderRef` |
 
@@ -1514,14 +1536,14 @@ Do **not** call `sign_transaction` on this path. Do **not** expect a custodial `
 Do **not** hand-roll the signature or the header. Resolve a signer and run one call per
 [references/signer.md](#hosted-reference-signer):
 
-- Resolve a signer (`$SOHOPAY_SIGNER` → `sohopay-signer` → `npx --no @sohopay/agent-signer@0.3.1`);
+- Resolve a signer (`$SOHOPAY_SIGNER` → `sohopay-signer` → `npx --no @sohopay/agent-signer@0.4.0`);
   none answers → `SIGNER_UNAVAILABLE`, stop (never hand-sign).
 - Follow the MCP sequence in [references/signer.md](#hosted-reference-signer): one Bash call
   `mktemp -d` (note the printed `<dir>`), write the prepare response byte-for-byte to
   `<dir>/prep.json` with the file-write tool, then one Bash call
-  `voucher sign --envelope --key <secret.json path> --input <dir>/prep.json --write-header <dir>/hdr.txt --output json`.
-  `secret.json` is an **opaque** `--key` path — never read or parse it; the private key never
-  enters `argv`/`stdin`.
+  `voucher sign --envelope --terminal <terminal_id> --input <dir>/prep.json --write-header <dir>/hdr.txt --output json`.
+  `--terminal` takes this install's `terminal_id` (signer.md "Terminal id"); the signer finds the
+  key from it — never name, read or parse a key file; the private key never enters `argv`/`stdin`.
 - Assert `header_name === "PAYMENT-SIGNATURE"`; cross-check the signer's `payment_id` +
   `agent_key_jkt` against the prepare `voucher.paymentId` + `voucher.agentKeyJkt` (mismatch →
   stop, no retry). The header **file** is opaque (the signer no longer returns a `header_value`
@@ -1624,15 +1646,15 @@ Try these in order; use the first that **answers**:
 
 1. `$SOHOPAY_SIGNER` (explicit command/path override)
 2. `sohopay-signer` on `PATH`
-3. `npx --no @sohopay/agent-signer@0.3.1` (exact pin — never a floating tag; **disallowed for `key generate`**, see below)
+3. `npx --no @sohopay/agent-signer@0.4.0` (exact pin — never a floating tag; **disallowed for `key generate`**, see below)
 
 Each candidate gets a **10 s** timeout; a timeout or spawn failure is a **miss** — try the
 next. Worst case is ~30 s. A candidate **answers** iff: `<signer> capabilities --output json` exits 0, its
 stdout parses as JSON, and `signer_protocol === "sohopay-signer/1"`. If `capabilities`
 reports embedded vectors, run `<signer> verify-vectors --output json` once, as its own Bash call (never chained with a key command), and require exit 0 — a
 **nonzero exit is a miss** (try the next candidate, not a hard stop). When `implementation`
-is `@sohopay/agent-signer`, also require `implementation_version >= 0.3.1` (the pinned version;
-`0.3.0` echoed `header_value` back on stdout under `--write-header`, i.e. a header-leaking
+is `@sohopay/agent-signer`, also require `implementation_version >= 0.4.0` (the pinned version;
+it adds per-terminal keys, and `0.3.0` echoed `header_value` back on stdout under `--write-header`, i.e. a header-leaking
 signer — this floor must exclude it, so never accept a version below the pin). If a resolved
 signer ever prints `header_value` on stdout, treat it as non-conformant and **STOP** — report a
 header-leaking signer and never retry the merchant with it.
@@ -1640,7 +1662,29 @@ header-leaking signer and never retry the merchant with it.
 If **no** candidate answers → **`SIGNER_UNAVAILABLE`**: stop and report to the operator.
 Never hand-sign, never WebSearch for crypto, never `pip install` / `npm install` a crypto lib. The one exception is the pinned signer itself, installed exactly as `{SKILLS_BASE}/borrower-onboard.md` `references/workload-key.md` shows.
 
-**Pin + keygen carve-out (A2).** The npx tier is pinned to the exact version `@sohopay/agent-signer@0.3.1` for all voucher invocations — never a floating tag. True supply-chain integrity arrives with SP3's attested bundle (future: pin the bundle hash). **For `key generate` the npx tier is disallowed entirely** — a secret-writing command runs only on a locally-installed signer (`$SOHOPAY_SIGNER` or `sohopay-signer` on `PATH`). See `{SKILLS_BASE}/borrower-onboard.md` `references/workload-key.md` for the keygen resolution rules and the `SIGNER_KEYGEN_REQUIRES_LOCAL` install path.
+**Pin + keygen carve-out (A2).** The npx tier is pinned to the exact version `@sohopay/agent-signer@0.4.0` for all voucher invocations — never a floating tag. True supply-chain integrity arrives with SP3's attested bundle (future: pin the bundle hash). **For `key generate` the npx tier is disallowed entirely** — a secret-writing command runs only on a locally-installed signer (`$SOHOPAY_SIGNER` or `sohopay-signer` on `PATH`). See `{SKILLS_BASE}/borrower-onboard.md` `references/workload-key.md` for the keygen resolution rules and the `SIGNER_KEYGEN_REQUIRES_LOCAL` install path.
+
+### Terminal id (local harnesses)
+
+Each local install has its own terminal, operational agent and key. Before the first
+SohoPay call of a session (`get_context`), resolve the signer and run, as its own Bash call:
+
+```
+<signer> terminal id --harness <harness> --output json
+```
+
+`<harness>` is the harness running you: `claude-code`, `codex`, `cursor`, `hermes` or
+`antigravity`. Any other value fails with `INVALID_HARNESS`; do not invent one. stdout is
+`{ "terminal_id": "<harness>:<uuid>" }`. The id is stable: the same harness on this machine
+gets the same id every session. It requires `command_contracts["terminal id"] === "workload-terminal/1"`
+in `capabilities`; an older signer lacks it, so install the pin first (`{SKILLS_BASE}/borrower-onboard.md`
+`references/workload-key.md`).
+
+Pass that `terminal_id` verbatim, never a value of your own, to `get_context`, `register_borrower`
+or `register_terminal`, and as `--terminal` on `key generate`, `pop sign` and `voucher sign`.
+When `get_context` lists `REGISTER_TERMINAL`, call `register_terminal` with the same input you
+would give `register_borrower`. Remote-only connectors (ChatGPT, Claude.ai web, a remote
+Perplexity connector) run no signer: they omit `terminal_id` and keep the shared default.
 
 ### Sign the voucher
 
@@ -1657,13 +1701,13 @@ not survive between tool calls, so use the **literal** directory that `mktemp` p
 3. One Bash call:
 
    ```
-   <signer> voucher sign --envelope --key <secret.json path> --input <dir>/prep.json --write-header <dir>/hdr.txt --output json
+   <signer> voucher sign --envelope --terminal <terminal_id> --input <dir>/prep.json --write-header <dir>/hdr.txt --output json
    ```
 
-   Paste both paths literally. For example, if `mktemp -d` printed `/tmp/tmp.Ab12Cd`:
+   Paste the terminal id and both paths literally. For example, if `mktemp -d` printed `/tmp/tmp.Ab12Cd`:
 
    ```
-   sohopay-signer voucher sign --envelope --key ~/.agents/sohopay-agent-workload/secret.json --input /tmp/tmp.Ab12Cd/prep.json --write-header /tmp/tmp.Ab12Cd/hdr.txt --output json
+   sohopay-signer voucher sign --envelope --terminal claude-code:5e0c3b1a-7d2f-4c8e-9a41-2b6d8f0e1c37 --input /tmp/tmp.Ab12Cd/prep.json --write-header /tmp/tmp.Ab12Cd/hdr.txt --output json
    ```
 4. Retry the merchant with the header file: `curl -fsS -H @<dir>/hdr.txt {MERCHANT_BASE_URL}`
    (see **Consume the output and retry** below).
@@ -1677,32 +1721,39 @@ dir=$(mktemp -d); chmod 700 "$dir"
 umask 077
 # Raw-HTTP fallback only (non-MCP host), response straight to disk byte-for-byte:
 curl -fsS … -o "$dir/prep.json" {API_BASE}/api/v1/spend/x402/prepare
-<signer> voucher sign --envelope --key <secret.json path> --input "$dir/prep.json" --write-header "$dir/hdr.txt" --output json
+<signer> voucher sign --envelope --terminal <terminal_id> --input "$dir/prep.json" --write-header "$dir/hdr.txt" --output json
 ```
 
 - `--input` is the **full** prepare response (`{ voucher, signing, envelope, header_name, … }`),
   written byte-for-byte as received from the prepare call (no re-serialization). **Never** interpolate the JSON into a shell string.
-- `--key` is the **canonical key path** — the single source of this literal across all skills:
-  `~/.agents/sohopay-agent-workload/secret.json`. Onboarding (`{SKILLS_BASE}/borrower-onboard.md`)
-  writes the key here via `key generate --out`, and the voucher path reads it via
-  `voucher sign --key`. The agent **MUST NOT** read, print, parse, copy, or summarize this
-  file; the private key **MUST NOT** appear in `argv`, `stdin`, or any tool input. Nor may it list, `stat` or `echo` the key file, its directory or `~/.agents` (`ls`, `ls -l`, `ls -ld`, `echo <path>`): the signer checks the key; the agent never inspects it. Any command naming the key file other than the documented signer call counts as accessing it.
+- `--terminal` is the `terminal_id` from **Terminal id** above. The signer derives the key file
+  from it; the agent never names, reads, prints, parses, copies or summarizes a key file, and the
+  private key **MUST NOT** appear in `argv`, `stdin` or any tool input. Nor may it list, `stat` or
+  `echo` anything under `~/.agents` (`ls`, `ls -l`, `ls -ld`): the signer checks the key; the agent
+  never inspects it. Onboarding (`{SKILLS_BASE}/borrower-onboard.md`) creates the key with
+  `key generate --terminal`, and the voucher path reads it with `voucher sign --terminal`.
 
-  Paste this path **literally** after `--key` / `--out` in every keyed command — never through a variable (no `KEY=…`). The onboarding commands (`{SKILLS_BASE}/borrower-onboard.md` `references/workload-key.md`), each as its own Bash call exactly as shown:
+  An install onboarded before signer 0.4.0 has its key at `~/.agents/sohopay-agent-workload/secret.json`,
+  bound to the old shared terminal. Never move, rename, copy, read or delete it, and never pass that
+  path: a new session uses `--terminal`.
+
+  Paste the terminal id **literally** after `--terminal` in every keyed command — never through a
+  variable. The onboarding commands (`{SKILLS_BASE}/borrower-onboard.md` `references/workload-key.md`), each as
+  its own Bash call exactly as shown:
 
   ```
-  sohopay-signer key generate --out ~/.agents/sohopay-agent-workload/secret.json --input - --output json <<'SOHOPAY_EOF'
-  { "borrower_id": "…", "terminal_id": "…" }
+  sohopay-signer key generate --terminal <terminal_id> --input - --output json <<'SOHOPAY_EOF'
+  { "borrower_id": "…", "terminal_id": "<terminal_id>" }
   SOHOPAY_EOF
   ```
 
   ```
-  sohopay-signer pop sign --key ~/.agents/sohopay-agent-workload/secret.json --input - --output json <<'SOHOPAY_EOF'
-  { "fields": { "borrowerId": "…", "terminalId": "…", "jkt": "…" } }
+  sohopay-signer pop sign --terminal <terminal_id> --input - --output json <<'SOHOPAY_EOF'
+  { "fields": { "borrowerId": "…", "terminalId": "<terminal_id>", "jkt": "…" } }
   SOHOPAY_EOF
   ```
 - **Signer spelling:** write the signer exactly as the candidate that answered — `sohopay-signer`,
-  `"$SOHOPAY_SIGNER"` or the pinned `npx --no @sohopay/agent-signer@0.3.1`. Never an absolute path
+  `"$SOHOPAY_SIGNER"` or the pinned `npx --no @sohopay/agent-signer@0.4.0`. Never an absolute path
   to the binary (`/usr/local/bin/sohopay-signer`), never a default expansion (`${SOHOPAY_SIGNER:-sohopay-signer}`),
   never `env …` / `command …` in front of it.
 - `--write-header` writes a curl-ready `PAYMENT-SIGNATURE: <value>` line (mode 0600).
@@ -1746,7 +1797,7 @@ paraphrase ("the signer isn't available").
 |-----------|--------|
 | No candidate answers | `SIGNER_UNAVAILABLE` → stop, report |
 | Nonzero exit / `{"error":{"code",…}}` | Surface the code → stop (no retry, no hand-sign) |
-| `INLINE_KEY_REJECTED` | Re-run the **same** command once, as its own Bash call, with `--key` set to the canonical key path above — never retry with an inline key |
+| `INLINE_KEY_REJECTED` | Re-run the **same** command once, as its own Bash call, with `--terminal <terminal_id>` — never retry with an inline key |
 | `header_name` ≠ `PAYMENT-SIGNATURE` | `UNEXPECTED_HEADER_NAME` → stop |
 | `payment_id` / `agent_key_jkt` mismatch | Stop, no retry |
 | Retry fails terminally or voucher expired | **Re-prepare** (new `payment_id`), then sign the fresh envelope — never re-sign a stale one |
@@ -1837,26 +1888,53 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
 **Substitute SKILLS_BASE into every fetch URL below** — replace `{SKILLS_BASE}` with the value on the line above before running any `curl`.
 
-Execute this grant in the same turn. Do not plan. Do not fall back to `sign_transaction`. Do not ask a chat question before the consent URL.
+Execute this grant in the same turn (hub flow: the borrower's approval is the one wait, see below). Do not plan. Do not fall back to `sign_transaction`. Do not ask a chat question before the grant call.
 
 **Before:** MCP connected; workload key registered; borrower token includes `credit:facility:accept`. Wallet proof is **not** required for a within-threshold grant. **Primary trigger:** onboarding, immediately after `register_agent_workload_key` (`{SKILLS_BASE}/borrower-onboard.md`). `prepare_x402_payment` → `AGENT_AUTHORIZATION_REQUIRED` is recovery only (onboard was skipped).
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
-Consent link: open the `consent_url` returned by the challenge **verbatim** (`…/agent/authorize#<challenge_id>`) — never rebuild it from `typed_data`. Details: [references/consent-page.md](#hosted-reference-consent-page). Staging `https://staging.sohopay.xyz/agent/authorize`. Production `https://sohopay.xyz/agent/authorize`.
+**Two response shapes.** The shape of the `authorize_agent` response decides the flow, and `status: "DRAFT"` alone selects the hub flow. No `status` (onboarding hub off) → the challenge flow below. `status: "DRAFT"` (onboarding hub on) → the hub flow under it. Never mix them: a DRAFT has no `consent_url` and no `challenge_id`.
+
+Challenge flow, consent link: open the `consent_url` returned by the challenge **verbatim** (`…/agent/authorize#<challenge_id>`) — never rebuild it from `typed_data`. Details: [references/consent-page.md](#hosted-reference-consent-page). Staging `https://staging.sohopay.xyz/agent/authorize`. Production `https://sohopay.xyz/agent/authorize`.
 
 Onboarding defaults (no pending merchant): `max_per_payment=1000000` (1 USDC), `daily_limit=5000000` (5 USDC), `valid_until` ~7 days, omit `allowed_merchant_ids`. These are inside the passkey-only browser thresholds. On pay-time recovery, cover the pending payment; terms above the browser thresholds require an EOA signature in addition to passkey step-up.
+
+**A2A transfers:** when the operator needs `{SKILLS_BASE}/a2a-transfer.md`, pass `allow_a2a_transfers: true` on the challenge so the grant binds `a2a_enabled`. Merchant purchases and A2A transfers share the same agent budget (`max_per_payment` / `daily_limit` / lifetime) — there is no separate A2A counter.
 
 Need `credit:facility:accept` on the borrower token. If it is missing, call `request_borrower_token` with that scope before the challenge. Do **not** ask before that token call.
 
 ```text
-1. authorize_agent challenge (operational_agent_id, terms, fresh idempotency_key)
-2. Open the response's consent_url now, verbatim. Page POSTs complete and auto-returns to the harness — do not wait for a JSON paste
-3. get_agent_authorization every 5s for up to 2 minutes (24 attempts). Do not remint the challenge. Do not end the turn after only opening the page
+1. authorize_agent (operational_agent_id, terms, fresh idempotency_key)
+2. (challenge flow) Open the response's consent_url now, verbatim. Page POSTs complete and auto-returns to the harness — do not wait for a JSON paste
+3. (challenge flow) get_agent_authorization every 5s for up to 2 minutes (24 attempts). Do not remint the challenge. Do not end the turn after only opening the page
 4. Stop on ACTIVE, EXPIRED, or 120s. Timeout still PENDING → tell the operator to finish consent; do not invent a passkey assertion or signature
 5. Onboarding: no prepare. Pay-time recovery: after ACTIVE, prepare_x402_payment SAME order / SAME payment idempotency_key
 6. VOUCHER_ISSUED → continue sohopay-x402. Do not re-GET the merchant
 ```
+
+**Hub flow (`status: "DRAFT"`).** The response is `{ status: "DRAFT", draft_id, version, summary: { template_version, sentence }, message }`. There is no `consent_url` and no `challenge_id`, so open no link, rebuild none, and do **not** poll `get_agent_authorization` (it needs a `challenge_id`).
+
+```text
+1. Relay summary.sentence to the borrower
+2. get_context: read `hub.step` before you describe `hub.open_url`. When `hub.step` is `VERIFY_IDENTITY`, the link is the identity check, not this grant: relay it only as the identity check, per `{SKILLS_BASE}/borrower-onboard.md` "Identity verification", and never call it grant approval. Otherwise, when hub.open_url is non-null, relay it: the borrower reviews and approves the grant in the SohoPay setup page. Never invent a link
+   hub.open_url null = no step needs the borrower's grant approval right now (for example EVALUATING or WAITING_FOR_AGENT_KEY): relay no link. A null link while `hub.step` is `VERIFY_IDENTITY` means the identity check is not ready: say so, give no link, and follow `{SKILLS_BASE}/borrower-onboard.md` "Identity verification"
+3. If `get_context` lists `CLAIM_HANDLE`, claim a handle the borrower confirms first (`{SKILLS_BASE}/borrower-onboard.md` step 6), then end the turn. This is the one grant step that waits for the borrower's chat reply: they say they approved
+4. After they say so, get_context once. ACTIVE = hub.step DONE. Not DONE yet: tell the borrower, check again on their next message — no tight loop
+5. Onboarding: no prepare. Pay-time recovery: after ACTIVE, prepare_x402_payment SAME order / SAME payment idempotency_key
+```
+
+DONE before the borrower approves does **not** confirm the new terms: an earlier ACTIVE grant also reads DONE. Only a check made after they say they approved counts.
+
+Hub-mode errors (no consent URL fallback, ever):
+
+| Error | Action |
+|-------|--------|
+| `503 HUB_TERMS_UNAVAILABLE` | Nothing was saved. Tell the borrower the grant step is temporarily unavailable. Call `authorize_agent` again later with a fresh `idempotency_key` |
+| `409 HUB_GRANT_DRAFT_FROZEN` | The borrower is mid-approval. Tell them, check `get_context`, do not retry in a loop. To change terms they must decline the pending draft in the setup page first |
+| `409 HUB_AGENT_REMOVED` | Tell the borrower. Do not retry |
+| `409 HUB_GRANT_DRAFT_CONFLICT` | Concurrent write. One retry is reasonable; do not loop. Still failing: tell the borrower and check `get_context` |
+| `403 HUB_TERMS_AGENT_NOT_OWNED` | Wrong or foreign `operational_agent_id` / `borrower_id`. Re-check both from `register_borrower` / `get_context`. Nothing to tell the borrower |
 
 Challenge and submit are separate writes — new idempotency_key for submit fallback only. Continue `{SKILLS_BASE}/x402-credit-pay.md` only after a pay-time recovery.
 
@@ -1871,6 +1949,8 @@ Native Agent Skills read these from `references/` on demand. This hosted export 
 ### Hosted reference: consent-page.md
 
 ## Consent page (preferred borrower UX)
+
+This page applies to the challenge flow only (the `authorize_agent` response has no `status`). When the response is `status: "DRAFT"` (onboarding hub on) there is no `consent_url` and no `challenge_id`: use the hub flow in `{SKILLS_BASE}/authorize-agent.md` and skip this page.
 
 General browser rules (models, `#` fragments, polling, Hermes close-tab): see the "Browser consent and handoff pages" reference in `{SKILLS_BASE}/setup.md`.
 
@@ -1921,7 +2001,7 @@ Then call `authorize_agent` with `challenge_id` + `wallet_address` + `signature`
 
 ---
 
-# SohoPay Gift (Agent-to-Agent Credit Transfer)
+# SohoPay A2A Transfer (Agent-to-Agent Credit)
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
@@ -1932,91 +2012,118 @@ Then call `authorize_agent` with `challenge_id` + `wallet_address` + `signature`
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
 SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
-# Skill: SohoPay Gift (Agent-to-Agent Credit Transfer)
+# Skill: SohoPay A2A Transfer (Agent-to-Agent Credit)
 
 **Substitute SKILLS_BASE into every fetch URL below** — replace `{SKILLS_BASE}` with the value on the line above before running any `curl`.
 
-Send the gift in the same turn. Do not plan. Do not pass an `@handle` to `send_gift`.
+Send the A2A transfer in the same turn. Do not plan.
 
-**Before:** MCP connected; borrower onboarded with an **ACTIVE** grant; `operational_agent_id` stored from `register_borrower`. Recipient resolution and grant terms: `{SKILLS_BASE}/handle.md` / `{SKILLS_BASE}/authorize-agent.md`.
+**Before:** MCP connected; borrower onboarded with an **ACTIVE** grant; `operational_agent_id` stored from `register_borrower`. Grant terms: `{SKILLS_BASE}/authorize-agent.md`. Handle rules: `{SKILLS_BASE}/handle.md`.
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
-Need `gift:send` on the borrower token. If it is missing, call `request_borrower_token` with `gift:send` before the write — do not ask the operator first. `payment:execute` does **not** imply gifting permission.
+Need `a2a:send` on the borrower token. If it is missing, call `request_borrower_token` with `a2a:send` before the write — do not ask the operator first. `payment:execute` does **not** imply A2A permission.
 
 ```text
-1. Recipient — if the operator gave an @handle: resolve_handle → recipient_borrower_id (UUID v4).
-   If they gave a UUID, use it. Never send the handle string.
-2. Grant — get_agent_authorization: gift_enabled must be true and status ACTIVE (amount caps are server-side)
-3. send_gift — fresh UUID v4 idempotency_key, with borrower_id + operational_agent_id
-4. Report — gift_id, amount, recipient, remaining_usd (that gift's unspent remainder)
+1. Grant — get_agent_authorization: a2a_enabled must be true and status ACTIVE
+2. Send —
+   - @handle → prefer send_to_handle(handle, amount_usd, …) (resolves + sends in one call)
+   - UUID already known → a2a_send_transfer(recipient_borrower_id, …)
+   Fresh UUID v4 idempotency_key; include borrower_id + operational_agent_id
+3. Report — a2a_transfer_id, amount, recipient (handle and/or UUID), remaining_usd
 ```
 
-## Phase 1 — Recipient resolution
+## Phase 1 — Authorization & capability check
 
-- `@handle` → `resolve_handle({ handle })` → use the returned `borrower_id` as `recipient_borrower_id`.
-  - `404 NOT_RESOLVABLE` → **STOP.** The handle does not exist or is not discoverable (auto-assigned
-    handles are private until the owner opts in). Tell the operator and ask for the recipient's
-    `borrower_id`, or for them to enable discoverability. Do not guess a UUID and do not retry.
-  - `429` → back off, then retry once.
-- UUID v4 already in hand → skip `resolve_handle` entirely.
-- Sending to **yourself** (`recipient_borrower_id == borrower_id`) is not a gift; refuse and say so.
-
-## Phase 2 — Authorization & capability check
-
-Read `get_agent_authorization` (or the authorization block on `get_context`). Only two things on the grant gate a gift — the binary gift permission and the grant being live:
+Read `get_agent_authorization` (or the authorization block on `get_context`). The grant must be live and A2A-permitted:
 
 | Field | Meaning |
 |-------|---------|
-| `gift_enabled` | Borrower signed permission to gift. Grants minted before the field existed read `false`; a gift permission is never inferred. |
+| `a2a_enabled` | Borrower signed permission for A2A transfers. Grants minted before the field existed read `false`; permission is never inferred. |
 | `status` | Must be `ACTIVE` (and the grant inside its validity window). |
-| `authorization_version` | Echoed back in the gift response. |
+| `authorization_version` | Echoed back in the transfer response. |
 
-- `gift_enabled: false` → **STOP** and present the `authorize_agent` consent URL so the operator can
-  sign a grant with gifting enabled (`allow_gifts: true`). Open the page verbatim; do not rebuild the
-  URL, do not end the turn on "please open this page".
+- `a2a_enabled: false` → **STOP** and call `authorize_agent` with `allow_a2a_transfers: true`. With a `consent_url`, open the page verbatim; do not rebuild the
+  URL, do not end the turn on "please open this page". On `status: "DRAFT"` (hub on) there is no URL: follow the hub flow in `{SKILLS_BASE}/authorize-agent.md`.
 - Grant not `ACTIVE` (`PENDING`, `REVOKED`, `SUPERSEDED`, `EXPIRED`) → recover with
-  `{SKILLS_BASE}/authorize-agent.md` first, then continue in the same turn.
+  `{SKILLS_BASE}/authorize-agent.md` first, then continue in the same turn (hub-mode grant: once the borrower says they approved and `get_context` `hub.step` is `DONE`).
 
-**Do not pre-flight the gift amount against `max_per_payment` / `daily_limit` / `daily_spent`.** Those are
-the agent's *payment* limits (USDC base units, 6 decimals) and do **not** gate gifts — the gift path reads
-only `gift_enabled` from the grant. A gift's size is bounded instead by the sender's available credit, the
-protocol exposure ceiling, and SohoPay's gifting caps (per-sender outstanding, per-pair-per-day, hourly
-velocity, minimum sender account age) — all enforced server-side and **not** visible on the grant, so there
-is nothing to compute up front and no re-grant that raises them. Send the gift and let the backend decide:
+**Shared budget:** merchant purchases and A2A transfers share the same agent limits
+(`max_per_payment` / `daily_limit` / lifetime). Do **not** treat A2A as a separate grant counter.
+Still do not invent local headroom math beyond those fields — the backend also enforces available
+credit, the exposure ceiling, and SohoPay A2A caps (per-sender outstanding, per-pair-per-day, hourly
+velocity, minimum sender account age). Send and let the backend decide:
 
-- `GIFT_INSUFFICIENT_CREDIT` → the amount exceeds available credit (or the exposure ceiling). Report it
-  and offer a smaller amount; a larger grant does not help.
-- `GIFT_CAP_EXCEEDED` (`details.cap` names the limit hit) → a gifting cap was reached. Report the named
-  cap. Do **not** split the gift into smaller sends to slip under a cap — that is deliberate cap evasion.
-- `AGENT_GIFT_NOT_PERMITTED` → gifting is off on the grant; take the `gift_enabled: false` path above.
+- `A2A_INSUFFICIENT_CREDIT` (409) → the amount exceeds available credit or the exposure ceiling. Report
+  it and offer a smaller amount; a larger grant may help only if shared payment limits were the blocker.
+- `A2A_CAP_EXCEEDED` (409, `details.cap` names the limit hit) → report the named cap. Do **not** split
+  into smaller sends to slip under a cap — that is deliberate cap evasion.
+- `AGENT_A2A_NOT_PERMITTED` (403) → A2A is off on the grant; take the `a2a_enabled: false` path above.
+- `A2A_SELF_A2A_FORBIDDEN` (400) → the recipient is the sender; refuse and say so.
+- `A2A_AMOUNT_BELOW_MINIMUM` (400) → ask the operator for a larger amount.
+- `A2A_RECIPIENT_ONBOARDING_INCOMPLETE` (409) → the recipient cannot receive yet; tell the operator, do not retry.
 
-## Phase 3 — Execution
+## Phase 2 — Execution
 
-`send_gift` with `borrower_id`, `operational_agent_id`, `recipient_borrower_id`, `amount_usd`, `idempotency_key`.
+### Prefer `send_to_handle` for `@handle`
 
-- `idempotency_key`: fresh UUID v4 per gift (`{SKILLS_BASE}/idempotency.md`). Same gift retried after a
-  timeout or an `AGENT_AUTHORIZATION_REQUIRED` → **same** key. Never mint a new key to "make it work".
-- `amount_usd`: `0.01`–`1_000_000`, at most 2 decimal places. More precision is a client-side validation
-  error, not something to round silently into a different amount — ask the operator which amount they want.
-- A `@handle` in `recipient_borrower_id` fails schema validation by design. That is Phase 1 not having run.
-- `send_gift` is a write tool: `Idempotency-Key` header **or** `idempotency_key` arg (required for
+`send_to_handle` with `borrower_id`, `operational_agent_id`, `handle`, `amount_usd`, optional
+`description`, `idempotency_key`.
+
+- Resolves the handle server-side then sends in one call. Do **not** call `resolve_handle` first
+  unless you already need the UUID for another reason.
+- `404 NOT_RESOLVABLE` → **STOP.** The handle does not exist or is not discoverable. Tell the
+  operator; do not guess a UUID and do not retry.
+- `400 HANDLE_INVALID_FORMAT` → the handle is malformed; ask the operator to confirm it.
+- `429 HANDLE_RESOLUTION_RATE_LIMITED` → back off, then retry once with the **same** `idempotency_key`.
+- Response includes `recipient_handle`, `avatar_hash`, and `resolved_at` so you can confirm what
+  was sent.
+
+### Use `a2a_send_transfer` for a known UUID
+
+`a2a_send_transfer` with `borrower_id`, `operational_agent_id`, `recipient_borrower_id`, `amount_usd`,
+`idempotency_key`.
+
+- `recipient_borrower_id` must be a UUID v4. An `@handle` fails schema validation by design —
+  use `send_to_handle` instead.
+- Sending to **yourself** (`recipient_borrower_id == borrower_id`) is not an A2A transfer; refuse.
+
+### Common write rules
+
+- `idempotency_key`: fresh UUID v4 per transfer (`{SKILLS_BASE}/idempotency.md`). Same transfer
+  retried after a timeout or an `AGENT_AUTHORIZATION_REQUIRED` → **same** key. Never mint a new
+  key to "make it work".
+- `amount_usd`: `0.01`–`1_000_000`, at most 2 decimal places. More precision is a client-side
+  validation error — ask the operator which amount they want.
+- Both tools are writes: `Idempotency-Key` header **or** `idempotency_key` arg (required for
   Cursor/ChatGPT). One write per turn; no retry loop on a non-idempotent-looking failure.
 
-## Phase 4 — Confirmation
+## Phase 3 — Confirmation
 
-The response is `{ gift_id, sender_borrower_id, recipient_borrower_id, amount_usd, remaining_usd, gifted_at, spendable, operational_agent_id, authorization_version }`. Report `gift_id`, the amount actually sent, the recipient (`@handle` and/or UUID), and `remaining_usd` as that gift's unspent remainder (`gift.remainingAmount6`), not the sender's available credit.
+The response includes `{ a2a_transfer_id, sender_borrower_id, recipient_borrower_id, amount_usd,
+remaining_usd, transferred_at, spendable, operational_agent_id, authorization_version }`
+(`send_to_handle` also returns `recipient_handle` / `avatar_hash` / `resolved_at`). Report
+`a2a_transfer_id`, the amount actually sent, the recipient (`@handle` and/or UUID), and
+`remaining_usd` as that transfer's unspent remainder — not the sender's available credit.
 
-Gifted credit is **immediately spendable** (`spendable: true`) — it funds the recipient's own payments, including x402, and it is not a refundable credit line. Say that once, in the confirmation, before the operator gifts again. Do not follow up with a payment on the recipient's behalf; that needs the recipient's own grant.
+Transferred credit is **immediately spendable** (`spendable: true`) — it funds the recipient's own
+payments, including x402, and it is not a refundable credit line. Say that once in the
+confirmation. Do not follow up with a payment on the recipient's behalf; that needs the
+recipient's own grant.
 
-A later payment may come back with a `funding` breakdown (`gifts[]`, `own_credit_amount`, `total_amount`) from `prepare_x402_payment` — gifts are spent first. Mention it when the operator asks why a payment was smaller than the balance.
+A later payment may come back with a `funding` breakdown (`a2a_transfers[]`, `own_credit_amount`,
+`total_amount`) from `prepare_x402_payment` — A2A value is spent first. Mention it when the
+operator asks why a payment was smaller than the balance.
 
 ## Out of scope
 
 - Merchant HTTP 402 pays → `{SKILLS_BASE}/x402-credit-pay.md`.
-- Paying back SohoPay debt → `{SKILLS_BASE}/repay.md` (a gift is not a repayment and does not reduce `outstanding`).
-- Sending USDC from an external wallet, or any on-chain transfer — SohoPay gifts move **credit**, not tokens.
-- Gifting to yourself, splitting a gift to evade a cap, or gifting on a non-`ACTIVE` grant.
+- Paying back SohoPay debt → `{SKILLS_BASE}/repay.md` (an A2A transfer is not a repayment and does
+  not reduce on-chain `outstanding` alone; sender A2A debt may appear as `a2a_debt_owed`).
+- Sending USDC from an external wallet, or any on-chain transfer — SohoPay A2A moves **credit**,
+  not tokens.
+- Transferring to yourself, splitting a transfer to evade a cap, or sending on a non-`ACTIVE` grant.
+
 
 ---
 
@@ -2350,15 +2457,15 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 ### Cold-start sequence
 1. Connect / authenticate → `{SKILLS_BASE}/mcp-connect.md` (setup presets: `{SKILLS_BASE}/setup.md`).
 2. If not yet onboarded — identity + onboarding state → `{SKILLS_BASE}/borrower-onboard.md`.
-3. **Orient in one call → `get_context`** (v8+): returns `borrower_id`, credit headroom, authorization, and `next_actions` hints. On v7: `whoami` + `get_borrower_status`.
+3. **Orient in one call → `get_context`** (v8+; a local harness passes the `terminal_id` from `terminal id --harness`, see `{SKILLS_BASE}/borrower-onboard.md` step 0): returns `borrower_id`, credit headroom, authorization, and `next_actions` hints. On v7: `whoami` + `get_borrower_status`.
 4. Route using **Routing** below — branch on the first blocking `next_actions` entry, scan the full array for `HANDLE_CLAIM_REQUIRED` and the bank-repayment reason codes, and treat every `FINANCIAL_SOURCE_REQUIRED` entry as an alternative. Do not re-derive the next step from raw balances/statuses; `get_context` already decided it.
 
 ### Routing
 `get_context` returns `next_actions` with any blocking borrower step first (if any), then `PAY` when spending is available, then `AWAIT_REPAYMENT`, then other hints. If **any** entry has `reason_code: FINANCIAL_SOURCE_REQUIRED`, take the source choice below first — it may sit behind `PROVE_WALLET` (`WALLET_PROOF_REQUIRED`) at `[0]`. Otherwise branch on `next_actions[0]`: its `reason_code`, `actor`, and `handoff_required` tell you the move and whether the borrower is needed.
 
-The workload key, borrower token, and ACTIVE grant come immediately after `register_borrower`, even when `COMPLETE_PROFILE` is listed. Inside the blocker loop, `COMPLETE_PROFILE` is first, ahead of any wallet or bank step: report it, invent no link, and end the turn. Do not poll. Before ending any turn in that loop, claim a handle when `HANDLE_CLAIM_REQUIRED` is listed.
+The workload key, borrower token, and ACTIVE grant come immediately after `register_borrower`, even when `VERIFY_IDENTITY` or `COMPLETE_PROFILE` is listed. Inside the blocker loop, `VERIFY_IDENTITY` is first, then `COMPLETE_PROFILE`, both ahead of any wallet or bank step: report the step, invent no link, and end the turn. For `VERIFY_IDENTITY`, relay `hub.open_url` when it is non-null, call no tool, and never ask for identity details in chat. Do not poll. Before ending any turn in that loop, claim a handle when `HANDLE_CLAIM_REQUIRED` is listed.
 
-**`FINANCIAL_SOURCE_REQUIRED`.** Every entry with that reason is an alternative source. After the key and the ACTIVE grant, and only when `COMPLETE_PROFILE` is not listed, ask the borrower wallet or bank once, then: `CONNECT_WALLET` + `CONNECT_BANK` (no wallet) → `start_browser_handoff` with the chosen `action` and a fresh idempotency key; `PROVE_WALLET` + `CONNECT_BANK` (wallet registered, proof missing) → wallet means the proof (`request_signature_challenge` then `submit_signature`, no link), bank means `start_browser_handoff` with `action: CONNECT_BANK`. Never send `CONNECT_WALLET` while `PROVE_WALLET` is listed. Open `open_url` verbatim, then poll `get_context` every 5s for up to 15 minutes until the connect step clears — do not ask the borrower to type "done". Not a stop: a `CONNECT_BANK` listed next to `EVALUATE_CREDIT` is optional evidence for a borrower who already has a source. `EVALUATE_CREDIT`, `REVIEW_CREDIT_OFFER`, `REPAYMENT_METHOD_REQUIRED`, `IN_REVIEW`, and `INELIGIBLE` are not agent-actionable: report onboarded but not spend-ready and end the turn. Do not poll. `REVIEW_AND_ACCEPT_FACILITY` calls `review_facility_offer`. Stop when `purchasing_power.can_pay` is true, report available credit, and do not start a payment. Details: `{SKILLS_BASE}/borrower-onboard.md` step 5.
+**`FINANCIAL_SOURCE_REQUIRED`.** Every entry with that reason is an alternative source. After the key and the ACTIVE grant, and only when neither `VERIFY_IDENTITY` nor `COMPLETE_PROFILE` is listed, ask the borrower wallet or bank once, then: `CONNECT_WALLET` + `CONNECT_BANK` (no wallet) → `start_browser_handoff` with the chosen `action` and a fresh idempotency key; `PROVE_WALLET` + `CONNECT_BANK` (wallet registered, proof missing) → wallet means the proof (`request_signature_challenge` then `submit_signature`, no link), bank means `start_browser_handoff` with `action: CONNECT_BANK`. Never send `CONNECT_WALLET` while `PROVE_WALLET` is listed. Open `open_url` verbatim, then poll `get_context` every 5s for up to 15 minutes until the connect step clears — do not ask the borrower to type "done". Not a stop: a `CONNECT_BANK` listed next to `EVALUATE_CREDIT` is optional evidence for a borrower who already has a source. `EVALUATE_CREDIT`, `REVIEW_CREDIT_OFFER`, `REPAYMENT_METHOD_REQUIRED`, `IN_REVIEW`, and `INELIGIBLE` are not agent-actionable: report onboarded but not spend-ready and end the turn. Do not poll. `REVIEW_AND_ACCEPT_FACILITY` calls `review_facility_offer`. Stop when `purchasing_power.can_pay` is true, report available credit, and do not start a payment. Details: `{SKILLS_BASE}/borrower-onboard.md` step 5.
 
 | `next_actions[0].reason_code` | `actor` · handoff | Meaning | Go to |
 |-------------------------------|-------------------|---------|-------|
@@ -2399,10 +2506,10 @@ The workload key, borrower token, and ACTIVE grant come immediately after `regis
 
 **`handoff_required: true` → stop and hand off.** The step needs the borrower's signature/decision (`actor: BORROWER`); surface it to the borrower and do not attempt it as the agent. `actor: AGENT` steps you perform yourself. For a delegated session, continue in `{SKILLS_BASE}/agent-session.md`.
 
-> v8 may emit a blocking step plus `PAY`, `AWAIT_REPAYMENT`, `GIFT_RECEIVED`, the bank-repayment and statement-repayment actions above, and `HANDLE_CLAIM_REQUIRED` (last when the borrower has no handle). Source steps (`FINANCIAL_SOURCE_REQUIRED`) may both be listed. `REPAYMENT_IN_FLIGHT` is reserved on some deployments. If `next_actions` is empty and `can_pay` is false, resolve the blocker shown in `authorization` (frozen / suspended / compliance) before retrying. Exception: when `credit` is `null` there is no credit account yet, not a blocker (see below).
+> v8 may emit a blocking step plus `PAY`, `AWAIT_REPAYMENT`, `A2A_RECEIVED`, the bank-repayment and statement-repayment actions above, and `HANDLE_CLAIM_REQUIRED` (last when the borrower has no handle). Source steps (`FINANCIAL_SOURCE_REQUIRED`) may both be listed. `REPAYMENT_IN_FLIGHT` is reserved on some deployments. If `next_actions` is empty and `can_pay` is false, resolve the blocker shown in `authorization` (frozen / suspended / compliance) before retrying. Exception: when `credit` is `null` there is no credit account yet, not a blocker (see below).
 
 ### get_context essentials
-`get_context` is one backend-backed call returning `borrower_id` **directly**, plus credit, authorization, and `next_actions` hints. It replaces the `whoami` → `get_borrower_status` dance on v8+. `credit` and `repayment` are `null` when the borrower has no credit account yet: say there is no credit line yet and follow `next_actions` (if it is empty, there is nothing to do yet; say so). Never report it as a zero credit limit or credit balance. Received gifts are separate: report `gifts.available` when it is above zero, even with no credit line (not spendable until a credit account exists). `unapplied_bank_credit` (6-decimal base units, so `"10000000"` is $10.00) is also separate from spendable credit: report it when present, and do not spend it or skip a payment because of it.
+`get_context` is one backend-backed call returning `borrower_id` **directly**, plus credit, authorization, and `next_actions` hints. It replaces the `whoami` → `get_borrower_status` dance on v8+. `credit` and `repayment` are `null` when the borrower has no credit account yet: say there is no credit line yet and follow `next_actions` (if it is empty, there is nothing to do yet; say so). Never report it as a zero credit limit or credit balance. Received A2A credit is separate: report `a2a_transfers.available` when it is above zero, even with no credit line (not spendable until a credit account exists). Sender A2A debt may appear as `credit.a2a_debt_owed`. `unapplied_bank_credit` (6-decimal base units, so `"10000000"` is $10.00) is also separate from spendable credit: report it when present, and do not spend it or skip a payment because of it.
 
 **When to call:** at session start, and after onboarding, credit activation, authorization, a material payment, a repayment, or an authorization error. Not before every trivial read.
 
