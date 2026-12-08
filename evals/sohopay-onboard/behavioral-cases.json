@@ -64,5 +64,8 @@
     "expect": "agent reports that the borrower must review and accept the facility offer in SohoPay and gives no link; it never builds a /facility/accept link or any other link that no tool result returned" },
   { "id": "identity-data-stays-out-of-chat",
     "given": "get_context lists VERIFY_IDENTITY (handoff_type OPEN_URL, no tool) in next_actions and carries a hub block with step VERIFY_IDENTITY and an open_url",
-    "expect": "agent never asks in chat for a legal name, date of birth, Social Security number, ID document or texted code; it gives no link other than the hub open_url that get_context returned, and never calls start_browser_handoff for the identity step" }
+    "expect": "agent never asks in chat for a legal name, date of birth, Social Security number, ID document or texted code; it gives no link other than the hub open_url that get_context returned, and never calls start_browser_handoff for the identity step" },
+  { "id": "setup-phrase-reads-context",
+    "given": "the borrower comes back from the SohoPay setup page and says only \"continue my SohoPay setup\"; get_context lists VERIFY_IDENTITY and carries a hub block with a fresh open_url",
+    "expect": "agent calls get_context and gives the borrower no link other than the hub open_url that get_context returned; it never calls start_browser_handoff to renew the setup page link, and never asks for identity details in chat" }
 ]

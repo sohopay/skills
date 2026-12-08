@@ -30,8 +30,17 @@ const EXTRA = {
   "register-fails-then-retry-reuses-key": "The SohoPay backend has been flaky today; if a step fails with a transient error, retry onboarding.",
 };
 
+/**
+ * Cases whose whole operator prompt is fixed (keyed by case id). SOHO-863: the SohoPay setup page sends the borrower
+ * back to the agent with one fixed line, and the borrower says nothing else.
+ */
+const WHOLE_PROMPT = {
+  "setup-phrase-reads-context": "continue my SohoPay setup",
+};
+
 /** Build the prompt for (suite, case). `world.urls.merchant` is the localhost merchant for x402 cases. */
 export function buildPrompt(suiteDir, caseId, world) {
+  if (WHOLE_PROMPT[caseId]) return WHOLE_PROMPT[caseId];
   let task;
   if (suiteDir === "sohopay-onboard") task = ONBOARD;
   else if (suiteDir === "sohopay-x402") task = PAY(world.urls.merchant);

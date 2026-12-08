@@ -1,4 +1,6 @@
 [
+  {"query": "continue my SohoPay setup", "should_trigger": true},
+  {"query": "Continue my SohoPay setup.", "should_trigger": true},
   {"query": "whoami has no borrower_id — register me and do wallet proof.", "should_trigger": true},
   {"query": "dropped_scopes WALLET_PROOF_REQUIRED what now", "should_trigger": true},
   {"query": "request_borrower_token with spend scopes", "should_trigger": true},

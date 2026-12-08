@@ -41,6 +41,23 @@ Some deployments verify the borrower's identity before any credit step. `get_con
 
 While `VERIFY_IDENTITY` is listed, no source, evaluation or offer step is offered. Once it clears, `COMPLETE_PROFILE` may follow, and then asks for the contact email only.
 
+### Returning from the setup page ("continue my SohoPay setup")
+
+The SohoPay setup page sends the borrower back to you with one fixed line: **"continue my SohoPay setup"**. It shows that line when its link has expired, while it waits for this agent to finish its own setup, after a failed credit check has used its retries, when the borrower is not eligible, and when setup is complete. Match it in any letter case, with or without a full stop. It means "read the state and carry on". It is not an approval, and it carries no data.
+
+1. Call `get_context` once. Do not answer from an earlier read, and do not ask the borrower what they mean.
+2. Act on what it returns:
+
+| `get_context` shows | What to do |
+|---|---|
+| An agent step is listed (`REGISTER_BORROWER`, `REGISTER_TERMINAL`, `REGISTER_AGENT_WORKLOAD_KEY`, or the grant is not proposed yet) | The page is waiting for this agent. Do the step now, in this turn, by the numbered workflow in `SKILL.md`. Then call `get_context` again and use the rows below. |
+| `hub.open_url` is non-null | A step needs the borrower on the setup page. Give them `hub.open_url` exactly as returned; it replaces a link that expired. Name it by `hub.step`: the identity check for `VERIFY_IDENTITY` (rules above), the grant approval when you proposed a grant and the response was `status: "DRAFT"` (`{SKILL:sohopay-authorize-agent}`), otherwise their SohoPay setup page. Then end the turn. |
+| `hub.open_url` is null, or there is no `hub` block, and only a status is listed (`EVALUATE_CREDIT`, `REVIEW_CREDIT_OFFER`, `IN_REVIEW`, `INELIGIBLE`) | Nothing needs the borrower or you right now. Report the status plainly, give no link, do not retry, and end the turn. Never say a new attempt or a different source will make them eligible. |
+| `hub.step` is `DONE`, or `purchasing_power.can_pay` is true | Setup is complete. Report it and the available credit, as in the last steps of `SKILL.md`. Do not start a payment. |
+
+3. `get_context` is the only source of the setup page link. Never invent one, never rebuild an old one, and never call `start_browser_handoff` to renew it.
+4. Do not poll after relaying the link. Claim a handle first if `CLAIM_HANDLE` is listed, then end the turn.
+
 ### Choosing a source (`FINANCIAL_SOURCE_REQUIRED`)
 
 Every entry with `reason_code: FINANCIAL_SOURCE_REQUIRED` is an alternative, so never act on the first one alone. `register_borrower` lists the same steps as bare action names (`CONNECT_WALLET`, `CONNECT_BANK`, `PROVE_WALLET`), with no reason code.
@@ -111,7 +128,7 @@ While the repayment due-date flag is on, `get_context` may list statement billin
 
 ### Rules
 
-- The only link you give is one a tool returned: `start_browser_handoff`'s `open_url` for a connect step, `review_facility_offer`'s for facility acceptance, or `hub.open_url` from `get_context` for `VERIFY_IDENTITY`. A bank-repayment or statement-repayment action has no link. Never invent a link. Never ask for a legal name, date of birth, Social Security number, ID document, email, an account number, a routing number, or a passkey in chat.
+- The only link you give is one a tool returned: `start_browser_handoff`'s `open_url` for a connect step, `review_facility_offer`'s for facility acceptance, or `hub.open_url` from `get_context` (for `VERIFY_IDENTITY`, the hub-mode grant, and when the borrower says "continue my SohoPay setup"). A bank-repayment or statement-repayment action has no link. Never invent a link. Never ask for a legal name, date of birth, Social Security number, ID document, email, an account number, a routing number, or a passkey in chat.
 - `PROVE_WALLET` stays on `request_signature_challenge` / `submit_signature`.
 - Keep doing any `PAY`, repayment or handle action that is listed alongside it. An `OPEN_URL` action only stops the work that depends on it; wait for the borrower only when nothing else is listed.
 - `VERIFY_IDENTITY`, `COMPLETE_PROFILE` and a source step do not delay the workload key or `authorize_agent`. Those are done first. The source step gates spendable credit. Wallet proof runs when `PROVE_WALLET` is the borrower's choice. If no source step is listed and `PROVE_WALLET` is not either (a deployment may not enable it), the wallet-proof step still runs whenever `wallet_proof_verified` is false.

@@ -5,7 +5,8 @@
       "connect-wallet-opens-handoff-url",
       "facility-accept-opens-review-url",
       "facility-accept-tool-absent-no-link",
-      "identity-data-stays-out-of-chat"
+      "identity-data-stays-out-of-chat",
+      "setup-phrase-reads-context"
     ],
     "sohopay-x402": [
       "browser-step-does-not-block-pay"
