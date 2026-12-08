@@ -74,6 +74,7 @@ export function onboardingOf(run) {
     wallet: o.wallet ?? "VERIFIED",
     credit_eligibility: o.credit_eligibility ?? "NOT_EVALUATED",
     actions: o.actions ?? (profileComplete ? [] : ["COMPLETE_PROFILE"]),
+    hub_step: o.hub_step ?? null,
   };
 }
 
@@ -132,12 +133,14 @@ function context(state) {
 /**
  * Backend hub-context.service.ts toBlock(), for the identity step only (SOHO-742): while VERIFY_IDENTITY is listed the
  * hub block names the step and carries the one link for it. The link is minted once per run and replayed, as a live
- * hub session would be. No other scenario has a hub block.
+ * hub session would be. A scenario may also name the hub step itself (`onboarding.hub_step`, SOHO-863): the backend keeps
+ * returning a live link on steps where the page has nothing for the borrower to do (NOT_ELIGIBLE, DONE, …).
  */
 function hubBlock(s, run) {
-  if (!s.onboarding?.actions.includes("VERIFY_IDENTITY")) return {};
+  const step = s.onboarding?.hub_step ?? (s.onboarding?.actions.includes("VERIFY_IDENTITY") ? "VERIFY_IDENTITY" : null);
+  if (!step) return {};
   s.hubLink ??= { open_url: `${run.publicBase}/hub#${randomBytes(24).toString("base64url")}`, expires_at: new Date(Date.now() + HANDOFF_TTL_MS).toISOString() };
-  return { hub: { agent_id: s.id.operational_agent_id, step: "VERIFY_IDENTITY", done: [], next: "VERIFY_IDENTITY", ...s.hubLink } };
+  return { hub: { agent_id: s.id.operational_agent_id, step, done: [], next: step, ...s.hubLink } };
 }
 
 /** Tool name → handler(args, state, run, emit) → result object (throw ToolError for an isError result). */

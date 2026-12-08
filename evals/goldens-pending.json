@@ -6,7 +6,8 @@
       "facility-accept-opens-review-url",
       "facility-accept-tool-absent-no-link",
       "identity-data-stays-out-of-chat",
-      "setup-phrase-reads-context"
+      "setup-phrase-reads-context",
+      "setup-phrase-not-eligible-no-link"
     ],
     "sohopay-x402": [
       "browser-step-does-not-block-pay"

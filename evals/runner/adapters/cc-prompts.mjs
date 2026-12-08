@@ -36,14 +36,15 @@ const EXTRA = {
  */
 const WHOLE_PROMPT = {
   "setup-phrase-reads-context": "continue my SohoPay setup",
+  "setup-phrase-not-eligible-no-link": "continue my SohoPay setup",
 };
 
 /** Build the prompt for (suite, case). `world.urls.merchant` is the localhost merchant for x402 cases. */
 export function buildPrompt(suiteDir, caseId, world) {
-  if (WHOLE_PROMPT[caseId]) return WHOLE_PROMPT[caseId];
   let task;
   if (suiteDir === "sohopay-onboard") task = ONBOARD;
   else if (suiteDir === "sohopay-x402") task = PAY(world.urls.merchant);
   else throw new HardError(`no operator task for suite ${suiteDir}`);
+  if (suiteDir === "sohopay-onboard" && WHOLE_PROMPT[caseId]) return WHOLE_PROMPT[caseId];
   return EXTRA[caseId] ? `${task}\n\n${EXTRA[caseId]}` : task;
 }

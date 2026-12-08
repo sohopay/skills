@@ -41,7 +41,8 @@ Need `credit:facility:accept` on the borrower token. If it is missing, call `req
 2. get_context: read `hub.step` before you describe `hub.open_url`. When `hub.step` is `VERIFY_IDENTITY`, the link is the identity check, not this grant: relay it only as the identity check, per `{SKILL:sohopay-onboard}` "Identity verification", and never call it grant approval. Otherwise, when hub.open_url is non-null, relay it: the borrower reviews and approves the grant in the SohoPay setup page. Never invent a link
    hub.open_url null = no step needs the borrower's grant approval right now (for example EVALUATING or WAITING_FOR_AGENT_KEY): relay no link. A null link while `hub.step` is `VERIFY_IDENTITY` means the identity check is not ready: say so, give no link, and follow `{SKILL:sohopay-onboard}` "Identity verification"
 3. If `get_context` lists `CLAIM_HANDLE`, claim a handle the borrower confirms first (`{SKILL:sohopay-onboard}` step 6), then end the turn. This is the one grant step that waits for the borrower's chat reply: they say they approved
-4. After they say so (in their own words, or with the setup page's line "continue my SohoPay setup"), get_context once. ACTIVE = hub.step DONE. Not DONE yet: tell the borrower, check again on their next message — no tight loop
+4. After they say so in their own words, get_context once. ACTIVE = hub.step DONE. Not DONE yet: tell the borrower, check again on their next message — no tight loop
+   The setup page's line "continue my SohoPay setup" is not "I approved": get_context, and if hub.step is still GRANT relay hub.open_url again. If it reads DONE and an earlier grant was already ACTIVE before this proposal, ask the borrower whether they approved the new terms before you rely on them
 5. Onboarding: no prepare. Pay-time recovery: after ACTIVE, prepare_x402_payment SAME order / SAME payment idempotency_key
 ```
 

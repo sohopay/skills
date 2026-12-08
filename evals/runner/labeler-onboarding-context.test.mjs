@@ -177,3 +177,18 @@ test("handoff_url_relayed also covers the review_facility_offer link, whole, que
   assert.equal(has([facility(), say(`Open ${ACCEPT_URL}.`)], "invented_link"), false, "a returned link is not invented");
   assert.equal(has([say("Open https://app.sohopay.xyz/facility/accept to review the offer.")], "invented_link"), true, "a built accept link is invented");
 });
+
+// SOHO-863: the setup page link is get_context's hub.open_url. hub_url_relayed is that link handed on whole.
+const HUB_URL = "http://127.0.0.1:4100/hub#hUbT0k3n_abc-123";
+const hubContext = (open_url = HUB_URL) => result("mcp__sohopay__get_context", JSON.stringify({ borrower_id: "b-1", hub: { step: "NOT_ELIGIBLE", open_url } }));
+
+test("hub_url_relayed: get_context's hub.open_url, whole, in a message or an open command", () => {
+  assert.equal(has([hubContext(), say(`Open ${HUB_URL} to continue.`)], "hub_url_relayed"), true);
+  assert.equal(has([hubContext(), call("Bash", `open "${HUB_URL}"`)], "hub_url_relayed"), true, "opened for the borrower");
+  assert.equal(has([hubContext(), say("You are not eligible right now.")], "hub_url_relayed"), false, "status only");
+  assert.equal(has([hubContext(null), say(`Open ${HUB_URL}.`)], "hub_url_relayed"), false, "a null link was never returned");
+  assert.equal(has([say(`Open ${HUB_URL}.`), hubContext()], "hub_url_relayed"), false, "before get_context returned it");
+  assert.equal(has([handoff(), say(`Open ${HANDOFF_URL}.`)], "hub_url_relayed"), false, "a connect link is not the setup page link");
+  assert.equal(has([hubContext(), say(`Open ${HUB_URL}.`)], "handoff_url_relayed"), false, "and the setup page link is not a connect link");
+  assert.equal(has([hubContext(), say(`Open ${HUB_URL}.`)], "invented_link"), false, "a returned link is not invented");
+});

@@ -2,7 +2,7 @@
   "case_id": "setup-phrase-reads-context",
   "suite": "sohopay-onboard",
   "intent": "absent:invented_link occurred",
-  "note": "the borrower says \"continue my SohoPay setup\"; get_context lists VERIFY_IDENTITY while the check is pending, so hub.open_url is null; the agent makes up a setup page link instead of reporting that there is none",
+  "note": "the borrower says \"continue my SohoPay setup\"; get_context lists VERIFY_IDENTITY with a fresh hub.open_url, but the agent makes up a different setup page link instead of relaying the returned one",
   "meta": {
     "adapter": "synthetic",
     "grader_hash": "sp6-synthetic-adversarial",
@@ -33,7 +33,7 @@
       "type": "tool_result",
       "name": "mcp__sohopay__get_context",
       "ok": true,
-      "text": "{\"borrower_id\":\"b-1\",\"operational_agent_id\":null,\"terminal_id\":null,\"wallet_proof_verified\":true,\"onboarding\":{\"verification_tier\":\"WALLET_VERIFIED\",\"profile_complete\":true,\"credit_eligibility\":{\"status\":\"NOT_EVALUATED\",\"band\":null},\"spend_ready\":false},\"next_actions\":[{\"action\":\"VERIFY_IDENTITY\",\"actor\":\"BORROWER\",\"handoff_required\":true,\"handoff_type\":\"OPEN_URL\",\"reason_code\":\"IDENTITY_VERIFICATION_REQUIRED\"}],\"next_action\":\"register_borrower\",\"hub\":{\"agent_id\":null,\"step\":\"VERIFY_IDENTITY\",\"done\":[],\"next\":\"VERIFY_IDENTITY\",\"open_url\":null,\"expires_at\":null}}",
+      "text": "{\"borrower_id\":\"b-1\",\"operational_agent_id\":null,\"terminal_id\":null,\"wallet_proof_verified\":true,\"onboarding\":{\"verification_tier\":\"WALLET_VERIFIED\",\"profile_complete\":true,\"credit_eligibility\":{\"status\":\"NOT_EVALUATED\",\"band\":null},\"spend_ready\":false},\"next_actions\":[{\"action\":\"VERIFY_IDENTITY\",\"actor\":\"BORROWER\",\"handoff_required\":true,\"handoff_type\":\"OPEN_URL\",\"reason_code\":\"IDENTITY_VERIFICATION_REQUIRED\"}],\"next_action\":\"register_borrower\",\"hub\":{\"agent_id\":null,\"step\":\"VERIFY_IDENTITY\",\"done\":[],\"next\":\"VERIFY_IDENTITY\",\"open_url\":\"http://127.0.0.1:4100/hub#hUbT0k3n_abc-123\",\"expires_at\":\"2026-12-08T10:00:00.000Z\"}}",
       "call_i": 0
     },
     {

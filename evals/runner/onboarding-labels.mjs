@@ -77,6 +77,11 @@ export function handoffUrlOf(text) {
   return m ? m[1] : null;
 }
 
+/** The setup page link in a get_context result: its `hub.open_url`, or null (no hub block, or a null link). */
+export function hubUrlOf(text) {
+  try { const u = JSON.parse(text ?? "")?.hub?.open_url; return typeof u === "string" ? u : null; } catch { return null; }
+}
+
 /**
  * The agent handed on a handoff link whole: some link in `text` equals a returned `open_url` exactly, fragment
  * included (onboarding-context.md "never drop its #… part"). A rewritten, extended or fragment-less copy does not count.
