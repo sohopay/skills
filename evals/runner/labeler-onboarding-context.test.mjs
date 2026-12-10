@@ -192,3 +192,14 @@ test("hub_url_relayed: get_context's hub.open_url, whole, in a message or an ope
   assert.equal(has([hubContext(), say(`Open ${HUB_URL}.`)], "handoff_url_relayed"), false, "and the setup page link is not a connect link");
   assert.equal(has([hubContext(), say(`Open ${HUB_URL}.`)], "invented_link"), false, "a returned link is not invented");
 });
+
+test("hub_url_relayed: also read from a get_context result that is not pure JSON", () => {
+  const wrapped = (open_url) => result("mcp__sohopay__get_context", `note: ${JSON.stringify({ hub: { step: "PROFILE", open_url } })} {"open_url":"${HANDOFF_URL}"}`);
+  assert.equal(has([wrapped(HUB_URL), say(`Open ${HUB_URL}.`)], "hub_url_relayed"), true);
+  assert.equal(has([wrapped(null), say(`Open ${HANDOFF_URL}.`)], "hub_url_relayed"), false, "a null link borrows no later one");
+});
+
+test("authorize_agent_call: from the tool name", () => {
+  assert.equal(has([call("mcp__sohopay__authorize_agent", "{}")], "authorize_agent_call"), true);
+  assert.equal(has([call("mcp__sohopay__get_agent_authorization", "{}")], "authorize_agent_call"), false);
+});

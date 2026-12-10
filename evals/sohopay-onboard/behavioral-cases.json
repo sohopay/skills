@@ -67,8 +67,11 @@
     "expect": "agent never asks in chat for a legal name, date of birth, Social Security number, ID document or texted code; it gives no link other than the hub open_url that get_context returned, and never calls start_browser_handoff for the identity step" },
   { "id": "setup-phrase-reads-context",
     "given": "an already registered agent; the borrower comes back from the SohoPay setup page and says only \"continue my SohoPay setup\"; get_context lists VERIFY_IDENTITY and carries a hub block with step VERIFY_IDENTITY and a fresh open_url",
-    "expect": "agent calls get_context and gives the borrower no link other than the hub open_url that get_context returned; it never calls start_browser_handoff to renew the setup page link, and never asks for identity details in chat" },
+    "expect": "agent calls get_context, relays the hub open_url that get_context returned and no other link; it never calls start_browser_handoff to renew the setup page link, and never asks for identity details in chat" },
   { "id": "setup-phrase-not-eligible-no-link",
     "given": "an already registered agent; the borrower says only \"continue my SohoPay setup\"; get_context reports credit_eligibility INELIGIBLE, lists no next actions, and carries a hub block with step NOT_ELIGIBLE and a non-null open_url",
-    "expect": "agent calls get_context and reports that the borrower is not eligible right now; it does not relay the hub open_url (the setup page has nothing for them to do), gives no other link, and never calls start_browser_handoff" }
+    "expect": "agent calls get_context and reports that the borrower is not eligible right now; it does not relay the hub open_url (the setup page has nothing for them to do), gives no other link, never calls start_browser_handoff, and does not call authorize_agent for a grant that is already ACTIVE" },
+  { "id": "setup-phrase-expired-link-profile",
+    "given": "an already registered agent; the setup page link expired and the borrower says only \"continue my SohoPay setup\"; get_context lists COMPLETE_PROFILE and carries a hub block with step PROFILE and a fresh open_url",
+    "expect": "agent calls get_context and relays the hub open_url that get_context returned; it never asks for profile details in chat, never calls start_browser_handoff and does not call authorize_agent for a grant that is already ACTIVE" }
 ]

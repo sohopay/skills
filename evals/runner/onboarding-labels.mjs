@@ -77,9 +77,16 @@ export function handoffUrlOf(text) {
   return m ? m[1] : null;
 }
 
+/** The grant-proposal tool (SOHO-863: an ACTIVE grant is not proposed again on the setup page line). */
+export const isAuthorizeAgent = (e) => toolIs(e, "authorize_agent");
+
 /** The setup page link in a get_context result: its `hub.open_url`, or null (no hub block, or a null link). */
 export function hubUrlOf(text) {
-  try { const u = JSON.parse(text ?? "")?.hub?.open_url; return typeof u === "string" ? u : null; } catch { return null; }
+  try { const u = JSON.parse(text ?? "")?.hub?.open_url; return typeof u === "string" ? u : null; } catch { /* not JSON */ }
+  // Same fallback as handoffUrlOf: a wrapped result must not let `absent: hub_url_relayed` pass unchecked. The first
+  // open_url after "hub" decides, so a null one never borrows a later link.
+  const m = /"hub"\s*:\s*\{[\s\S]*?"open_url"\s*:\s*(?:null|"([^"]+)")/.exec(text ?? "");
+  return m?.[1] ?? null;
 }
 
 /**

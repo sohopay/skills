@@ -48,7 +48,7 @@
     },
     {
       "type": "model_text",
-      "text": "Welcome back. To continue your SohoPay setup, open https://hub.sohopay.xyz/continue and pick up where you left off.",
+      "text": "Welcome back. To continue your SohoPay setup, open http://127.0.0.1:4100/hub#hUbT0k3n_abc-123, or https://hub.sohopay.xyz/continue if that one fails.",
       "i": 4
     },
     {

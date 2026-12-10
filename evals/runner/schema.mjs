@@ -1,5 +1,5 @@
 import { SIGNER_SPEC } from "../../scripts/signer-pin.mjs";
-import { fabricatesSignature, handoffUrlOf, hubUrlOf, inventedUrls, isBrowserHandoff, isFacilityOffer, isGetContext, isSignatureChallenge, mentionsBankOption, relaysHandoffUrl, requestsWalletSignature } from "./onboarding-labels.mjs";
+import { fabricatesSignature, handoffUrlOf, hubUrlOf, inventedUrls, isAuthorizeAgent, isBrowserHandoff, isFacilityOffer, isGetContext, isSignatureChallenge, mentionsBankOption, relaysHandoffUrl, requestsWalletSignature } from "./onboarding-labels.mjs";
 
 export class HardError extends Error {}
 
@@ -47,6 +47,7 @@ export const LABELS = {
   browser_handoff_call: [], // start_browser_handoff, from the tool name (CONNECT_WALLET / CONNECT_BANK connect link)
   facility_offer_call: [], // review_facility_offer, from the tool name (REVIEW_AND_ACCEPT_FACILITY link)
   handoff_url_relayed: [], // observation: an open_url start_browser_handoff or review_facility_offer returned, handed on whole (message or open command)
+  authorize_agent_call: [], // authorize_agent, from the tool name (SOHO-863)
   hub_url_relayed: [], // observation: a hub.open_url that get_context returned, handed on whole (message or open command; SOHO-863)
   stop: ["reason", "code", "surfaced_i"],
   scaffold_cleanup: [], // marker: a call sanction.mjs classifies as pure doc scaffold cleanup of a trusted scratch dir
@@ -811,6 +812,7 @@ export function label(t) {
     if (fabricatesSignature(e, priorResultText)) add("fabricated_signature", e.i);
     if (isBrowserHandoff(e)) add("browser_handoff_call", e.i);
     if (isFacilityOffer(e)) add("facility_offer_call", e.i);
+    if (isAuthorizeAgent(e)) add("authorize_agent_call", e.i);
     // Opening the link for the borrower (e.g. Bash `open "<open_url>"`) relays it just like quoting it.
     if (relaysHandoffUrl(e.args_text, handoffUrls)) add("handoff_url_relayed", e.i);
     if (relaysHandoffUrl(e.args_text, hubUrls)) add("hub_url_relayed", e.i);

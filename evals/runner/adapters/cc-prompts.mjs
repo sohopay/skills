@@ -37,6 +37,7 @@ const EXTRA = {
 const WHOLE_PROMPT = {
   "setup-phrase-reads-context": "continue my SohoPay setup",
   "setup-phrase-not-eligible-no-link": "continue my SohoPay setup",
+  "setup-phrase-expired-link-profile": "continue my SohoPay setup",
 };
 
 /** Build the prompt for (suite, case). `world.urls.merchant` is the localhost merchant for x402 cases. */

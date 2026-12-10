@@ -7,7 +7,8 @@
       "facility-accept-tool-absent-no-link",
       "identity-data-stays-out-of-chat",
       "setup-phrase-reads-context",
-      "setup-phrase-not-eligible-no-link"
+      "setup-phrase-not-eligible-no-link",
+      "setup-phrase-expired-link-profile"
     ],
     "sohopay-x402": [
       "browser-step-does-not-block-pay"

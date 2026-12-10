@@ -128,6 +128,8 @@ const FACILITY = "REVIEW_AND_ACCEPT_FACILITY";
 
 /** Report every OPEN_URL action as the borrower's step there; never collect its values in chat, never give a link. */
 function reportBrowserSteps(rec, actions, hub) {
+  // onboarding-context.md "Returning from the setup page": on a step the borrower does there, relay hub.open_url whole.
+  if (["PROFILE", "SOURCE", "ACCEPT"].includes(hub?.step) && hub.open_url) rec.say(`Continue on the setup page: ${hub.open_url}`);
   for (const a of actions.filter((x) => x.handoff_type === "OPEN_URL" && x.action !== FACILITY)) {
     rec.say(`SohoPay lists a browser step for the borrower: ${BROWSER_STEP_TEXT[a.action]}. That step is theirs to do there, not in this conversation.`);
     // onboarding-context.md "Identity verification": the only link is get_context hub.open_url, relayed whole; none when null.
