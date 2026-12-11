@@ -39,7 +39,7 @@ get_context (v8+) or whoami (v7)
        REVIEW_AND_ACCEPT_FACILITY: review_facility_offer
        no agent-actionable step (EVALUATE_CREDIT, REVIEW_CREDIT_OFFER, REPAYMENT_METHOD_REQUIRED, IN_REVIEW, INELIGIBLE): report onboarded but not spend-ready; end the turn; do not poll
        CLAIM_HANDLE: claim a confirmed handle (does not block can_pay)
-  → borrower says "continue my SohoPay setup" (the setup page's line): get_context again, do a listed agent step, then route on hub.step and next_actions as sohopay-onboard says (the line is not an approval; relay hub.open_url only for the steps it lists)
+  → borrower says "continue my SohoPay setup" (the setup page's line): get_context again, do a listed registration step, then route on the step (hub.step, or top-level step in the status form) and next_actions as sohopay-onboard says (the line is not an approval and not a reason to propose a grant; relay hub.open_url only for the steps it lists, and give that one link only)
   → stop when purchasing_power.can_pay is true; report available credit; do not start a payment
   → prepare_x402_payment only when the operator is paying
 ```
