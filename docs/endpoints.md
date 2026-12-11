@@ -8,12 +8,12 @@ Validated against [sohopay-backend/infrastructure/lib/config.ts](https://github.
 | Setup bootstrap (CDN fetch) | `https://agents.sohopay.xyz/skills/v1/setup.md` | `https://agents.sohopay.xyz/skills/v1/setup-staging.md` |
 | Setup bootstrap (GitHub last-resort) | `https://raw.githubusercontent.com/sohopay/skills/main/setup.md` | `https://raw.githubusercontent.com/sohopay/skills/main/setup-staging.md` |
 | Agent skills CDN | `https://agents.sohopay.xyz/skills/v1/` | same CDN; use `setup-staging.md` |
-| Backend API | `https://api.sohopay.xyz` | `https://staging.api.sohopay.xyz` |
-| MCP server (origin) | `https://mcp.sohopay.xyz` | `https://staging.mcp.sohopay.xyz` |
-| MCP HTTP URL (register) | `https://mcp.sohopay.xyz` until PRM confirms `/mcp` | `https://staging.mcp.sohopay.xyz/mcp` |
+| Backend API | `https://api.sohopay.xyz` | `https://staging.api.sohopay.ai` |
+| MCP server (origin) | `https://mcp.sohopay.xyz` | `https://staging.mcp.sohopay.ai` |
+| MCP HTTP URL (register) | `https://mcp.sohopay.xyz` until PRM confirms `/mcp` | `https://staging.mcp.sohopay.ai/mcp` |
 | Borrower portal (web dashboard) | — (not live; no production portal host yet — do not suggest one) | `https://staging.borrower.sohopay.ai/` |
 
-Register harnesses against the MCP **resource** URL (staging includes the `/mcp` path). Health and OAuth protected-resource metadata stay on the MCP origin (`https://staging.mcp.sohopay.xyz/health`, `/.well-known/oauth-protected-resource`). Production will use the same `/mcp` resource path once that host’s PRM is confirmed.
+Register harnesses against the MCP **resource** URL (staging includes the `/mcp` path). Health and OAuth protected-resource metadata stay on the MCP origin (`https://staging.mcp.sohopay.ai/health`, `/.well-known/oauth-protected-resource`). Production will use the same `/mcp` resource path once that host’s PRM is confirmed.
 | Skill index | `https://agents.sohopay.xyz/.well-known/agent-skills/index.json` | — |
 | Swagger (non-prod only) | — | backend `/api/docs` on staging API |
 

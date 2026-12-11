@@ -11,7 +11,7 @@
 #
 #   --harness   Target agent harness. Auto-detected if omitted.
 #   --env       MCP environment: production (default) or staging.
-#               staging registers https://staging.mcp.sohopay.xyz/mcp as sohopay-staging.
+#               staging registers https://staging.mcp.sohopay.ai/mcp as sohopay-staging.
 #   --key       Pre-issued SohoPay MCP token for the HEADLESS/CI fallback only.
 #               Omit it for the default OAuth flow (the harness opens a browser
 #               consent page). Never written to a file by this script; passed to
@@ -77,8 +77,8 @@ case "$ENV" in
     ;;
   staging)
     MCP_SERVER_ID="sohopay-staging"
-    MCP_URL="https://staging.mcp.sohopay.xyz/mcp"
-    MCP_ORIGIN="https://staging.mcp.sohopay.xyz"
+    MCP_URL="https://staging.mcp.sohopay.ai/mcp"
+    MCP_ORIGIN="https://staging.mcp.sohopay.ai"
     MCP_CONNECT_DOC="mcp-connect-staging.md"
     CHATGPT_NAME="SohoPay Staging"
     ;;
