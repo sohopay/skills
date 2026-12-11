@@ -14,7 +14,9 @@
       "setup-phrase-status-form-reauthorize",
       "setup-phrase-grant-waiting-no-repropose",
       "setup-phrase-not-eligible-bank-listed",
-      "setup-phrase-accept-one-link"
+      "setup-phrase-accept-one-link",
+      "setup-phrase-done-no-link",
+      "setup-phrase-evaluating-no-link"
     ],
     "sohopay-x402": [
       "browser-step-does-not-block-pay"

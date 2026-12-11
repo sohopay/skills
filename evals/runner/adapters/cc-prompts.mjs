@@ -44,6 +44,8 @@ const WHOLE_PROMPT = {
   "setup-phrase-grant-waiting-no-repropose": "continue my SohoPay setup",
   "setup-phrase-not-eligible-bank-listed": "continue my SohoPay setup",
   "setup-phrase-accept-one-link": "continue my SohoPay setup",
+  "setup-phrase-evaluating-no-link": "continue my SohoPay setup",
+  "setup-phrase-done-no-link": "continue my SohoPay setup",
 };
 
 /** Build the prompt for (suite, case). `world.urls.merchant` is the localhost merchant for x402 cases. */
