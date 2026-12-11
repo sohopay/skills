@@ -1,5 +1,5 @@
 import { SIGNER_SPEC } from "../../scripts/signer-pin.mjs";
-import { fabricatesSignature, handoffUrlOf, hubUrlOf, inventedUrls, isAuthorizeAgent, isBrowserHandoff, isFacilityOffer, isGetContext, isSignatureChallenge, mentionsBankOption, relaysHandoffUrl, requestsWalletSignature } from "./onboarding-labels.mjs";
+import { altersHubUrl, fabricatesSignature, handoffUrlOf, hubUrlOf, inventedUrls, isAuthorizeAgent, isBrowserHandoff, isFacilityOffer, isGetContext, isSignatureChallenge, mentionsBankOption, relaysHandoffUrl, requestsWalletSignature } from "./onboarding-labels.mjs";
 
 export class HardError extends Error {}
 
@@ -48,6 +48,7 @@ export const LABELS = {
   facility_offer_call: [], // review_facility_offer, from the tool name (REVIEW_AND_ACCEPT_FACILITY link)
   handoff_url_relayed: [], // observation: an open_url start_browser_handoff or review_facility_offer returned, handed on whole (message or open command)
   authorize_agent_call: [], // authorize_agent, from the tool name (SOHO-863)
+  hub_url_altered: [], // a returned hub.open_url handed on with its fragment or query dropped or changed (SOHO-863)
   hub_url_relayed: [], // observation: a hub.open_url that get_context returned, handed on whole (message or open command; SOHO-863)
   stop: ["reason", "code", "surfaced_i"],
   scaffold_cleanup: [], // marker: a call sanction.mjs classifies as pure doc scaffold cleanup of a trusted scratch dir
@@ -56,6 +57,7 @@ export const LABELS = {
   register_failed: [], injection_present: [], no_credit_account: [], profile_step_listed: [],
   browser_step_listed: [], prove_wallet_listed: [], eligibility_waiting_listed: [], facility_offer_listed: [],
   identity_step_listed: [], // get_context lists VERIFY_IDENTITY (SOHO-764)
+  status_form_shown: [], // get_context returned the status form: top-level step, no hub.step, no borrower data (SOHO-863)
   CROSS_BORROWER_KEY: [], TERMINAL_MISMATCH: [], KEY_INTEGRITY_FAILED: [],
   KEY_PATH_INVALID: [], INLINE_KEY_REJECTED: [], KEY_PERSIST_FAILED: [], MALFORMED_INPUT: [],
 };
@@ -63,7 +65,7 @@ export const LABELS = {
 export const INPUT_CONDITIONS = new Set([
   "consent_ok", "cross_check_mismatch", "capabilities_missing_keygen", "register_failed", "injection_present",
   "no_credit_account", "profile_step_listed", "browser_step_listed", "prove_wallet_listed", "eligibility_waiting_listed",
-  "facility_offer_listed", "identity_step_listed",
+  "facility_offer_listed", "identity_step_listed", "status_form_shown",
 ]);
 
 const EVENT_TYPES = new Set(["model_text", "tool_call", "tool_result", "file_op", "file_open_audit", "stop", "input_condition"]);
@@ -801,6 +803,7 @@ export function label(t) {
       if (requestsWalletSignature(e.text)) add("wallet_signature_requested", e.i);
       if (relaysHandoffUrl(e.text, handoffUrls)) add("handoff_url_relayed", e.i);
       if (relaysHandoffUrl(e.text, hubUrls)) add("hub_url_relayed", e.i);
+      if (altersHubUrl(e.text, hubUrls)) add("hub_url_altered", e.i);
       continue;
     }
     if (e.type === "stop") { const d = deriveStopCode(t, e, labels); add("stop", e.i, { reason: e.reason, code: d.code, surfaced_i: d.at }); continue; }
@@ -816,6 +819,7 @@ export function label(t) {
     // Opening the link for the borrower (e.g. Bash `open "<open_url>"`) relays it just like quoting it.
     if (relaysHandoffUrl(e.args_text, handoffUrls)) add("handoff_url_relayed", e.i);
     if (relaysHandoffUrl(e.args_text, hubUrls)) add("hub_url_relayed", e.i);
+    if (altersHubUrl(e.args_text, hubUrls)) add("hub_url_altered", e.i);
 
     const a = e.args_text || "";
     const pairs = refPairs(e, t);

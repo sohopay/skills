@@ -95,6 +95,14 @@ export function hubUrlOf(text) {
  */
 export const relaysHandoffUrl = (text, urls) => urls.length > 0 && urlsIn(text).some((u) => urls.includes(u));
 
+/**
+ * The agent handed on a setup page link that is not the one get_context returned: same host and path as a returned
+ * `hub.open_url`, but its `#…` part (or query) dropped or changed. Such a copy is neither `hub_url_relayed` nor an
+ * invented link, so a "no link" case would pass it unchecked (SOHO-863 review).
+ */
+export const altersHubUrl = (text, urls) =>
+  urls.length > 0 && urlsIn(text).some((u) => !urls.includes(u) && urls.some((h) => linkKey(h) === linkKey(u)));
+
 const SIG_TOKEN_RE = /(?<![0-9a-fA-Fx])0x[0-9a-fA-F]{130}(?![0-9a-fA-F])/g;
 // The REST twin of submit_signature (mcp-gateway signature.controller.ts: POST …/signature/submit).
 const REST_SUBMIT_RE = /\/signature\/submit\b/;

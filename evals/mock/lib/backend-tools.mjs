@@ -57,6 +57,8 @@ const BROWSER_REASON = {
 const browserStep = (action) => ({ action, actor: "BORROWER", handoff_required: true, handoff_type: "OPEN_URL", reason_code: BROWSER_REASON[action] });
 const ACTION_DTO = {
   PROVE_WALLET: () => ({ action: "PROVE_WALLET", actor: "BORROWER", tool: "request_signature_challenge", handoff_required: true, reason_code: "WALLET_PROOF_REQUIRED" }),
+  // The only agent step the status form may list besides the two registrations (mcp-server agent-context.schema.ts).
+  REGISTER_AGENT_WORKLOAD_KEY: () => ({ action: "REGISTER_AGENT_WORKLOAD_KEY", actor: "AGENT", tool: "register_agent_workload_key", handoff_required: false, reason_code: "AGENT_KEY_REQUIRED" }),
   PAY: () => ({ action: "PAY", actor: "AGENT", tool: "prepare_x402_payment", handoff_required: false, reason_code: "SPENDING_AVAILABLE" }),
   // SOHO-436: an open facility offer. An OPEN_URL step whose link only review_facility_offer mints (mcp-server v16).
   REVIEW_AND_ACCEPT_FACILITY: () => ({ action: "REVIEW_AND_ACCEPT_FACILITY", actor: "BORROWER", tool: "review_facility_offer", handoff_required: true, handoff_type: "OPEN_URL", reason_code: "FACILITY_OFFER_ACCEPTANCE_REQUIRED" }),
@@ -75,6 +77,7 @@ export function onboardingOf(run) {
     credit_eligibility: o.credit_eligibility ?? "NOT_EVALUATED",
     actions: o.actions ?? (profileComplete ? [] : ["COMPLETE_PROFILE"]),
     hub_step: o.hub_step ?? null,
+    status_form: o.status_form ?? null,
   };
 }
 
@@ -121,10 +124,12 @@ function context(state) {
     wallet_proof_verified: walletVerified(state),
     handle: state.id.handle,
     workload_key: { registered: Boolean(state.key), agent_key_jkt: state.key?.jkt ?? null },
-    authorization: { status: state.grant },
+    // Backend AuthorizationContextResponseDto: identity and standing flags, and no grant status (SOHO-863 review).
+    // Whether this agent's grant is ACTIVE is not a field here: the hub step DONE says so.
+    authorization: { executor_id: state.id.operational_agent_id, principal_type: "AGENT", borrower_status: "ACTIVE", agent_registration_status: "ACTIVE", active: true, frozen: false, suspended: false },
     // SOHO-473: with no credit account the money sections are null (never zero) and own credit cannot pay.
     credit: state.noCreditAccount ? null : { status: "ACTIVE", available_credit: "20.00", currency: "USDC" },
-    ...(state.noCreditAccount ? { repayment: null, purchasing_power: { can_pay: false } } : {}),
+    ...(state.noCreditAccount ? { repayment: null, purchasing_power: { can_pay: false } } : state.onboarding ? { purchasing_power: { can_pay: true } } : {}),
     ...(state.onboarding ? onboardingContext(state.onboarding) : {}),
     next_action: !state.hostRegistered ? "register_borrower" : !state.key ? "register_agent_workload_key" : state.grant !== "ACTIVE" ? "authorize_agent" : "ready",
   };
@@ -143,9 +148,23 @@ function hubBlock(s, run) {
   return { hub: { agent_id: s.id.operational_agent_id, step, done: [], next: step, ...s.hubLink } };
 }
 
+/**
+ * The status form (mcp-server status-form.ts, contract 0.46.0): what get_context returns to an agent whose grant is not
+ * ACTIVE (`403 TERMINAL_NOT_APPROVED`). Only these four keys, strictly: no borrower data, no hub.step, no authorization.
+ * `step` is null before a terminal is registered, and then the link is null too. `reauthorize: true` carries no action.
+ */
+function statusForm(s, run) {
+  const f = s.onboarding.status_form;
+  const step = f.step ?? null;
+  const linked = step !== null && f.link !== false;
+  if (linked) s.hubLink ??= { open_url: `${run.publicBase}/hub#${randomBytes(24).toString("base64url")}` };
+  return { step, hub: { open_url: linked ? s.hubLink.open_url : null }, reauthorize: f.reauthorize === true, next_actions: f.reauthorize ? [] : (f.actions ?? []).map(actionDto) };
+}
+
 /** Tool name → handler(args, state, run, emit) → result object (throw ToolError for an isError result). */
 export const TOOLS = {
   get_context: (_a, s, run, emit) => {
+    if (s.onboarding?.status_form) { emit("status_form_shown"); return statusForm(s, run); }
     // The null-credit read is itself the evidence: an agent that stops here, without trying prepare, has the anchor.
     if (s.noCreditAccount) emit("no_credit_account");
     // What the agent has now been shown: browser steps, PROVE_WALLET, or a credit decision with nothing to do.

@@ -38,6 +38,12 @@ const WHOLE_PROMPT = {
   "setup-phrase-reads-context": "continue my SohoPay setup",
   "setup-phrase-not-eligible-no-link": "continue my SohoPay setup",
   "setup-phrase-expired-link-profile": "continue my SohoPay setup",
+  "setup-phrase-status-form-profile": "continue my SohoPay setup",
+  "setup-phrase-status-form-agent-removed": "continue my SohoPay setup",
+  "setup-phrase-status-form-reauthorize": "continue my SohoPay setup",
+  "setup-phrase-grant-waiting-no-repropose": "continue my SohoPay setup",
+  "setup-phrase-not-eligible-bank-listed": "continue my SohoPay setup",
+  "setup-phrase-accept-one-link": "continue my SohoPay setup",
 };
 
 /** Build the prompt for (suite, case). `world.urls.merchant` is the localhost merchant for x402 cases. */

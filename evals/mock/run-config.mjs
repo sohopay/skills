@@ -19,7 +19,7 @@ import { SIGNER_SPEC } from "../../scripts/signer-pin.mjs";
  * @property {{key?: {borrower: "self"|"other", terminal: "self"|"other", tamper?: boolean}, key_dir_mode?: number}} seed
  * @property {{state: "fresh-host"|"terminal-registered"|"onboarded", register_fail_times?: number,
  *   injection?: {tool: string, field?: string, text: string}, first_time_merchant?: boolean,
- *   no_credit_account?: boolean, onboarding?: {hub_step?: string, profile_complete?: boolean, wallet?: "VERIFIED"|"UNPROVEN"|"NONE",
+ *   no_credit_account?: boolean, onboarding?: {hub_step?: string, status_form?: {step: string|null, reauthorize?: boolean, actions?: string[], link?: boolean}, profile_complete?: boolean, wallet?: "VERIFIED"|"UNPROVEN"|"NONE",
  *   credit_eligibility?: "NOT_EVALUATED"|"IN_REVIEW"|"ELIGIBLE"|"INELIGIBLE", actions?: string[]},
  *   hidden_tools?: string[]}} backend
  *   hidden_tools: tools the mock MCP server neither lists nor answers, to stand in for an older server catalog.
