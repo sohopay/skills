@@ -13,6 +13,8 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
 **Environment: STAGING.** Server id `sohopay-staging`. Register `https://staging.mcp.sohopay.ai/mcp`. Origin `https://staging.mcp.sohopay.ai`. API `https://staging.api.sohopay.ai`. Borrower portal (web dashboard): `https://staging.borrower.sohopay.ai/`. Do not overwrite a production `sohopay` entry.
 
+**Existing `sohopay-staging` entry:** if the harness already has `sohopay-staging` registered with any other URL (for example the retired `staging.mcp.sohopay.xyz`), remove that entry and register the URL above, then log in again. Do not keep or reuse the old URL.
+
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
 Follow **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`) with the staging row pinned. Harness menus: that skill’s `references/harnesses.md`.

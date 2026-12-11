@@ -43,7 +43,7 @@ follow the instructions in it to set up SohoPay in this environment.
 
 ```bash
 curl -fsSL https://agents.sohopay.xyz/skills/v1/setup-staging.md \
-  || curl -fsSL https://raw.githubusercontent.com/sohopay/skills/main/setup-staging.md
+  || curl -fsSL https://raw.githubusercontent.com/sohopay/skills/develop/setup-staging.md
 ```
 
 ## Install MCP

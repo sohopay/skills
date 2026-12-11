@@ -21,7 +21,7 @@
 #               Last-resort:   https://raw.githubusercontent.com/sohopay/skills/main
 #
 # Idempotent: safe to re-run. Existing skills are refreshed; an already-registered
-# MCP server is left in place.
+# MCP server is left in place (with a warning when its URL is not the current one).
 
 set -euo pipefail
 
@@ -267,8 +267,15 @@ info "Signer: $SIGNER_NOTE"
 register_note=""
 case "$HARNESS" in
   claude)
-    if claude mcp get "$MCP_SERVER_ID" >/dev/null 2>&1; then
-      register_note="already registered (left in place)"
+    if existing="$(claude mcp get "$MCP_SERVER_ID" 2>/dev/null)"; then
+      if [[ "$existing" == *"$MCP_URL"* ]]; then
+        register_note="already registered (left in place)"
+      else
+        # Registered under this id with another URL (e.g. a retired host). Left in
+        # place, but say so: a stale URL fails at connect time, not here.
+        register_note="STALE — $MCP_SERVER_ID is registered with a different URL; run 'claude mcp remove $MCP_SERVER_ID' then 'claude mcp add $MCP_SERVER_ID --transport http $MCP_URL' and log in again"
+        warn "$MCP_SERVER_ID is already registered, but not at $MCP_URL. It was left in place; re-register it (see summary)."
+      fi
     elif [[ -n "$KEY" ]]; then
       # Headless fallback: explicit token → bearer header.
       claude mcp add "$MCP_SERVER_ID" --transport http "$MCP_URL" \

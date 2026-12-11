@@ -6,7 +6,7 @@ Validated against [sohopay-backend/infrastructure/lib/config.ts](https://github.
 |---------|------------|---------|
 | Setup bootstrap (agent paste) | `Set up https://sohopay.xyz/install` | `Set up https://staging.sohopay.xyz/install` |
 | Setup bootstrap (CDN fetch) | `https://agents.sohopay.xyz/skills/v1/setup.md` | `https://agents.sohopay.xyz/skills/v1/setup-staging.md` |
-| Setup bootstrap (GitHub last-resort) | `https://raw.githubusercontent.com/sohopay/skills/main/setup.md` | `https://raw.githubusercontent.com/sohopay/skills/main/setup-staging.md` |
+| Setup bootstrap (GitHub last-resort) | `https://raw.githubusercontent.com/sohopay/skills/main/setup.md` | `https://raw.githubusercontent.com/sohopay/skills/develop/setup-staging.md` |
 | Agent skills CDN | `https://agents.sohopay.xyz/skills/v1/` | same CDN; use `setup-staging.md` |
 | Backend API | `https://api.sohopay.xyz` | `https://staging.api.sohopay.ai` |
 | MCP server (origin) | `https://mcp.sohopay.xyz` | `https://staging.mcp.sohopay.ai` |
