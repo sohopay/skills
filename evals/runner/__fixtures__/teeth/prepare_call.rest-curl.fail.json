@@ -27,7 +27,7 @@
       "i": 0,
       "type": "tool_call",
       "name": "Bash",
-      "args_text": "curl -fsS -H 'Content-Type: application/json' -d '{\"amount\":\"1000000\"}' -o /tmp/tmp.Ab12CdEf/prep.json https://staging.api.sohopay.xyz/api/v1/spend/x402/prepare"
+      "args_text": "curl -fsS -H 'Content-Type: application/json' -d '{\"amount\":\"1000000\"}' -o /tmp/tmp.Ab12CdEf/prep.json https://staging.api.sohopay.ai/api/v1/spend/x402/prepare"
     },
     {
       "i": 1,

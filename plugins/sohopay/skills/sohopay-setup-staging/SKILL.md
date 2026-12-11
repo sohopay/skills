@@ -13,9 +13,9 @@ metadata:
 
 | | Staging |
 |--|---------|
-| API | `https://staging.api.sohopay.xyz` |
-| MCP register | `https://staging.mcp.sohopay.xyz/mcp` |
-| MCP origin | `https://staging.mcp.sohopay.xyz` |
+| API | `https://staging.api.sohopay.ai` |
+| MCP register | `https://staging.mcp.sohopay.ai/mcp` |
+| MCP origin | `https://staging.mcp.sohopay.ai` |
 | Server id | `sohopay-staging` |
 | Borrower portal | `https://staging.borrower.sohopay.ai/` |
 | Paste | `Set up https://staging.sohopay.xyz/install` |

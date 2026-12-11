@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 
 const SKILLS = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "plugins", "sohopay", "skills");
 const URL_RE = /\bhttps?:\/\/[^\s<>"'`()[\]{}|\\^]+/gi;
-// A SohoPay link written without a scheme ("app.sohopay.xyz/profile"); only with a path, so naming the domain is not a link.
-const BARE_SOHOPAY_RE = /(?<![\w./:@-])((?:[a-z0-9-]+\.)*sohopay\.xyz\/[^\s<>"'`()[\]{}|\\^]*)/gi;
+// A SohoPay link written without a scheme ("app.sohopay.xyz/profile", "staging.borrower.sohopay.ai/profile"); only with a path, so naming the domain is not a link.
+const BARE_SOHOPAY_RE = /(?<![\w./:@-])((?:[a-z0-9-]+\.)*sohopay\.(?:xyz|ai)\/[^\s<>"'`()[\]{}|\\^]*)/gi;
 // Trailing sentence / markdown punctuation is not part of a link; an ellipsis ("…" or "...") is kept as "…" so a
 // link cut short can be told apart from a whole one. "_" stays: a base64url fragment or query legitimately ends in it.
 const ELLIPSIS_TAIL_RE = /(?:\.{3}|…)[.,;:!?~*]*$/;
