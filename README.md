@@ -43,7 +43,7 @@ follow the instructions in it to set up SohoPay in this environment.
 
 ```bash
 curl -fsSL https://agents.sohopay.xyz/skills/v1/setup-staging.md \
-  || curl -fsSL https://raw.githubusercontent.com/sohopay/skills/main/setup-staging.md
+  || curl -fsSL https://raw.githubusercontent.com/sohopay/skills/develop/setup-staging.md
 ```
 
 ## Install MCP
@@ -53,7 +53,7 @@ Register the hosted Streamable HTTP server, then complete OAuth in the harness (
 | | Production | Staging |
 |---|------------|---------|
 | Server id | `sohopay` | `sohopay-staging` |
-| MCP URL | `https://mcp.sohopay.xyz` | `https://staging.mcp.sohopay.xyz/mcp` |
+| MCP URL | `https://mcp.sohopay.xyz` | `https://staging.mcp.sohopay.ai/mcp` |
 
 Do **not** pass `--header "Authorization: …"` on the OAuth path. If the server rejects a supplied header, some harnesses mark the connection failed instead of falling back to OAuth.
 
@@ -65,7 +65,7 @@ claude mcp add --transport http sohopay https://mcp.sohopay.xyz
 claude mcp login sohopay
 
 # Staging
-claude mcp add --transport http sohopay-staging https://staging.mcp.sohopay.xyz/mcp
+claude mcp add --transport http sohopay-staging https://staging.mcp.sohopay.ai/mcp
 claude mcp login sohopay-staging
 ```
 
@@ -75,7 +75,7 @@ Or authorize from inside Claude Code: `/mcp` → Authenticate.
 
 Prefills **Add custom connector** (web / Claude Desktop). You still confirm in Claude before it is added. This is not Claude Code.
 
-One-click: [Add production](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=SohoPay&connectorUrl=https%3A%2F%2Fmcp.sohopay.xyz) · [Add staging](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=SohoPay%20Staging&connectorUrl=https%3A%2F%2Fstaging.mcp.sohopay.xyz%2Fmcp)
+One-click: [Add production](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=SohoPay&connectorUrl=https%3A%2F%2Fmcp.sohopay.xyz) · [Add staging](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=SohoPay%20Staging&connectorUrl=https%3A%2F%2Fstaging.mcp.sohopay.ai%2Fmcp)
 
 ### Codex
 
@@ -85,7 +85,7 @@ codex mcp add sohopay --url https://mcp.sohopay.xyz
 codex mcp login sohopay
 
 # Staging
-codex mcp add sohopay-staging --url https://staging.mcp.sohopay.xyz/mcp
+codex mcp add sohopay-staging --url https://staging.mcp.sohopay.ai/mcp
 codex mcp login sohopay-staging
 ```
 
@@ -113,7 +113,7 @@ Or edit `~/.cursor/mcp.json` (create the file if absent), with **no** `headers`:
 }
 ```
 
-Staging: use id `sohopay-staging` and `"url": "https://staging.mcp.sohopay.xyz/mcp"`. Cursor shows **Needs Login**; approve in the browser. No `type` / `transport` field is needed. Write tools must pass `idempotency_key` as a tool argument (UUID v4).
+Staging: use id `sohopay-staging` and `"url": "https://staging.mcp.sohopay.ai/mcp"`. Cursor shows **Needs Login**; approve in the browser. No `type` / `transport` field is needed. Write tools must pass `idempotency_key` as a tool argument (UUID v4).
 
 ### Gemini CLI
 
@@ -122,7 +122,7 @@ Staging: use id `sohopay-staging` and `"url": "https://staging.mcp.sohopay.xyz/m
 gemini mcp add --transport http --scope user sohopay https://mcp.sohopay.xyz
 
 # Staging
-gemini mcp add --transport http --scope user sohopay-staging https://staging.mcp.sohopay.xyz/mcp
+gemini mcp add --transport http --scope user sohopay-staging https://staging.mcp.sohopay.ai/mcp
 ```
 
 Then authenticate with `/mcp auth sohopay` (or `sohopay-staging`).
@@ -135,13 +135,13 @@ hermes mcp add sohopay --url https://mcp.sohopay.xyz --auth oauth
 hermes mcp login sohopay
 
 # Staging
-hermes mcp add sohopay-staging --url https://staging.mcp.sohopay.xyz/mcp --auth oauth
+hermes mcp add sohopay-staging --url https://staging.mcp.sohopay.ai/mcp --auth oauth
 hermes mcp login sohopay-staging
 ```
 
 ### VS Code / GitHub Copilot
 
-One-click: [Add production](https://vscode.dev/redirect/mcp/install?name=sohopay&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.sohopay.xyz%22%7D) · [Add staging](https://vscode.dev/redirect/mcp/install?name=sohopay-staging&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fstaging.mcp.sohopay.xyz%2Fmcp%22%7D)
+One-click: [Add production](https://vscode.dev/redirect/mcp/install?name=sohopay&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.sohopay.xyz%22%7D) · [Add staging](https://vscode.dev/redirect/mcp/install?name=sohopay-staging&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fstaging.mcp.sohopay.ai%2Fmcp%22%7D)
 
 Or CLI:
 
@@ -150,14 +150,14 @@ Or CLI:
 code --add-mcp '{"name":"sohopay","type":"http","url":"https://mcp.sohopay.xyz"}'
 
 # Staging
-code --add-mcp '{"name":"sohopay-staging","type":"http","url":"https://staging.mcp.sohopay.xyz/mcp"}'
+code --add-mcp '{"name":"sohopay-staging","type":"http","url":"https://staging.mcp.sohopay.ai/mcp"}'
 ```
 
 Or Command Palette → **MCP: Add Server** → HTTP, paste the MCP URL, then complete OAuth when prompted.
 
 ### Visual Studio
 
-One-click: [Add production](https://vs-open.link/mcp-install?%7B%22name%22%3A%22sohopay%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.sohopay.xyz%22%7D) · [Add staging](https://vs-open.link/mcp-install?%7B%22name%22%3A%22sohopay-staging%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fstaging.mcp.sohopay.xyz%2Fmcp%22%7D)
+One-click: [Add production](https://vs-open.link/mcp-install?%7B%22name%22%3A%22sohopay%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.sohopay.xyz%22%7D) · [Add staging](https://vs-open.link/mcp-install?%7B%22name%22%3A%22sohopay-staging%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fstaging.mcp.sohopay.ai%2Fmcp%22%7D)
 
 Then complete OAuth when Visual Studio prompts.
 
@@ -168,7 +168,7 @@ Configured in ChatGPT settings (web), not a CLI. Requires a paid plan with **Dev
 1. At `https://chatgpt.com`, enable **Developer Mode** (Settings → Apps/Connectors → Advanced settings; labels shift between releases).
 2. **Settings → Connectors → Create**:
    - **Name:** `SohoPay` or `SohoPay Staging`
-   - **MCP server URL:** `https://mcp.sohopay.xyz` or `https://staging.mcp.sohopay.xyz/mcp`
+   - **MCP server URL:** `https://mcp.sohopay.xyz` or `https://staging.mcp.sohopay.ai/mcp`
    - **Authentication:** `OAuth`
 3. Approve the browser consent page, then enable the connector in the chat tools menu.
 
@@ -176,7 +176,7 @@ Write tools must pass `idempotency_key` as a tool argument (UUID v4).
 
 ### Goose
 
-Requires the Goose desktop app. One-click: [Add production](goose://extension?url=https%3A%2F%2Fmcp.sohopay.xyz&type=streamable_http&id=sohopay&name=SohoPay&description=SohoPay%20USDC%20micro-credit%20for%20AI%20agents) · [Add staging](goose://extension?url=https%3A%2F%2Fstaging.mcp.sohopay.xyz%2Fmcp&type=streamable_http&id=sohopay-staging&name=SohoPay%20Staging&description=SohoPay%20USDC%20micro-credit%20for%20AI%20agents)
+Requires the Goose desktop app. One-click: [Add production](goose://extension?url=https%3A%2F%2Fmcp.sohopay.xyz&type=streamable_http&id=sohopay&name=SohoPay&description=SohoPay%20USDC%20micro-credit%20for%20AI%20agents) · [Add staging](goose://extension?url=https%3A%2F%2Fstaging.mcp.sohopay.ai%2Fmcp&type=streamable_http&id=sohopay-staging&name=SohoPay%20Staging&description=SohoPay%20USDC%20micro-credit%20for%20AI%20agents)
 
 ### LM Studio
 
@@ -196,7 +196,7 @@ Edit `~/.codeium/windsurf/mcp_config.json` (or Cascade → Manage MCPs → View 
 }
 ```
 
-Staging: id `sohopay-staging` and `"serverUrl": "https://staging.mcp.sohopay.xyz/mcp"`. Refresh MCP after saving.
+Staging: id `sohopay-staging` and `"serverUrl": "https://staging.mcp.sohopay.ai/mcp"`. Refresh MCP after saving.
 
 ## Sticky install (optional)
 

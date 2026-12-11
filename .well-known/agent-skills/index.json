@@ -25,7 +25,7 @@
     {
       "name": "mcp-connect-staging",
       "title": "Connect to SohoPay MCP Server (Staging)",
-      "description": "Register sohopay-staging at staging.mcp.sohopay.xyz/mcp. Use when connecting staging MCP — not production.",
+      "description": "Register sohopay-staging at staging.mcp.sohopay.ai/mcp. Use when connecting staging MCP — not production.",
       "url": "https://agents.sohopay.xyz/skills/v1/mcp-connect-staging.md"
     },
     {
@@ -97,6 +97,6 @@
   ],
   "fullContext": "https://agents.sohopay.xyz/skills/v1/llms-full.txt",
   "mcpServer": "https://mcp.sohopay.xyz",
-  "mcpServerStaging": "https://staging.mcp.sohopay.xyz/mcp",
+  "mcpServerStaging": "https://staging.mcp.sohopay.ai/mcp",
   "openApi": "https://api.sohopay.xyz/api/docs"
 }
