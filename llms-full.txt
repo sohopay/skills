@@ -871,7 +871,7 @@ Flow:
 
 1. Challenge returns `challenge_id`, `nonce`, `typed_data`, `expires_at`
 2. Borrower signs EIP-712 **off-device** (wallet/app — never in MCP)
-3. Submit with **`{ borrower_id, challenge_id, signature, wallet_address }`** → `{ verified, wallet_address }`
+3. Submit with **`{ borrower_id, nonce, signature }`**, where `nonce` is the value from step 1 → `{ verified, wallet_address }`
 
 Before requesting the signature:
 
