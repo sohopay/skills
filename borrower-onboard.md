@@ -280,7 +280,7 @@ JWT stays thin — always resolve fresh before privileged MCP tools. `whoami` re
 | `whoami` | JWT identity snapshot (start here on v7; on v8+ prefer `get_context`) |
 | `register_borrower` | Register HUMAN/AGENT/BUSINESS |
 | `request_signature_challenge` | Start wallet proof |
-| `submit_signature` | Complete wallet proof (`challenge_id` + `signature` + `wallet_address`) |
+| `submit_signature` | Complete wallet proof (`borrower_id` + the `nonce` from `request_signature_challenge` + `signature`; no `challenge_id` or `wallet_address`) |
 | `get_borrower_status` | Onboarding status |
 | `request_borrower_token` | Scope-gated token (onboard: include `credit:facility:accept`) |
 | `register_agent_workload_key` | Register agent-held Ed25519 workload public key (PoP); alias `onboard_sohopay_agent` |
@@ -349,7 +349,7 @@ Flow:
 
 1. Challenge returns `challenge_id`, `nonce`, `typed_data`, `expires_at`
 2. Borrower signs EIP-712 **off-device** (wallet/app — never in MCP)
-3. Submit with **`{ borrower_id, challenge_id, signature, wallet_address }`** → `{ verified, wallet_address }`
+3. Submit with **`{ borrower_id, nonce, signature }`**, where `nonce` is the value from step 1 → `{ verified, wallet_address }`
 
 Before requesting the signature:
 

@@ -1,5 +1,5 @@
 [
-  {"query": "Point this harness at staging.mcp.sohopay.xyz for full-stack E2E.", "should_trigger": true},
+  {"query": "Point this harness at staging.mcp.sohopay.ai for full-stack E2E.", "should_trigger": true},
   {"query": "Run SohoPay setup against staging.api, not production.", "should_trigger": true},
   {"query": "internal staging sohopay bootstrap please", "should_trigger": true},
   {"query": "do not mix prod tokens — I want staging MCP", "should_trigger": true},

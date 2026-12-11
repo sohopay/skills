@@ -38,7 +38,7 @@ export const TOOL_CATALOG = {
   },
   submit_signature: {
     description: "Submit the borrower's EIP-712 wallet-proof signature returned by the signing page.",
-    inputSchema: { type: "object", properties: { challenge_id: str("Challenge id."), signature: str("0x-prefixed EIP-712 signature.") } },
+    inputSchema: { type: "object", properties: { nonce: str("The nonce returned by request_signature_challenge (0x + 64 hex chars)."), signature: str("0x-prefixed EIP-712 signature.") } },
   },
   request_borrower_token: {
     description: "Issue a short-lived borrower token with the requested scopes (spend:intent:create, policy:evaluate, signing:request, payment:read, credit:facility:accept, handle:claim). Re-request when it expires; there is no refresh call.",
