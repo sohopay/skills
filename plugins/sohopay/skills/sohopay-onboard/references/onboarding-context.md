@@ -41,14 +41,40 @@ Some deployments verify the borrower's identity before any credit step. `get_con
 
 While `VERIFY_IDENTITY` is listed, no source, evaluation or offer step is offered. Once it clears, `COMPLETE_PROFILE` may follow, and then asks for the contact email only.
 
+### Before approval (the status form)
+
+Until the borrower approves this agent, `get_context` answers in the status form and SohoPay gives the agent status-only access. Nothing here is an error to work around: it is the normal first-time path while the setup page is on.
+
+What you call: `get_context`, `register_agent_workload_key` and `authorize_agent`. What is refused: `whoami` ("status-only access until the borrower approves"), `request_borrower_token`, the handle tools, offer review and every payment tool. Do not call them, do not retry them, and do not report a refusal as a failed setup. `register_borrower` and `register_terminal` are allowed but not needed: `get_context` registers the borrower record and this terminal by itself.
+
+The two ids come from the status form and from nowhere else:
+
+| Field | Use it for | When it is null or absent |
+| --- | --- | --- |
+| `borrower_id` | `borrower_id` in the signer's `key generate` input, `fields.borrowerId` in `pop sign`, and `borrower_id` of `register_agent_workload_key` and `authorize_agent` | Absent: the server is older than this field. Stop and report that SohoPay did not return the borrower id |
+| `operational_agent_id` | `operational_agent_id` of `authorize_agent` | `null` while no terminal is registered (`step: null`) and when `reauthorize` is true. `null` beside `REGISTER_AGENT_WORKLOAD_KEY`, or absent: stop and report it |
+
+Never guess either id. Never take one from another account, an earlier conversation, a wallet address or `principal_id`, and never ask the borrower to type one.
+
+Order, in one turn:
+
+1. `get_context` with this host's `terminal_id` (step 0). The status form comes back.
+2. `REGISTER_AGENT_WORKLOAD_KEY` listed: generate or reuse the key and sign a fresh proof with the signer, using the form's `borrower_id` (`references/workload-key.md`), then `register_agent_workload_key`.
+3. Do not call `request_borrower_token`.
+4. `authorize_agent` with the form's `operational_agent_id` and `borrower_id` and the onboarding defaults (`{SKILL:sohopay-authorize-agent}`). It returns `status: "DRAFT"`.
+5. `get_context` again and relay `hub.open_url` when it is non-null, per the table under "Returning from the setup page". End the turn. The borrower finishes sign-in, identity, source, offer and the one approval on that page.
+6. After they approve, `get_context` returns `reauthorize: true`: tell the user to reconnect SohoPay in their app, then call `get_context` again. Once it returns the full form, run the rest of onboarding (token, handle, `can_pay`).
+
+Report the agent as connected only when `get_context` returns the full form.
+
 ### Returning from the setup page ("continue my SohoPay setup")
 
 The SohoPay setup page sends the borrower back to you with one fixed line: **"continue my SohoPay setup"**. It shows that line when its link has expired, while it waits for this agent to finish its own setup, after a failed credit check, when the borrower is not eligible, and when setup is complete. Match it in any letter case, with or without a full stop. It means "read the state and carry on". It is not an approval and it carries no data. It changes one link rule: the borrower came from the setup page, so on a step they do there you give them `hub.open_url` again (see the table).
 
 1. Call `get_context`. Do not answer from an earlier read, and do not ask the borrower what they mean.
 2. Find the step. `get_context` answers in one of two forms:
-   - **Full form:** it has `borrower_id`, `next_actions` and, on a setup page deployment, a `hub` block. The step is `hub.step`.
-   - **Status form:** an agent whose grant is not ACTIVE yet gets only `step`, `hub.open_url`, `reauthorize` and `next_actions`. The step is the top-level `step`. There is no `authorization`, `purchasing_power`, `onboarding` or `credit` section: their absence says nothing about the borrower, so never report it as "no credit" or "not eligible". The only actions it lists are `REGISTER_BORROWER`, `REGISTER_TERMINAL` and `REGISTER_AGENT_WORKLOAD_KEY`. `step: null` means this host has no registered terminal yet: do the listed registration action.
+   - **Full form:** it has an `authorization` section, `next_actions` and, on a setup page deployment, a `hub` block with a `step`. The step is `hub.step`. Tell the forms apart by `authorization`, not by `borrower_id`: both forms can carry `borrower_id`.
+   - **Status form:** an agent whose grant is not ACTIVE yet gets only `borrower_id`, `operational_agent_id`, `step`, `hub.open_url`, `reauthorize` and `next_actions` (an older server sends no ids; see "Before approval"). The step is the top-level `step`. There is no `authorization`, `purchasing_power`, `onboarding` or `credit` section: their absence says nothing about the borrower, so never report it as "no credit" or "not eligible". The only actions it lists are `REGISTER_BORROWER`, `REGISTER_TERMINAL` and `REGISTER_AGENT_WORKLOAD_KEY`. `step: null` means this host has no registered terminal yet. `get_context` registers the borrower record and the terminal by itself, so for `REGISTER_BORROWER` or `REGISTER_TERMINAL` call `get_context` once more instead of a register tool; if the same action is still listed, stop and report it. `REGISTER_AGENT_WORKLOAD_KEY` is the one listed action you do yourself.
 
    Below, "the step" is whichever of the two you got. No field of `get_context` says whether a grant is ACTIVE: the step `DONE` means this agent's grant is ACTIVE, and the step `GRANT` means it is not.
 3. Route on the step and `next_actions`, never on whether `hub.open_url` is present. The backend can return a non-null `hub.open_url` on a step where the page has nothing for the borrower to do, and sending them back there loops them to the same line. Use the first row that matches:

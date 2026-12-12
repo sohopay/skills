@@ -13,7 +13,7 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
 Execute this grant in the same turn (hub flow: the borrower's approval is the one wait, see below). Do not plan. Do not fall back to `sign_transaction`. Do not ask a chat question before the grant call.
 
-**Before:** MCP connected; workload key registered; borrower token includes `credit:facility:accept`. Wallet proof is **not** required for a within-threshold grant. **Primary trigger:** onboarding, immediately after `register_agent_workload_key` (`{SKILLS_BASE}/borrower-onboard.md`). `prepare_x402_payment` → `AGENT_AUTHORIZATION_REQUIRED` is recovery only (onboard was skipped).
+**Before:** MCP connected; workload key registered; borrower token includes `credit:facility:accept` (not before approval: an agent on the `get_context` status form has no borrower token and needs none, see "Before approval" below). Wallet proof is **not** required for a within-threshold grant. **Primary trigger:** onboarding, immediately after `register_agent_workload_key` (`{SKILLS_BASE}/borrower-onboard.md`). `prepare_x402_payment` → `AGENT_AUTHORIZATION_REQUIRED` is recovery only (onboard was skipped).
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
@@ -26,6 +26,8 @@ Onboarding defaults (no pending merchant): `max_per_payment=1000000` (1 USDC), `
 **A2A transfers:** when the operator needs `{SKILLS_BASE}/a2a-transfer.md`, pass `allow_a2a_transfers: true` on the challenge so the grant binds `a2a_enabled`. Merchant purchases and A2A transfers share the same agent budget (`max_per_payment` / `daily_limit` / lifetime) — there is no separate A2A counter.
 
 Need `credit:facility:accept` on the borrower token. If it is missing, call `request_borrower_token` with that scope before the challenge. Do **not** ask before that token call.
+
+**Before approval (status form).** When `get_context` returns the status form (`borrower_id`, `operational_agent_id`, `step`, `hub.open_url`, `reauthorize`, `next_actions`), there is no borrower token and none is needed: do **not** call `request_borrower_token` (it is refused) and call `authorize_agent` straight after `register_agent_workload_key` succeeds. Pass `operational_agent_id` and `borrower_id` exactly as the status form gives them. A null or absent `operational_agent_id` means there is nothing to propose for yet: call `get_context` again after the key is registered, and if it is still null stop and report it. Never guess it. The response is the hub flow's `status: "DRAFT"`.
 
 ```text
 1. authorize_agent (operational_agent_id, terms, fresh idempotency_key)
@@ -58,7 +60,7 @@ Hub-mode errors (no consent URL fallback, ever):
 | `409 HUB_GRANT_DRAFT_FROZEN` | The borrower is mid-approval. Tell them, check `get_context`, do not retry in a loop. To change terms they must decline the pending draft in the setup page first |
 | `409 HUB_AGENT_REMOVED` | Tell the borrower. Do not retry |
 | `409 HUB_GRANT_DRAFT_CONFLICT` | Concurrent write. One retry is reasonable; do not loop. Still failing: tell the borrower and check `get_context` |
-| `403 HUB_TERMS_AGENT_NOT_OWNED` | Wrong or foreign `operational_agent_id` / `borrower_id`. Re-check both from `register_borrower` / `get_context`. Nothing to tell the borrower |
+| `403 HUB_TERMS_AGENT_NOT_OWNED` | Wrong or foreign `operational_agent_id` / `borrower_id`. Re-check both from `register_borrower` / `get_context` (before approval: the status form's `operational_agent_id` and `borrower_id`). Nothing to tell the borrower |
 
 Challenge and submit are separate writes — new idempotency_key for submit fallback only. Continue `{SKILLS_BASE}/x402-credit-pay.md` only after a pay-time recovery.
 
