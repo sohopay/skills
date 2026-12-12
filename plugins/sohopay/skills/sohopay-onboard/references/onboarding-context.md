@@ -45,7 +45,7 @@ While `VERIFY_IDENTITY` is listed, no source, evaluation or offer step is offere
 
 Until the borrower approves this agent, `get_context` answers in the status form and SohoPay gives the agent status-only access. Nothing here is an error to work around: it is the normal first-time path while the setup page is on.
 
-What works: `get_context`, `register_agent_workload_key` and `authorize_agent`. What is refused: `whoami` ("status-only access until the borrower approves"), `request_borrower_token`, the handle tools, offer review and every payment tool. Do not call them, do not retry them, and do not report a refusal as a failed setup. `register_borrower` and `register_terminal` are not needed: `get_context` registers the borrower record and this terminal by itself.
+What you call: `get_context`, `register_agent_workload_key` and `authorize_agent`. What is refused: `whoami` ("status-only access until the borrower approves"), `request_borrower_token`, the handle tools, offer review and every payment tool. Do not call them, do not retry them, and do not report a refusal as a failed setup. `register_borrower` and `register_terminal` are allowed but not needed: `get_context` registers the borrower record and this terminal by itself.
 
 The two ids come from the status form and from nowhere else:
 

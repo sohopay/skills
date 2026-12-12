@@ -18,7 +18,7 @@ JWT stays thin — always resolve fresh before privileged MCP tools. `whoami` re
 | repayment:execute | ✅ | NOT KYC-gated |
 | handle:claim | — | — (discoverability only, but a **required** onboarding gate) |
 
-**`agent:status` (before approval).** Until the borrower approves this agent in the SohoPay setup page, its sign-in holds only `agent:status`. That scope reaches `get_context` (status form), `register_agent_workload_key` and `authorize_agent`, and nothing else: `whoami`, `request_borrower_token` and every tool in the table above are refused. It is not requested and cannot be widened by asking for scopes; the borrower's approval replaces it. `{SKILL:sohopay-onboard}` "Before approval".
+**`agent:status` (before approval).** Until the borrower approves this agent in the SohoPay setup page, its sign-in holds only `agent:status`. That scope reaches five tools: `get_context` (status form), `register_agent_workload_key`, `authorize_agent`, and `register_borrower` / `register_terminal` (which `get_context` already runs for you, so do not call them). Every other tool is refused, `whoami` and `request_borrower_token` included. It is not requested and cannot be widened by asking for scopes; the borrower's approval replaces it. `{SKILL:sohopay-onboard}` "Before approval".
 
 ## MCP tools (via sohopay-mcp-server)
 
