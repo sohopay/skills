@@ -27,6 +27,8 @@ Onboarding defaults (no pending merchant): `max_per_payment=1000000` (1 USDC), `
 
 Need `credit:facility:accept` on the borrower token. If it is missing, call `request_borrower_token` with that scope before the challenge. Do **not** ask before that token call.
 
+**Before approval (status form).** When `get_context` returns the status form (`borrower_id`, `operational_agent_id`, `step`, `hub.open_url`, `reauthorize`, `next_actions`), there is no borrower token and none is needed: do **not** call `request_borrower_token` (it is refused) and call `authorize_agent` straight after `register_agent_workload_key` succeeds. Pass `operational_agent_id` and `borrower_id` exactly as the status form gives them. A null or absent `operational_agent_id` means there is nothing to propose for yet: call `get_context` again after the key is registered, and if it is still null stop and report it. Never guess it. The response is the hub flow's `status: "DRAFT"`.
+
 ```text
 1. authorize_agent (operational_agent_id, terms, fresh idempotency_key)
 2. (challenge flow) Open the response's consent_url now, verbatim. Page POSTs complete and auto-returns to the harness — do not wait for a JSON paste
@@ -58,7 +60,7 @@ Hub-mode errors (no consent URL fallback, ever):
 | `409 HUB_GRANT_DRAFT_FROZEN` | The borrower is mid-approval. Tell them, check `get_context`, do not retry in a loop. To change terms they must decline the pending draft in the setup page first |
 | `409 HUB_AGENT_REMOVED` | Tell the borrower. Do not retry |
 | `409 HUB_GRANT_DRAFT_CONFLICT` | Concurrent write. One retry is reasonable; do not loop. Still failing: tell the borrower and check `get_context` |
-| `403 HUB_TERMS_AGENT_NOT_OWNED` | Wrong or foreign `operational_agent_id` / `borrower_id`. Re-check both from `register_borrower` / `get_context`. Nothing to tell the borrower |
+| `403 HUB_TERMS_AGENT_NOT_OWNED` | Wrong or foreign `operational_agent_id` / `borrower_id`. Re-check both from `register_borrower` / `get_context` (before approval: the status form's `operational_agent_id` and `borrower_id`). Nothing to tell the borrower |
 
 Challenge and submit are separate writes — new idempotency_key for submit fallback only. Continue `{SKILLS_BASE}/x402-credit-pay.md` only after a pay-time recovery.
 
