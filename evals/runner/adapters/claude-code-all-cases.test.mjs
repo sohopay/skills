@@ -44,8 +44,8 @@ beforeEach(() => {
   assert.ok(readFileSync(resolveClaude(), "utf8").slice(0, 512).includes(STUB_MARKER), "R4-1: refusing a non-stub claude");
 });
 
-test("the 38 scenarios are the 38 real cases, and the sandbox choice is explicit", () => {
-  assert.equal(SCENARIO_IDS.length, 38);
+test("the 40 scenarios are the 40 real cases, and the sandbox choice is explicit", () => {
+  assert.equal(SCENARIO_IDS.length, 40);
   assert.deepEqual([...ASSERTIONS.keys()].sort(), [...SCENARIO_IDS].sort());
   if (process.env.SP6_REQUIRE_SANDBOX === "1") assert.ok(USE_REAL, `SP6_REQUIRE_SANDBOX=1 but no traced OS sandbox here (${REAL.reason ?? childTraceSupport().reason})`);
 });
