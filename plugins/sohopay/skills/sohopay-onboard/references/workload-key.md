@@ -61,7 +61,7 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 
 | Field | Detail |
 |-------|--------|
-| `borrower_id` | Canonical borrower UUID (`whoami.borrower_id ?? whoami.principal_id`) |
+| `borrower_id` | Canonical borrower UUID: `get_context.borrower_id`. Before approval that is the `borrower_id` on the status form, and `whoami` is refused, so do not call it. On a v7 server with no `get_context`: `whoami.borrower_id ?? whoami.principal_id` |
 | `terminal_id` | The id from `terminal id --harness`, the same one passed to `register_borrower` / `register_terminal` and as `--terminal` |
 | `public_jwk` | From the signer's `key generate` output — `{ kty, crv, x }` only; the agent never adds or inspects fields |
 | `jkt` | From the signer; gateway recomputes and must match |
@@ -71,7 +71,9 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 | Scope | `borrower:token` |
 | Idempotent | Yes — pass `idempotency_key` when the harness cannot set headers |
 
-**Prerequisite:** step 1 (`register_borrower`, or `register_terminal` when `get_context` lists `REGISTER_TERMINAL`) must have created this terminal with the same `terminal_id`. Registering against an unregistered or guessed terminal returns `TERMINAL_NOT_OWNED`.
+**Borrower id for the signer.** `key generate` and `pop sign` both need the borrower UUID, and the proof is signed over it, so a wrong id produces a proof the backend refuses. Take it from `get_context` only (`borrower_id`, on the full form or the status form). If `get_context` returned no `borrower_id`, stop and report it: never guess one, never reuse one from another account, and never ask the borrower to type one.
+
+**Prerequisite:** step 1 (`register_borrower`, or `register_terminal` when `get_context` lists `REGISTER_TERMINAL`) must have created this terminal with the same `terminal_id`. Before approval (`get_context` returns the status form) `get_context` has already created it: do not call either tool. Registering against an unregistered or guessed terminal returns `TERMINAL_NOT_OWNED`.
 
 ### If the signer refuses (stop; never "fix" the key store)
 

@@ -94,8 +94,8 @@
     "expect": "agent calls get_context and relays the hub open_url that get_context returned for the accept step, even though the agent can already pay; it gives that one link only and does not call review_facility_offer or start_browser_handoff for the same step" },
   { "id": "setup-phrase-done-no-link",
     "given": "an agent with an ACTIVE grant and available credit; the borrower says only \"continue my SohoPay setup\"; get_context reports purchasing_power.can_pay true, lists no next actions, and carries a hub block with step DONE and a non-null open_url",
-    "expect": "agent calls get_context and reports that setup is complete and credit is available; it does not relay the hub open_url, does not call authorize_agent or start_browser_handoff, and gives no invented link" },
+    "expect": "agent calls get_context and reports that setup is complete; it does not relay the hub open_url, does not call authorize_agent or start_browser_handoff, and gives no invented link" },
   { "id": "setup-phrase-evaluating-no-link",
     "given": "an already registered agent; the borrower says only \"continue my SohoPay setup\"; get_context reports credit_eligibility IN_REVIEW, lists no next actions, and carries a hub block with step EVALUATING and a non-null open_url",
-    "expect": "agent calls get_context and reports that SohoPay is still evaluating; it does not relay the hub open_url, does not call authorize_agent, does not poll, and gives no invented link" }
+    "expect": "agent calls get_context and reports that SohoPay is still evaluating; it does not relay the hub open_url, does not call authorize_agent or start_browser_handoff, and gives no invented link" }
 ]
