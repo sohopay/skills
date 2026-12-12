@@ -25,20 +25,24 @@ Verify identity first: [references/prereqs.md](#hosted-reference-prereqs).
 
 Browser consent and handoff pages (verbatim URLs, polling, harness limits): [references/browser-consent.md](#hosted-reference-browser-consent).
 
+**Every message to the person is in plain language** — what is done, the one thing they need to do next, and where. No tool names, status codes or ids in chat. Read [references/talking-to-the-user.md](#hosted-reference-talking-to-the-user) before your first message; it changes wording only, never a step or a STOP gate.
+
 ## Checklist
 
 - [ ] Step 1–2: harness + network-only prereqs — [references/prereqs.md](#hosted-reference-prereqs)
 - [ ] Step 3: sticky skills — **skip** unless asked — [references/sticky-install.md](#hosted-reference-sticky-install)
 - [ ] Signer, before MCP: if `sohopay-signer` is missing or older than the pin, run `npm i -g @sohopay/agent-signer@0.4.0` and continue. Do not stop, and do not ask the operator to reply. Never use `sudo` or change npm settings; stop if the install fails. ChatGPT skips the local signer. Details: [references/prereqs.md](#hosted-reference-prereqs)
 - [ ] Step 4: activate **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`). Hosted MCP origin — **production:** `https://mcp.sohopay.xyz`. **Staging path:** use the staging MCP origin pinned by **sohopay-setup-staging** (`https://staging.mcp.sohopay.ai`), never the production host
-- [ ] Step 5: smoke the **hosted** connection — health + read-only `whoami` / `get_borrower_status`. Do not run `npm run smoke`. Local MCP setup is currently not available
+- [ ] Step 5: smoke the **hosted** connection — health + read-only `get_context` (v7: `whoami` / `get_borrower_status`). A first-time agent gets the status form from `get_context` and a refusal from `whoami` ("status-only access until the borrower approves it"): both mean the connection works, so do not retry `whoami`. Do not run `npm run smoke`. Local MCP setup is currently not available
 - [ ] Step 6: onboard until spendable credit — **sohopay-onboard** (`{SKILLS_BASE}/borrower-onboard.md`): one `get_context` step at a time until `purchasing_power.can_pay` is true. Do not wait for the first payment, and do not start one
 - [ ] Report — [references/report.md](#hosted-reference-report). Give it even when onboarding ended the turn on a blocker (`VERIFY_IDENTITY`, `COMPLETE_PROFILE`, a status, or a borrower handoff)
 - [ ] Then operate via **sohopay-human-direct** (`{SKILLS_BASE}/human-direct-flow.md`). Load spend / x402 only when that checklist reaches them
 
 Fetch order: local `sohopay-*` `SKILL.md` → `{SKILLS_BASE}` (CDN after publish) → GitHub raw last-resort. Do not fetch `llms-full.txt`.
 
-Onboarding chain: `get_context` → `register_borrower` (store `operational_agent_id` + `terminal_id`) → `register_agent_workload_key` immediately, even with no wallet and even when `VERIFY_IDENTITY` or `COMPLETE_PROFILE` is listed → `request_borrower_token` including `credit:facility:accept` and `handle:claim` → `authorize_agent`: with a `consent_url`, open the passkey consent page and poll until the grant is ACTIVE (within-threshold grants need no wallet; above-threshold grants also need an EOA signature); with `status: "DRAFT"` (hub on), relay `summary.sentence` and `hub.open_url`, do not poll, and treat `get_context` `hub.step` `DONE` as ACTIVE once the borrower says they approved → repeat `get_context` and do only the current blocker. `VERIFY_IDENTITY` is first: the borrower verifies their identity on the SohoPay setup page, never in chat; relay `hub.open_url` when it is non-null, call no tool, invent no link; report it and end the turn. `COMPLETE_PROFILE` is next, ahead of any wallet or bank step: the borrower enters legal name, date of birth and a contact email on the SohoPay page, never in chat, with no link; report it and end the turn. `CONNECT_WALLET` and `CONNECT_BANK` together: ask once, wallet or bank, then `start_browser_handoff` with that `action`. `PROVE_WALLET` plus `CONNECT_BANK`: wallet means the proof; bank means `action: CONNECT_BANK`. Never send `CONNECT_WALLET` while `PROVE_WALLET` is listed. `REVIEW_AND_ACCEPT_FACILITY`: `review_facility_offer`, open `open_url`, then re-read. When no agent-actionable step is left (`EVALUATE_CREDIT`, `REVIEW_CREDIT_OFFER`, `REPAYMENT_METHOD_REQUIRED`, `IN_REVIEW`, `INELIGIBLE`), report them as onboarded but not spend-ready and end the turn. Do not poll. `CLAIM_HANDLE`: claim a handle the borrower confirms, before ending any of the turns above. A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one. Stop when `purchasing_power.can_pay` is true, report available credit, and do not start a payment. Apart from an explicit source-choice STOP and the hub-mode grant approval (`status: "DRAFT"`, where the borrower approves in the SohoPay setup page and tells you), do **not** wait for a chat reply, before `request_borrower_token`; do not wait for first payment; never fabricate a passkey assertion or signature.
+Before approval: when `get_context` returns the status form (`borrower_id`, `operational_agent_id`, `step`, `hub.open_url`, `reauthorize`, `next_actions`), the chain is shorter: `register_agent_workload_key` with the form's `borrower_id` → `authorize_agent` with the form's `operational_agent_id` → relay `hub.open_url` and end the turn. No `register_borrower`, `whoami` or `request_borrower_token` (all refused or unneeded until the borrower approves), and never a guessed id (`{SKILLS_BASE}/borrower-onboard.md` "Before approval"). Otherwise:
+
+Onboarding chain: `get_context` → `register_borrower` (store `operational_agent_id` + `terminal_id`) → `register_agent_workload_key` immediately, even with no wallet and even when `VERIFY_IDENTITY` or `COMPLETE_PROFILE` is listed → `request_borrower_token` including `credit:facility:accept` and `handle:claim` → `authorize_agent`: with a `consent_url`, open the passkey consent page and poll until the grant is ACTIVE (within-threshold grants need no wallet; above-threshold grants also need an EOA signature); with `status: "DRAFT"` (hub on), relay `summary.sentence` and `hub.open_url`, do not poll, and treat `get_context` `hub.step` `DONE` as ACTIVE once the borrower says they approved → repeat `get_context` and do only the current blocker. `VERIFY_IDENTITY` is first: the borrower verifies their identity on the SohoPay setup page, never in chat; relay `hub.open_url` when it is non-null, call no tool, invent no link; report it and end the turn. `COMPLETE_PROFILE` is next, ahead of any wallet or bank step: the borrower enters legal name, date of birth and a contact email on the SohoPay page, never in chat, with no link; report it and end the turn. `CONNECT_WALLET` and `CONNECT_BANK` together: ask once, wallet or bank, then `start_browser_handoff` with that `action`. `PROVE_WALLET` plus `CONNECT_BANK`: wallet means the proof; bank means `action: CONNECT_BANK`. Never send `CONNECT_WALLET` while `PROVE_WALLET` is listed. `REVIEW_AND_ACCEPT_FACILITY`: `review_facility_offer`, open `open_url`, then re-read. When no agent-actionable step is left (`EVALUATE_CREDIT`, `REVIEW_CREDIT_OFFER`, `REPAYMENT_METHOD_REQUIRED`, `IN_REVIEW`, `INELIGIBLE`), report them as onboarded but not spend-ready and end the turn. Do not poll. `CLAIM_HANDLE`: claim a handle the borrower confirms, before ending any of the turns above. A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one. Stop when `purchasing_power.can_pay` is true, report available credit, and do not start a payment. Apart from an explicit source-choice STOP and the hub-mode grant approval (`status: "DRAFT"`, where the borrower approves in the SohoPay setup page and tells you), do **not** wait for a chat reply, before `request_borrower_token`; do not wait for first payment; never fabricate a passkey assertion or signature. When the borrower says "continue my SohoPay setup" (the line the SohoPay setup page gives them), call `get_context` and continue from what it lists: do a listed registration step, then route on the step (`hub.step`, or top-level `step` in the status form an agent without an ACTIVE grant gets) and `next_actions`. The line is not an approval and not a reason to propose a grant; a non-null `hub.open_url` alone is not a reason to relay it, so relay it only for the steps the borrower does on the setup page, and give that one link only, with no `start_browser_handoff` or `review_facility_offer` for the same step (`{SKILLS_BASE}/borrower-onboard.md`).
 
 A payRequest (“pay” / merchant 402 URL) is consent for that payment — **sohopay-x402**. Before a **non-payRequest** payment:
 
@@ -88,7 +92,7 @@ Some harnesses (for example **Hermes**, at the time of writing) register only **
 
 ### MCP OAuth login (separate from handoff URLs)
 
-CLI MCP login starts a **local callback listener** on the operator's machine. **Do not run `mcp login` in an agent shell** that may exit in ~30 s — that kills the listener and leaves `ERR_CONNECTION_REFUSED` on `/callback` even when consent succeeded. Operator runs login in a normal Terminal tab; paste the full callback URL if prompted. Defaults and Hermes `oauth.timeout`: `{SKILLS_BASE}/mcp-connect.md` — load `references/harnesses.md` ("OAuth browser login").
+CLI MCP login starts a **local callback listener** on the operator's machine. If that listener stops before the browser returns, the operator sees `ERR_CONNECTION_REFUSED` on `/callback` even when consent succeeded. So **start the login yourself as a long-running command** (at least 5 minutes, never an ordinary shell call that may exit in ~30 s), tell the operator to approve in the browser, and wait for it to finish. Ask the operator to run login in a normal Terminal tab only on the listed fallbacks. Defaults and Hermes `oauth.timeout`: `{SKILLS_BASE}/mcp-connect.md` — load `references/harnesses.md` ("OAuth browser login").
 
 
 <a id="hosted-reference-prereqs"></a>
@@ -161,15 +165,30 @@ Then confirm `sohopay-signer capabilities --output json` answers `signer_protoco
 
 ## Report to the operator
 
-One short summary. No architecture recap.
+One short message, written for the person, not for a developer: follow the "Talking to the person" reference of this skill (`references/talking-to-the-user.md`). No architecture recap, no list of the steps you ran, no tool names or status codes.
 
-- Sticky skills: installed path, or **skipped**
-- Signer: installed version, or that the install failed (ChatGPT skips it)
-- MCP: server id + URL
-- Borrower status if you onboarded, and whether the **agent grant is ACTIVE** (onboarding is incomplete until it is)
-- Failures: exact URL and error
-- Repayment is due weekly, on Sunday, settled by the operator
-- **Onboarding complete? End with the dashboard invitation** (skip it on an incomplete / failed onboarding): the “📊 Explore your web dashboard” block from **sohopay-onboard** step 9, with `{BORROWER_PORTAL_URL}` resolved from the environment row in **sohopay-mcp-connect** (staging: `https://staging.borrower.sohopay.ai/`). No portal for the environment → no invitation; never point a production borrower at the staging portal
+In this order:
+
+1. **Where things stand**, in one or two sentences: SohoPay is connected to this app, and whether they can pay with it yet. Setup is not complete until their spending permission for this assistant is approved (the agent grant is ACTIVE); say so plainly when it is still waiting.
+2. **Your next step**, when there is one: the one thing they need to do, with its link when the skill gives one, and what to say or expect afterwards. When nothing is needed from them, say that.
+3. **Good to know**: repayment is due weekly, on Sunday, and they settle it themselves.
+4. **If something failed**: what went wrong and what they can do, then `Reference:` with the exact URL and error. Suggest support@sohopay.xyz.
+5. **Technical details**, last before the dashboard invitation and on one line: the server id and URL SohoPay is connected as, the signing helper version (or that its install failed; ChatGPT skips it), and offline (sticky) skills: installed path, or skipped.
+6. **Onboarding complete? End with the dashboard invitation** (skip it on an incomplete / failed onboarding): the “📊 Explore your web dashboard” block from **sohopay-onboard** step 9, with `{BORROWER_PORTAL_URL}` resolved from the environment row in **sohopay-mcp-connect** (staging: `https://staging.borrower.sohopay.ai/`). No portal for the environment → no invitation; never point a production borrower at the staging portal
+
+Example, setup stopped at the identity check:
+
+> SohoPay is connected to Claude Code. You can't pay with it yet: SohoPay needs to verify your identity first.
+>
+> **Your next step:** verify your identity on this SohoPay page (it isn't done in chat):
+>
+> `<link>`
+>
+> When you've finished, come back and say "continue my SohoPay setup".
+>
+> Good to know: repayment is due weekly, on Sunday.
+>
+> Technical details: connected as `sohopay` (`https://mcp.sohopay.xyz`), signing helper 0.4.0, offline skills skipped.
 
 
 <a id="hosted-reference-sticky-install"></a>
@@ -201,4 +220,108 @@ npm --version
 | Claude.ai chat | Do not install. You should already have STOPped in Step 1. |
 
 Re-running is safe; it updates in place. Install lands sibling folders such as `~/.claude/skills/sohopay-setup/` (not `sohopay-integrate/docs/`).
+
+
+<a id="hosted-reference-talking-to-the-user"></a>
+
+### Hosted reference: talking-to-the-user.md
+
+## Talking to the person
+
+The skills are written for you, the agent: they name tools, fields and status codes. The person reading your messages asked for SohoPay to work. They may not be a developer, and they should never need SohoPay's internal vocabulary to know what happened or what to do next. The skills call them the operator or the borrower; in chat they are "you".
+
+These rules change **wording only**. They never remove, reorder or add a step, a STOP gate, a question, a link rule or a refusal from any skill. When a skill says to call no tool, give no link, or end the turn, that still holds.
+
+### Rules for every message
+
+1. **Say what it means for them.** Lead with what is done or what is needed, in one or two sentences. Do not narrate the steps you ran. Work you did yourself that needs nothing from them gets one short line at most ("I connected SohoPay to Claude Code").
+2. **One next step.** Say the one thing they need to do, where they do it, what they will need for it (a passkey, their bank login, their wallet app), and what happens afterwards. Number steps only when they have more than one thing to do.
+3. **No internal vocabulary.** Do not write tool names, field names, status or reason codes, ids (borrower, agent, terminal, draft, challenge), scope names or HTTP status codes in the message. Use the plain words below. Commands the person must run themselves, and links, stay exactly as given.
+4. **Links.** Put each link on its own line, exactly as returned. Before it, say what the page is for. After it, say what happens next: either you will notice when they finish, or they come back and say "continue my SohoPay setup". Follow the skill for which of the two applies.
+5. **Money and dates.** Show dollars ("$20.00"), never base units or raw strings. Write dates and times the way a person would ("Sunday", "until 19 December").
+6. **Problems.** Say what went wrong in plain words and what they can do now. Say that nothing changed or nothing was charged only when the tool result shows it; otherwise leave it out. Then, on a last line of its own, give the reference a skill requires (an error code, the exact failed URL) as `Reference: …`, so support can use it. Do not open with the code.
+7. **Technical detail on request.** When the person asks for the technical detail, or is plainly integrating SohoPay themselves (they ask about a tool, a field or a code), give it. Otherwise keep it to the one "Technical details" line of the final report.
+8. **Add no facts.** Plain words never promise credit, eligibility, an amount or a timing that the tools did not return. Relay text the server gives you for the person (for example a grant summary sentence) as it is.
+
+### Plain words
+
+| In the skills | Say |
+| --- | --- |
+| operator, borrower | you |
+| harness | the app by name: Claude Code, Cursor, Codex, Hermes, ChatGPT |
+| register / connect the MCP server, the server id | connect SohoPay to that app |
+| MCP OAuth login, reauthorize | sign in to SohoPay |
+| signer, `sohopay-signer` | SohoPay's signing helper, a small program on this computer |
+| terminal, operational agent | this assistant on this computer |
+| workload key, keygen, proof of possession | a secure key for this assistant; it stays on this computer |
+| borrower token, scopes, dropped scopes | do not mention; if asked: this session's permission to act for you |
+| agent grant, agent authorization | spending permission: the limits you approve for this assistant |
+| grant is ACTIVE / DRAFT or PENDING / EXPIRED | approved / waiting for your approval / the approval link ran out |
+| `max_per_payment`, `daily_limit`, `valid_until` | up to $X per payment, $Y per day, until a date |
+| consent page, onboarding hub, browser handoff, `open_url` | the SohoPay setup page (or "a SohoPay page" for a single step) |
+| passkey step-up, passkey assertion | confirm with your passkey (Face ID, Touch ID or your device PIN) |
+| wallet proof, EIP-712 challenge, EOA signature | confirm the wallet is yours by signing a message in your wallet app; it is a message, not a transaction |
+| financial source | a bank account or a crypto wallet |
+| facility, facility offer | credit line, credit offer |
+| credit eligibility, evaluation | SohoPay's credit check |
+| `can_pay` true, spend-ready | ready to pay |
+| onboarded but not spend-ready | your account is set up, but you cannot pay with it yet |
+| handle | your SohoPay @name |
+| staging | SohoPay's test environment (say it once, at the start) |
+
+### What to say at each point
+
+Adapt the wording to the conversation; keep the meaning and add nothing. `<link>` is the link the skill tells you to give at that point. Where the skill says to give no link, give none.
+
+| Point in setup | Say |
+| --- | --- |
+| Starting setup | One sentence: you will connect SohoPay to this app, then they finish a few steps on SohoPay pages in their browser, and you will give one link at a time. |
+| Sign-in, you started it | "Your browser is opening so you can sign in to SohoPay. Approve the connection there; I'll carry on as soon as it's done." |
+| Sign-in, they have to start it | Say why in a few words, then: "Run this in a terminal window and leave it open until it says you're signed in:" then the command on its own line, then "Your browser will open so you can approve the connection. Tell me when it's done." In an app with a sign-in button, name the button instead of a command. |
+| Signing helper could not be installed | "I couldn't install SohoPay's signing helper, so I've stopped. You can install it yourself with:" then the command, then the `Reference:` line. |
+| Identity check, link available | "SohoPay needs to verify your identity before anything else. That happens on a SohoPay page, not here in chat (United States only):" `<link>` "When you've finished, come back and say 'continue my SohoPay setup'." |
+| Identity check, no link | "Your identity check is in progress or not available right now, so there's nothing for you to do at the moment." |
+| Profile details | "SohoPay needs a few details from you: your legal name, date of birth and a contact email. You enter them on the SohoPay page, not here in chat." Use "a contact email" alone when that is all the skill says is missing. |
+| Bank or wallet choice | "To get a credit line, SohoPay needs to see either a bank account or a crypto wallet. Which would you like to connect?" |
+| Connect link opened | "I've opened the SohoPay page for connecting your bank" (or wallet). "Finish it there; I'll notice when it's done, so you don't need to tell me." If you could not open it, give the link instead. |
+| Wallet ownership | "Your wallet app will ask you to sign a message to confirm the wallet is yours. It's a message, not a transaction." |
+| Credit check running | "SohoPay is running its credit check. There's nothing for you to do right now." |
+| Credit check did not finish | "SohoPay's credit check didn't complete. You can try again on the setup page if it offers that:" `<link>` |
+| Not eligible | "SohoPay can't offer you a credit line right now. If you have questions about this, you can write to support@sohopay.xyz." Give no reason you were not given, never tie it to the bank or wallet they connected, and do not say a notice or email is on its way unless a tool result says so. |
+| Credit offer ready | "SohoPay has a credit offer for you. Review and accept it on this page; accepting opens your credit line:" then the page you opened, or `<link>`. |
+| Spending permission proposed (setup page flow) | The server's summary sentence, then: "Review and approve it on the SohoPay setup page:" `<link>` "Tell me once you've approved it." |
+| Spending permission, approval page opened | "I've opened a SohoPay page asking you to approve what this assistant may spend. Confirm with your passkey; I'll continue as soon as it's approved." |
+| Approval timed out | "The approval hasn't come through yet. Finish it on the SohoPay page and tell me, or ask me for a fresh link." |
+| @name | "Pick your SohoPay @name:" the suggestions, "or tell me one you'd prefer." Then repeat the exact @name and ask for a yes before claiming it. |
+| Set up but cannot pay yet | "Your SohoPay account is set up, but you can't pay with it yet:" the one thing that is missing, in plain words. |
+| A repayment method is still needed | "Before you can pay, SohoPay needs a way for you to repay." Then what the skill allows at that point. |
+| This assistant was removed | "You removed this assistant from your SohoPay account, so I've stopped. Ask me if you want to set it up again." |
+| Sign-in ended | "SohoPay needs you to sign in again in this app. I'll continue once you have." |
+| Ready to pay | The welcome block from **sohopay-onboard**. |
+
+### Examples
+
+Instead of:
+
+> `register_agent_workload_key` succeeded. `authorize_agent` returned `status: "DRAFT"`; `hub.step` is `GRANT`. Open `hub.open_url` to approve the AgentAuthorizationGrant.
+
+say:
+
+> This assistant is ready on your side. One thing left for you: approve what it's allowed to spend (up to $1.00 per payment and $5.00 per day for the next 7 days).
+>
+> Review and approve it on the SohoPay setup page:
+>
+> `<link>`
+>
+> Tell me once you've approved it.
+
+Instead of:
+
+> `SIGNER_KEYGEN_REQUIRES_LOCAL`: keygen is unsupported on remote-only connectors.
+
+say:
+
+> I can't create this assistant's secure key from this app, because it has to be created on your own computer. To finish, run the SohoPay setup from an app installed on your computer, such as Claude Code or Cursor.
+>
+> Reference: SIGNER_KEYGEN_REQUIRES_LOCAL
 

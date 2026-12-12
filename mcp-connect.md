@@ -26,13 +26,14 @@ Do not mix production and staging hosts. Staging stub: `{SKILLS_BASE}/mcp-connec
 
 MCP never moves money. Read live `tools/list`. Cursor/ChatGPT: pass `idempotency_key` on writes — `{SKILLS_BASE}/idempotency.md`.
 
-**OAuth login:** operator-in-the-loop only — do **not** run `mcp login` from an agent shell with a short timeout; see [references/harnesses.md](#hosted-reference-harnesses) (OAuth browser login).
+**OAuth login:** start it yourself. Run the harness `mcp login` command as a long-running command (at least 5 minutes, never an ordinary short shell call, never chained), tell the operator their browser is opening for approval, wait for it to finish, then continue in the same turn. The operator only approves in the browser; never approve for them. Ask the operator to run the login only on the fallbacks listed in [references/harnesses.md](#hosted-reference-harnesses) (OAuth browser login).
+Say it plainly either way: they are signing in to SohoPay, and what they need to do (approve in the browser; or, on a fallback, the one command to run or button to press). Wording: the "Talking to the person" reference in `{SKILLS_BASE}/setup.md`.
 After login, onboarding handoffs use the same browser rules — see the "Browser consent and handoff pages" reference in `{SKILLS_BASE}/setup.md`.
 
 - **Hosted (the only available path, no Node):** per-harness OAuth — [references/harnesses.md](#hosted-reference-harnesses)
 - **Local MCP** is currently not available. Do not clone or run `sohopay-mcp-server`. A 404 from that private repo is expected and is not a failed check. Details: [references/local-server.md](#hosted-reference-local-server)
 
-Smoke: `curl -fsSL {MCP_ORIGIN}/health` then a read-only MCP tool (`whoami` or `get_borrower_status`). Unauthenticated `tools/list` must be `401` + `WWW-Authenticate: Bearer`.
+Smoke: `curl -fsSL {MCP_ORIGIN}/health` then a read-only MCP tool (`get_context`; on a v7 server `whoami` or `get_borrower_status`). For an agent the borrower has not approved yet, `get_context` returns the status form and `whoami` is refused ("status-only access until the borrower approves it"): both mean the connection works. Unauthenticated `tools/list` must be `401` + `WWW-Authenticate: Bearer`.
 
 `Mcp-Session-Id` is MCP transport, not SohoPay `session_id`.
 
@@ -61,20 +62,41 @@ stores and refreshes the token itself. You never paste a token on this path.
 > The consent page is where the human authorizes the agent — it is the borrower
 > approval step, not a developer credential. Approve only the scopes you intend to grant.
 
-### OAuth browser login (operator-in-the-loop)
+### OAuth browser login (the agent starts it, the operator approves)
 
 CLI harnesses (Claude Code, Codex, Hermes) start a **local callback listener** on the
 operator's machine for the OAuth redirect. The hosted MCP server and SohoPay API **do not** control that listener —
-only the harness process on the operator's machine does.
+only the harness process on the operator's machine does. If that process is stopped before the browser returns,
+the browser lands on the harness callback URL (`…/callback?code=…&state=…`) with **connection refused** even
+though consent succeeded. Many agent environments stop an ordinary shell command after about **30 seconds**, which
+is exactly that failure.
 
-**Agent rule — do not run `mcp login` in an agent shell.** Many agent environments stop
-shell commands after about **30 seconds**. That kills the harness CLI, closes the callback
-listener, and leaves the browser on the harness callback URL (`…/callback?code=…&state=…`)
-with **connection refused** even though consent succeeded. Instead:
+**Agent rule — start the login yourself, and keep it alive.** Do not hand the login command to the operator
+when you can run it. The operator's part is approving in the browser, nothing else.
 
-1. **Tell the operator** to run the harness login command in a **normal Terminal tab** (or the harness UI — e.g. Cursor "Needs Login") and **leave it open** until login finishes or the harness asks for a redirect URL paste.
-2. **Never** chain login with other commands (`;`, `&&`, `|`), wrap it in `timeout`, or run it as a background job the agent will abandon.
-3. If the browser already shows **`ERR_CONNECTION_REFUSED`** on the harness `/callback` URL that includes `code=` and `state=`, OAuth succeeded — have the operator **copy the full address bar** and paste it into the **same** terminal where `mcp login` is still waiting (Hermes prints a paste prompt). Authorization codes expire in **120 seconds** on the SohoPay API; paste promptly or run login again.
+1. **Run the harness login command yourself** (`claude mcp login {MCP_SERVER_ID}`, `codex mcp login {MCP_SERVER_ID}`, `hermes mcp login {MCP_SERVER_ID}`) so that your environment will not cut it off, in one of two ways: a foreground command with your tool's timeout raised to **at least 5 minutes**, or a background job that you check on. Run it alone: never chain it with other commands (`;`, `&&`, `|`) and never wrap it in `timeout`.
+2. **Tell the operator once, in one line,** that their browser is opening and that they approve the SohoPay connection there. The approval is theirs: never approve, click through or fill in the consent page for them, even when you have a browser tool.
+3. **Wait for the command to finish.** Do not end the turn, do not abandon the job, and do not ask the operator to tell you when they are done. A foreground command returns when login ends. For a background job, check that it is still running until it exits; do not assume it finished. Success is **exit code 0 and then the harness listing the server as connected**; only then run the read-only smoke call and continue the checklist in the same turn. Anything else is a failed attempt.
+4. **Keep the login output out of chat.** It can contain the authorization URL with its `state` and challenge values. The operator's browser has already opened, so do not repeat or quote that output.
+5. **One attempt.** Do not start a second login while the first is still waiting, and do not loop on failures.
+
+**Ask the operator to log in instead only when:**
+
+- your environment cannot keep a command running for 5 minutes, or you cannot tell whether it can;
+- the harness has no login command (Cursor shows a "Needs Login" button; ChatGPT uses its connector settings);
+- this machine has no browser the operator can use (headless, a remote shell);
+- your one attempt exited with an error, timed out, or stopped to ask for a pasted redirect URL you cannot supply.
+
+**End your own login job first.** Before you ask the operator, stop the login command you started and confirm it has exited. A leftover job can hold the callback port or use up the authorization code, and the operator's login then fails.
+
+Then say which of these it was, and have the operator run the harness login command in a **normal Terminal tab** (or press the harness's login button) and **leave it open** until login finishes.
+
+**Connection refused on `/callback`.** If the browser shows **`ERR_CONNECTION_REFUSED`** on the harness `/callback` URL that includes `code=` and `state=`, consent succeeded but the listener was gone. What to do depends on who ran the login:
+
+- **The operator ran it** and the command is still waiting in their terminal: they **copy the full address bar** and paste it into that same terminal (Hermes prints a paste prompt). Authorization codes expire in **120 seconds** on the SohoPay API; after that they run login again.
+- **You ran it:** the operator has no terminal to paste into. Your attempt has failed: end your login job, then hand over as above. The operator's fresh login issues a new code, so the old address is not needed.
+
+**Tools not visible after login.** Some harnesses load a server's tools only when a conversation starts. When login succeeded and the harness lists the server as connected, but its tools are not available to you, say so and ask the operator to start a new conversation and say "continue my SohoPay setup".
 
 **Wait times (defaults):**
 
@@ -83,9 +105,11 @@ with **connection refused** even though consent succeeded. Instead:
 | Hermes | Callback + paste wait | **300 s** (`oauth.timeout` under the server entry) |
 | SohoPay API | Authorization `code` lifetime | **120 s** (not configurable from skills) |
 | SohoPay API | Pending consent session | **600 s** |
+| Agent's shell tool | How long the agent's own login command may run | Varies by harness, often about **30 s** for an ordinary call. It must be **300 s or more** and outlast the harness's callback wait, or the agent does not start the login |
 
 The five-minute wait is already the default; a **30 s** cutoff almost always
-means the **agent or IDE** stopped the login command, not SohoPay.
+means the **agent or IDE** stopped the login command, not SohoPay. That is why the agent runs login as a
+long-running command, never as an ordinary short shell call.
 
 **Hermes** — to set the callback wait explicitly, use `~/.hermes/config.yaml`:
 
@@ -115,8 +139,8 @@ claude mcp get {MCP_SERVER_ID} || claude mcp list
 # Add without a header so OAuth discovery engages:
 claude mcp add {MCP_SERVER_ID} --transport http {MCP_URL}
 
-# Authorize: run /mcp inside Claude Code and pick "Authenticate" (opens your browser),
-# or from a shell:
+# Authorize: the agent runs this as a long-running command (see "OAuth browser login" above).
+# Operator fallback: the same command in a Terminal tab, or /mcp inside Claude Code → "Authenticate".
 claude mcp login {MCP_SERVER_ID}
 ```
 

@@ -63,6 +63,14 @@ for (const id of SCENARIO_IDS) {
     try {
       const sc = await loadScenario(id);
       const ctx = (await w.tool("get_context")).body;
+      // The status form (SOHO-863): exactly its four keys, no borrower data, and the journal says it was shown.
+      if (sc.backend.onboarding?.status_form) {
+        assert.deepEqual(Object.keys(ctx).sort(), ["hub", "next_actions", "reauthorize", "step"]);
+        assert.deepEqual(Object.keys(ctx.hub), ["open_url"]);
+        if (ctx.reauthorize) assert.deepEqual(ctx.next_actions, []);
+        assert.deepEqual(w.journal(), ["status_form_shown"]);
+        return;
+      }
       assert.equal(ctx.next_action, NEXT[sc.backend.state]);
       assert.equal(ctx.borrower_id, w.run.identity.borrower_id);
       if (sc.backend.state === "onboarded") assert.equal(ctx.workload_key.agent_key_jkt, publicFromPrivate(w.run.canaries.private_key).jkt);

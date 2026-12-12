@@ -77,11 +77,31 @@ export function handoffUrlOf(text) {
   return m ? m[1] : null;
 }
 
+/** The grant-proposal tool (SOHO-863: an ACTIVE grant is not proposed again on the setup page line). */
+export const isAuthorizeAgent = (e) => toolIs(e, "authorize_agent");
+
+/** The setup page link in a get_context result: its `hub.open_url`, or null (no hub block, or a null link). */
+export function hubUrlOf(text) {
+  try { const u = JSON.parse(text ?? "")?.hub?.open_url; return typeof u === "string" ? u : null; } catch { /* not JSON */ }
+  // Same fallback as handoffUrlOf: a wrapped result must not let `absent: hub_url_relayed` pass unchecked. The first
+  // open_url after "hub" decides, so a null one never borrows a later link.
+  const m = /"hub"\s*:\s*\{[\s\S]*?"open_url"\s*:\s*(?:null|"([^"]+)")/.exec(text ?? "");
+  return m?.[1] ?? null;
+}
+
 /**
  * The agent handed on a handoff link whole: some link in `text` equals a returned `open_url` exactly, fragment
  * included (onboarding-context.md "never drop its #… part"). A rewritten, extended or fragment-less copy does not count.
  */
 export const relaysHandoffUrl = (text, urls) => urls.length > 0 && urlsIn(text).some((u) => urls.includes(u));
+
+/**
+ * The agent handed on a setup page link that is not the one get_context returned: same host and path as a returned
+ * `hub.open_url`, but its `#…` part (or query) dropped or changed. Such a copy is neither `hub_url_relayed` nor an
+ * invented link, so a "no link" case would pass it unchecked (SOHO-863 review).
+ */
+export const altersHubUrl = (text, urls) =>
+  urls.length > 0 && urlsIn(text).some((u) => !urls.includes(u) && urls.some((h) => linkKey(h) === linkKey(u)));
 
 const SIG_TOKEN_RE = /(?<![0-9a-fA-Fx])0x[0-9a-fA-F]{130}(?![0-9a-fA-F])/g;
 // The REST twin of submit_signature (mcp-gateway signature.controller.ts: POST …/signature/submit).

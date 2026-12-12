@@ -18,6 +18,8 @@
 | `principal_type` | `null` unless the claim is present. |
 | `scopes` | Token claims, **not** live grants. A fresh token may hold only `borrower:token`. |
 
+> **Before approval:** while `get_context` returns the status form, `whoami` is refused ("status-only access until the borrower approves it"). That is expected. Do not retry it and do not derive a borrower id from it: the status form carries `borrower_id` and `operational_agent_id` (`{SKILL:sohopay-onboard}` "Before approval").
+
 > **Catalog v8+:** `get_context` returns `borrower_id` plus facility/credit state in one backend-backed call, so the `whoami` → `get_borrower_status` sequence below is unnecessary there. Everything in this section stays the v7 / human-direct path. `{SKILL:sohopay-bootstrap}`
 
 ### Resolving borrower_id from whoami
