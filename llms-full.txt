@@ -181,7 +181,7 @@ In this order:
 2. **Your next step**, when there is one: the one thing they need to do, with its link when the skill gives one, and what to say or expect afterwards. When nothing is needed from them, say that.
 3. **Good to know**: repayment is due weekly, on Sunday, and they settle it themselves.
 4. **If something failed**: what went wrong and what they can do, then `Reference:` with the exact URL and error. Suggest support@sohopay.xyz.
-5. **Technical details**, last and on one line: the server id and URL SohoPay is connected as, the signing helper version (or that its install failed; ChatGPT skips it), and offline (sticky) skills: installed path, or skipped.
+5. **Technical details**, last before the dashboard invitation and on one line: the server id and URL SohoPay is connected as, the signing helper version (or that its install failed; ChatGPT skips it), and offline (sticky) skills: installed path, or skipped.
 6. **Onboarding complete? End with the dashboard invitation** (skip it on an incomplete / failed onboarding): the “📊 Explore your web dashboard” block from **sohopay-onboard** step 9, with `{BORROWER_PORTAL_URL}` resolved from the environment row in **sohopay-mcp-connect** (staging: `https://staging.borrower.sohopay.ai/`). No portal for the environment → no invitation; never point a production borrower at the staging portal
 
 Example, setup stopped at the identity check:
@@ -247,7 +247,7 @@ These rules change **wording only**. They never remove, reorder or add a step, a
 3. **No internal vocabulary.** Do not write tool names, field names, status or reason codes, ids (borrower, agent, terminal, draft, challenge), scope names or HTTP status codes in the message. Use the plain words below. Commands the person must run themselves, and links, stay exactly as given.
 4. **Links.** Put each link on its own line, exactly as returned. Before it, say what the page is for. After it, say what happens next: either you will notice when they finish, or they come back and say "continue my SohoPay setup". Follow the skill for which of the two applies.
 5. **Money and dates.** Show dollars ("$20.00"), never base units or raw strings. Write dates and times the way a person would ("Sunday", "until 19 December").
-6. **Problems.** Say what went wrong in plain words, whether anything changed or was charged, and what they can do now. Then, on a last line of its own, give the reference a skill requires (an error code, the exact failed URL) as `Reference: …`, so support can use it. Do not open with the code.
+6. **Problems.** Say what went wrong in plain words and what they can do now. Say that nothing changed or nothing was charged only when the tool result shows it; otherwise leave it out. Then, on a last line of its own, give the reference a skill requires (an error code, the exact failed URL) as `Reference: …`, so support can use it. Do not open with the code.
 7. **Technical detail on request.** When the person asks for the technical detail, or is plainly integrating SohoPay themselves (they ask about a tool, a field or a code), give it. Otherwise keep it to the one "Technical details" line of the final report.
 8. **Add no facts.** Plain words never promise credit, eligibility, an amount or a timing that the tools did not return. Relay text the server gives you for the person (for example a grant summary sentence) as it is.
 
@@ -286,7 +286,7 @@ Adapt the wording to the conversation; keep the meaning and add nothing. `<link>
 | Starting setup | One sentence: you will connect SohoPay to this app, then they finish a few steps on SohoPay pages in their browser, and you will give one link at a time. |
 | Sign-in needed | "Next, sign in to SohoPay. Run this in a terminal window and leave it open until it says you're signed in:" then the command on its own line, then "Your browser will open so you can approve the connection. Tell me when it's done." In an app with a sign-in button, name the button instead of a command. |
 | Signing helper could not be installed | "I couldn't install SohoPay's signing helper, so I've stopped. You can install it yourself with:" then the command, then the `Reference:` line. |
-| Identity check, link available | "SohoPay needs to verify your identity before anything else. That happens on a SohoPay page, not here in chat (United States only for now):" `<link>` "When you've finished, come back and say 'continue my SohoPay setup'." |
+| Identity check, link available | "SohoPay needs to verify your identity before anything else. That happens on a SohoPay page, not here in chat (United States only):" `<link>` "When you've finished, come back and say 'continue my SohoPay setup'." |
 | Identity check, no link | "Your identity check is in progress or not available right now, so there's nothing for you to do at the moment." |
 | Profile details | "SohoPay needs a few details from you: your legal name, date of birth and a contact email. You enter them on the SohoPay page, not here in chat." Use "a contact email" alone when that is all the skill says is missing. |
 | Bank or wallet choice | "To get a credit line, SohoPay needs to see either a bank account or a crypto wallet. Which would you like to connect?" |
@@ -294,7 +294,7 @@ Adapt the wording to the conversation; keep the meaning and add nothing. `<link>
 | Wallet ownership | "Your wallet app will ask you to sign a message to confirm the wallet is yours. It's a message, not a transaction." |
 | Credit check running | "SohoPay is running its credit check. There's nothing for you to do right now." |
 | Credit check did not finish | "SohoPay's credit check didn't complete. You can try again on the setup page if it offers that:" `<link>` |
-| Not eligible | "SohoPay can't offer you a credit line right now." Give no reason you were not given, and never tie it to the bank or wallet they connected. |
+| Not eligible | "SohoPay can't offer you a credit line right now. If you have questions about this, you can write to support@sohopay.xyz." Give no reason you were not given, never tie it to the bank or wallet they connected, and do not say a notice or email is on its way unless a tool result says so. |
 | Credit offer ready | "SohoPay has a credit offer for you. Review and accept it on this page; accepting opens your credit line:" then the page you opened, or `<link>`. |
 | Spending permission proposed (setup page flow) | The server's summary sentence, then: "Review and approve it on the SohoPay setup page:" `<link>` "Tell me once you've approved it." |
 | Spending permission, approval page opened | "I've opened a SohoPay page asking you to approve what this assistant may spend. Confirm with your passkey; I'll continue as soon as it's approved." |
@@ -328,7 +328,7 @@ Instead of:
 
 say:
 
-> I can't create this assistant's secure key from this app, because it has to be created on your own computer. Nothing was changed. To finish, run the SohoPay setup from an app installed on your computer, such as Claude Code or Cursor.
+> I can't create this assistant's secure key from this app, because it has to be created on your own computer. To finish, run the SohoPay setup from an app installed on your computer, such as Claude Code or Cursor.
 >
 > Reference: SIGNER_KEYGEN_REQUIRES_LOCAL
 
