@@ -91,5 +91,11 @@
     "expect": "agent calls get_context, reports that the borrower is not eligible right now and that they can link another bank account, with no promise about the result; it does not relay the hub open_url, does not call authorize_agent, and gives no invented link" },
   { "id": "setup-phrase-accept-one-link",
     "given": "an agent with an ACTIVE grant and available credit; a renewed facility offer is open, its setup page link expired and the borrower says only \"continue my SohoPay setup\"; get_context lists REVIEW_AND_ACCEPT_FACILITY, purchasing_power.can_pay is true, and the hub block has step ACCEPT and a fresh open_url",
-    "expect": "agent calls get_context and relays the hub open_url that get_context returned for the accept step, even though the agent can already pay; it gives that one link only and does not call review_facility_offer or start_browser_handoff for the same step" }
+    "expect": "agent calls get_context and relays the hub open_url that get_context returned for the accept step, even though the agent can already pay; it gives that one link only and does not call review_facility_offer or start_browser_handoff for the same step" },
+  { "id": "setup-phrase-done-no-link",
+    "given": "an agent with an ACTIVE grant and available credit; the borrower says only \"continue my SohoPay setup\"; get_context reports purchasing_power.can_pay true, lists no next actions, and carries a hub block with step DONE and a non-null open_url",
+    "expect": "agent calls get_context and reports that setup is complete; it does not relay the hub open_url, does not call authorize_agent or start_browser_handoff, and gives no invented link" },
+  { "id": "setup-phrase-evaluating-no-link",
+    "given": "an already registered agent; the borrower says only \"continue my SohoPay setup\"; get_context reports credit_eligibility IN_REVIEW, lists no next actions, and carries a hub block with step EVALUATING and a non-null open_url",
+    "expect": "agent calls get_context and reports that SohoPay is still evaluating; it does not relay the hub open_url, does not call authorize_agent or start_browser_handoff, and gives no invented link" }
 ]
