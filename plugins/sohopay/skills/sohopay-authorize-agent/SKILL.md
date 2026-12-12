@@ -15,6 +15,8 @@ Execute this grant in the same turn (hub flow: the borrower's approval is the on
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
+**What the borrower reads.** Call this their spending permission for this assistant, with its limits in dollars ("up to $1.00 per payment, $5.00 per day, for 7 days"), approved or waiting for their approval. Do not write grant, DRAFT, ACTIVE, challenge or an id in chat. Wording: the "Talking to the person" reference in `{SKILL:sohopay-setup}`.
+
 **Two response shapes.** The shape of the `authorize_agent` response decides the flow, and `status: "DRAFT"` alone selects the hub flow. No `status` (onboarding hub off) → the challenge flow below. `status: "DRAFT"` (onboarding hub on) → the hub flow under it. Never mix them: a DRAFT has no `consent_url` and no `challenge_id`.
 
 Challenge flow, consent link: open the `consent_url` returned by the challenge **verbatim** (`…/agent/authorize#<challenge_id>`) — never rebuild it from `typed_data`. Details: [references/consent-page.md](references/consent-page.md). Staging `https://staging.sohopay.xyz/agent/authorize`. Production `https://sohopay.xyz/agent/authorize`.

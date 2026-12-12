@@ -17,6 +17,8 @@ Execute the numbered workflow in **one turn** (except the hub-mode grant in step
 
 Browser consent and handoffs: see the "Browser consent and handoff pages" reference in `{SKILLS_BASE}/setup.md` (open `consent_url` / `open_url` verbatim, poll after open — never fetch handoff URLs with curl).
 
+What you say to the borrower: plain language, one next step, no tool names, status codes or ids. Wherever this skill says to report, say, tell or relay, word it as the "Talking to the person" reference in `{SKILLS_BASE}/setup.md` gives it; the steps, links and STOP rules here do not change.
+
 Canonical identity: **borrowerId = User.id (UUID)**. Pass `idempotency_key` on writes — `{SKILLS_BASE}/idempotency.md`.
 
 0. Local harness: resolve the signer and its `terminal id --harness` first, then pass that `terminal_id` to `get_context`, `register_borrower` / `register_terminal` and the signer ([references/workload-key.md](#hosted-reference-workload-key); remote-only connectors skip this). `get_context` (catalog v8+) or `whoami` (v7) — skip *user* register if borrower exists; still `register_borrower` if this host has no `operational_agent_id`. On v8+, `get_context` returns `borrower_id` + credit + authorization directly; on v7 use `whoami` (field caveats: [references/whoami.md](#hosted-reference-whoami)) + `get_borrower_status`. `{SKILLS_BASE}/bootstrap.md`
@@ -68,7 +70,7 @@ Canonical identity: **borrowerId = User.id (UUID)**. Pass `idempotency_key` on w
 > | :--- | :--- |
 > | **Handle** | `@<handle>` |
 > | **Available credit** | **$<available_credit in USD>** |
-> | **Agent grant** | **ACTIVE** |
+> | **Spending permission for this assistant** | **Approved** |
 >
 > ### 📊 Explore your web dashboard
 >
