@@ -23,6 +23,8 @@ Verify identity first: [references/prereqs.md](references/prereqs.md).
 
 Browser consent and handoff pages (verbatim URLs, polling, harness limits): [references/browser-consent.md](references/browser-consent.md).
 
+**Every message to the person is in plain language** — what is done, the one thing they need to do next, and where. No tool names, status codes or ids in chat. Read [references/talking-to-the-user.md](references/talking-to-the-user.md) before your first message; it changes wording only, never a step or a STOP gate.
+
 ## Checklist
 
 - [ ] Step 1–2: harness + network-only prereqs — [references/prereqs.md](references/prereqs.md)

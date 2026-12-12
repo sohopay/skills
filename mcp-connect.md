@@ -27,6 +27,7 @@ Do not mix production and staging hosts. Staging stub: `{SKILLS_BASE}/mcp-connec
 MCP never moves money. Read live `tools/list`. Cursor/ChatGPT: pass `idempotency_key` on writes — `{SKILLS_BASE}/idempotency.md`.
 
 **OAuth login:** operator-in-the-loop only — do **not** run `mcp login` from an agent shell with a short timeout; see [references/harnesses.md](#hosted-reference-harnesses) (OAuth browser login).
+When you ask the operator to log in, say it plainly: they are signing in to SohoPay, the one command to run (or button to press), that their browser will open for approval, and to tell you when it is done. Wording: the "Talking to the person" reference in `{SKILLS_BASE}/setup.md`.
 After login, onboarding handoffs use the same browser rules — see the "Browser consent and handoff pages" reference in `{SKILLS_BASE}/setup.md`.
 
 - **Hosted (the only available path, no Node):** per-harness OAuth — [references/harnesses.md](#hosted-reference-harnesses)
