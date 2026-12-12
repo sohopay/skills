@@ -92,7 +92,7 @@ Some harnesses (for example **Hermes**, at the time of writing) register only **
 
 ### MCP OAuth login (separate from handoff URLs)
 
-CLI MCP login starts a **local callback listener** on the operator's machine. **Do not run `mcp login` in an agent shell** that may exit in ~30 s — that kills the listener and leaves `ERR_CONNECTION_REFUSED` on `/callback` even when consent succeeded. Operator runs login in a normal Terminal tab; paste the full callback URL if prompted. Defaults and Hermes `oauth.timeout`: `{SKILLS_BASE}/mcp-connect.md` — load `references/harnesses.md` ("OAuth browser login").
+CLI MCP login starts a **local callback listener** on the operator's machine. If that listener stops before the browser returns, the operator sees `ERR_CONNECTION_REFUSED` on `/callback` even when consent succeeded. So **start the login yourself as a long-running command** (at least 5 minutes, never an ordinary shell call that may exit in ~30 s), tell the operator to approve in the browser, and wait for it to finish. Ask the operator to run login in a normal Terminal tab only on the listed fallbacks. Defaults and Hermes `oauth.timeout`: `{SKILLS_BASE}/mcp-connect.md` — load `references/harnesses.md` ("OAuth browser login").
 
 
 <a id="hosted-reference-prereqs"></a>
@@ -276,7 +276,8 @@ Adapt the wording to the conversation; keep the meaning and add nothing. `<link>
 | Point in setup | Say |
 | --- | --- |
 | Starting setup | One sentence: you will connect SohoPay to this app, then they finish a few steps on SohoPay pages in their browser, and you will give one link at a time. |
-| Sign-in needed | "Next, sign in to SohoPay. Run this in a terminal window and leave it open until it says you're signed in:" then the command on its own line, then "Your browser will open so you can approve the connection. Tell me when it's done." In an app with a sign-in button, name the button instead of a command. |
+| Sign-in, you started it | "Your browser is opening so you can sign in to SohoPay. Approve the connection there; I'll carry on as soon as it's done." |
+| Sign-in, they have to start it | Say why in a few words, then: "Run this in a terminal window and leave it open until it says you're signed in:" then the command on its own line, then "Your browser will open so you can approve the connection. Tell me when it's done." In an app with a sign-in button, name the button instead of a command. |
 | Signing helper could not be installed | "I couldn't install SohoPay's signing helper, so I've stopped. You can install it yourself with:" then the command, then the `Reference:` line. |
 | Identity check, link available | "SohoPay needs to verify your identity before anything else. That happens on a SohoPay page, not here in chat (United States only):" `<link>` "When you've finished, come back and say 'continue my SohoPay setup'." |
 | Identity check, no link | "Your identity check is in progress or not available right now, so there's nothing for you to do at the moment." |

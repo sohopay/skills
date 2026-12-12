@@ -24,8 +24,8 @@ Do not mix production and staging hosts. Staging stub: `{SKILL:sohopay-mcp-conne
 
 MCP never moves money. Read live `tools/list`. Cursor/ChatGPT: pass `idempotency_key` on writes — `{SKILL:sohopay-idempotency}`.
 
-**OAuth login:** operator-in-the-loop only — do **not** run `mcp login` from an agent shell with a short timeout; see [references/harnesses.md](references/harnesses.md) (OAuth browser login).
-When you ask the operator to log in, say it plainly: they are signing in to SohoPay, the one command to run (or button to press), that their browser will open for approval, and to tell you when it is done. Wording: the "Talking to the person" reference in `{SKILL:sohopay-setup}`.
+**OAuth login:** start it yourself. Run the harness `mcp login` command as a long-running command (at least 5 minutes, never an ordinary short shell call, never chained), tell the operator their browser is opening for approval, wait for it to finish, then continue in the same turn. The operator only approves in the browser; never approve for them. Ask the operator to run the login only on the fallbacks listed in [references/harnesses.md](references/harnesses.md) (OAuth browser login).
+Say it plainly either way: they are signing in to SohoPay, and what they need to do (approve in the browser; or, on a fallback, the one command to run or button to press). Wording: the "Talking to the person" reference in `{SKILL:sohopay-setup}`.
 After login, onboarding handoffs use the same browser rules — see the "Browser consent and handoff pages" reference in `{SKILL:sohopay-setup}`.
 
 - **Hosted (the only available path, no Node):** per-harness OAuth — [references/harnesses.md](references/harnesses.md)
