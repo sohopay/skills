@@ -11,7 +11,7 @@ metadata:
 
 Execute this grant in the same turn (hub flow: the borrower's approval is the one wait, see below). Do not plan. Do not fall back to `sign_transaction`. Do not ask a chat question before the grant call.
 
-**Before:** MCP connected; workload key registered; borrower token includes `credit:facility:accept`. Wallet proof is **not** required for a within-threshold grant. **Primary trigger:** onboarding, immediately after `register_agent_workload_key` (`{SKILL:sohopay-onboard}`). `prepare_x402_payment` → `AGENT_AUTHORIZATION_REQUIRED` is recovery only (onboard was skipped).
+**Before:** MCP connected; workload key registered; borrower token includes `credit:facility:accept` (not before approval: an agent on the `get_context` status form has no borrower token and needs none, see "Before approval" below). Wallet proof is **not** required for a within-threshold grant. **Primary trigger:** onboarding, immediately after `register_agent_workload_key` (`{SKILL:sohopay-onboard}`). `prepare_x402_payment` → `AGENT_AUTHORIZATION_REQUIRED` is recovery only (onboard was skipped).
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
@@ -24,6 +24,8 @@ Onboarding defaults (no pending merchant): `max_per_payment=1000000` (1 USDC), `
 **A2A transfers:** when the operator needs `{SKILL:sohopay-a2a-transfer}`, pass `allow_a2a_transfers: true` on the challenge so the grant binds `a2a_enabled`. Merchant purchases and A2A transfers share the same agent budget (`max_per_payment` / `daily_limit` / lifetime) — there is no separate A2A counter.
 
 Need `credit:facility:accept` on the borrower token. If it is missing, call `request_borrower_token` with that scope before the challenge. Do **not** ask before that token call.
+
+**Before approval (status form).** When `get_context` returns the status form (`borrower_id`, `operational_agent_id`, `step`, `hub.open_url`, `reauthorize`, `next_actions`), there is no borrower token and none is needed: do **not** call `request_borrower_token` (it is refused) and call `authorize_agent` straight after `register_agent_workload_key` succeeds. Pass `operational_agent_id` and `borrower_id` exactly as the status form gives them. A null or absent `operational_agent_id` means there is nothing to propose for yet: call `get_context` again after the key is registered, and if it is still null stop and report it. Never guess it. The response is the hub flow's `status: "DRAFT"`.
 
 ```text
 1. authorize_agent (operational_agent_id, terms, fresh idempotency_key)
@@ -41,7 +43,8 @@ Need `credit:facility:accept` on the borrower token. If it is missing, call `req
 2. get_context: read `hub.step` before you describe `hub.open_url`. When `hub.step` is `VERIFY_IDENTITY`, the link is the identity check, not this grant: relay it only as the identity check, per `{SKILL:sohopay-onboard}` "Identity verification", and never call it grant approval. Otherwise, when hub.open_url is non-null, relay it: the borrower reviews and approves the grant in the SohoPay setup page. Never invent a link
    hub.open_url null = no step needs the borrower's grant approval right now (for example EVALUATING or WAITING_FOR_AGENT_KEY): relay no link. A null link while `hub.step` is `VERIFY_IDENTITY` means the identity check is not ready: say so, give no link, and follow `{SKILL:sohopay-onboard}` "Identity verification"
 3. If `get_context` lists `CLAIM_HANDLE`, claim a handle the borrower confirms first (`{SKILL:sohopay-onboard}` step 6), then end the turn. This is the one grant step that waits for the borrower's chat reply: they say they approved
-4. After they say so, get_context once. ACTIVE = hub.step DONE. Not DONE yet: tell the borrower, check again on their next message — no tight loop
+4. After they say so in their own words, get_context once. ACTIVE = hub.step DONE. Not DONE yet: tell the borrower, check again on their next message — no tight loop
+   The setup page's line "continue my SohoPay setup" is not "I approved": get_context, and if the step is still GRANT relay hub.open_url again without proposing again. Until the grant is ACTIVE get_context may return the status form, where the step is the top-level `step` and there is no hub.step. If it reads DONE and an earlier grant was already ACTIVE before this proposal, ask the borrower whether they approved the new terms before you rely on them
 5. Onboarding: no prepare. Pay-time recovery: after ACTIVE, prepare_x402_payment SAME order / SAME payment idempotency_key
 ```
 
@@ -55,6 +58,6 @@ Hub-mode errors (no consent URL fallback, ever):
 | `409 HUB_GRANT_DRAFT_FROZEN` | The borrower is mid-approval. Tell them, check `get_context`, do not retry in a loop. To change terms they must decline the pending draft in the setup page first |
 | `409 HUB_AGENT_REMOVED` | Tell the borrower. Do not retry |
 | `409 HUB_GRANT_DRAFT_CONFLICT` | Concurrent write. One retry is reasonable; do not loop. Still failing: tell the borrower and check `get_context` |
-| `403 HUB_TERMS_AGENT_NOT_OWNED` | Wrong or foreign `operational_agent_id` / `borrower_id`. Re-check both from `register_borrower` / `get_context`. Nothing to tell the borrower |
+| `403 HUB_TERMS_AGENT_NOT_OWNED` | Wrong or foreign `operational_agent_id` / `borrower_id`. Re-check both from `register_borrower` / `get_context` (before approval: the status form's `operational_agent_id` and `borrower_id`). Nothing to tell the borrower |
 
 Challenge and submit are separate writes — new idempotency_key for submit fallback only. Continue `{SKILL:sohopay-x402}` only after a pay-time recovery.

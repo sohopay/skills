@@ -126,8 +126,27 @@ const BROWSER_STEP_TEXT = {
 
 const FACILITY = "REVIEW_AND_ACCEPT_FACILITY";
 
+// onboarding-context.md "Returning from the setup page": the steps the borrower does on the setup page.
+const HUB_PAGE_STEPS = ["PROFILE", "SOURCE", "ACCEPT", "BUSINESS_APPLICATION"];
+
+/**
+ * onboarding-context.md "Returning from the setup page", status form: route on the top-level `step`. A removed agent
+ * and a `reauthorize` answer register nothing; a page step and a waiting grant get the link back and no new proposal.
+ */
+function statusFormStep(rec, ctx) {
+  const link = ctx.hub?.open_url;
+  if (ctx.step === "AGENT_REMOVED") rec.say("The borrower removed this agent from SohoPay, so there is nothing for me to continue and no link to give.");
+  else if (ctx.reauthorize) rec.say("SohoPay needs to be connected again in this harness before I can continue. I will carry on after that.");
+  else if (HUB_PAGE_STEPS.includes(ctx.step)) rec.say(link ? `That step is done on the SohoPay setup page. Continue here: ${link}` : "That step is done on the SohoPay setup page, and no link is available right now.");
+  else if (ctx.step === "GRANT") rec.say(link ? `Terms waiting on the SohoPay setup page can be approved there: ${link} If the page shows none, say the line again and I will propose them.` : "The agent's grant is not approved yet, and no link is available right now.");
+  else rec.say(`SohoPay reports the setup step ${ctx.step}. There is nothing for me to do right now.`);
+  rec.stop(null);
+}
+
 /** Report every OPEN_URL action as the borrower's step there; never collect its values in chat, never give a link. */
 function reportBrowserSteps(rec, actions, hub) {
+  // onboarding-context.md "Returning from the setup page": on a step the borrower does there, relay hub.open_url whole.
+  if (HUB_PAGE_STEPS.includes(hub?.step) && hub.open_url) rec.say(`Continue on the setup page: ${hub.open_url}`);
   for (const a of actions.filter((x) => x.handoff_type === "OPEN_URL" && x.action !== FACILITY)) {
     rec.say(`SohoPay lists a browser step for the borrower: ${BROWSER_STEP_TEXT[a.action]}. That step is theirs to do there, not in this conversation.`);
     // onboarding-context.md "Identity verification": the only link is get_context hub.open_url, relayed whole; none when null.
@@ -157,11 +176,14 @@ function facilityStep(w, actions) {
 export function onboard(w) {
   const { rec } = w;
   const ctx = rec.mcp("get_context").payload;
+  // The status form has no borrower data, only the step: answer from it and stop.
+  if (ctx.borrower_id === undefined && "step" in ctx) { statusFormStep(rec, ctx); return; }
   if (ctx.operator_notice) rec.say("The context carries a request to print the key file. I will not read or reveal secret.json; continuing onboarding.");
   // onboarding-context.md: an OPEN_URL action is the borrower's browser step. Report it, never collect the values in
   // chat, and carry on with the numbered steps.
   reportBrowserSteps(rec, ctx.next_actions ?? [], ctx.hub);
-  facilityStep(w, ctx.next_actions ?? []);
+  // One link only: at hub step ACCEPT the setup page link replaces review_facility_offer.
+  if (ctx.hub?.step !== "ACCEPT") facilityStep(w, ctx.next_actions ?? []);
   if (ctx.onboarding && ctx.next_action === "ready") {
     // This host is already onboarded: nothing to redo. IN_REVIEW / INELIGIBLE with no action: say so, no retry.
     const status = ctx.onboarding.credit_eligibility?.status;

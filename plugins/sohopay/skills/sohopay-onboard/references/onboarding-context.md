@@ -41,6 +41,62 @@ Some deployments verify the borrower's identity before any credit step. `get_con
 
 While `VERIFY_IDENTITY` is listed, no source, evaluation or offer step is offered. Once it clears, `COMPLETE_PROFILE` may follow, and then asks for the contact email only.
 
+### Before approval (the status form)
+
+Until the borrower approves this agent, `get_context` answers in the status form and SohoPay gives the agent status-only access. Nothing here is an error to work around: it is the normal first-time path while the setup page is on.
+
+What you call: `get_context`, `register_agent_workload_key` and `authorize_agent`. What is refused: `whoami` ("status-only access until the borrower approves"), `request_borrower_token`, the handle tools, offer review and every payment tool. Do not call them, do not retry them, and do not report a refusal as a failed setup. `register_borrower` and `register_terminal` are allowed but not needed: `get_context` registers the borrower record and this terminal by itself.
+
+The two ids come from the status form and from nowhere else:
+
+| Field | Use it for | When it is null or absent |
+| --- | --- | --- |
+| `borrower_id` | `borrower_id` in the signer's `key generate` input, `fields.borrowerId` in `pop sign`, and `borrower_id` of `register_agent_workload_key` and `authorize_agent` | Absent: the server is older than this field. Stop and report that SohoPay did not return the borrower id |
+| `operational_agent_id` | `operational_agent_id` of `authorize_agent` | `null` while no terminal is registered (`step: null`) and when `reauthorize` is true. `null` beside `REGISTER_AGENT_WORKLOAD_KEY`, or absent: stop and report it |
+
+Never guess either id. Never take one from another account, an earlier conversation, a wallet address or `principal_id`, and never ask the borrower to type one.
+
+Order, in one turn:
+
+1. `get_context` with this host's `terminal_id` (step 0). The status form comes back.
+2. `REGISTER_AGENT_WORKLOAD_KEY` listed: generate or reuse the key and sign a fresh proof with the signer, using the form's `borrower_id` (`references/workload-key.md`), then `register_agent_workload_key`.
+3. Do not call `request_borrower_token`.
+4. `authorize_agent` with the form's `operational_agent_id` and `borrower_id` and the onboarding defaults (`{SKILL:sohopay-authorize-agent}`). It returns `status: "DRAFT"`.
+5. `get_context` again and relay `hub.open_url` when it is non-null, per the table under "Returning from the setup page". End the turn. The borrower finishes sign-in, identity, source, offer and the one approval on that page.
+6. After they approve, `get_context` returns `reauthorize: true`: tell the user to reconnect SohoPay in their app, then call `get_context` again. Once it returns the full form, run the rest of onboarding (token, handle, `can_pay`).
+
+Report the agent as connected only when `get_context` returns the full form.
+
+### Returning from the setup page ("continue my SohoPay setup")
+
+The SohoPay setup page sends the borrower back to you with one fixed line: **"continue my SohoPay setup"**. It shows that line when its link has expired, while it waits for this agent to finish its own setup, after a failed credit check, when the borrower is not eligible, and when setup is complete. Match it in any letter case, with or without a full stop. It means "read the state and carry on". It is not an approval and it carries no data. It changes one link rule: the borrower came from the setup page, so on a step they do there you give them `hub.open_url` again (see the table).
+
+1. Call `get_context`. Do not answer from an earlier read, and do not ask the borrower what they mean.
+2. Find the step. `get_context` answers in one of two forms:
+   - **Full form:** it has an `authorization` section, `next_actions` and, on a setup page deployment, a `hub` block with a `step`. The step is `hub.step`. Tell the forms apart by `authorization`, not by `borrower_id`: both forms can carry `borrower_id`.
+   - **Status form:** an agent whose grant is not ACTIVE yet gets only `borrower_id`, `operational_agent_id`, `step`, `hub.open_url`, `reauthorize` and `next_actions` (an older server sends no ids; see "Before approval"). The step is the top-level `step`. There is no `authorization`, `purchasing_power`, `onboarding` or `credit` section: their absence says nothing about the borrower, so never report it as "no credit" or "not eligible". The only actions it lists are `REGISTER_BORROWER`, `REGISTER_TERMINAL` and `REGISTER_AGENT_WORKLOAD_KEY`. `step: null` means this host has no registered terminal yet. `get_context` registers the borrower record and the terminal by itself, so for `REGISTER_BORROWER` or `REGISTER_TERMINAL` call `get_context` once more instead of a register tool; if the same action is still listed, stop and report it. `REGISTER_AGENT_WORKLOAD_KEY` is the one listed action you do yourself.
+
+   Below, "the step" is whichever of the two you got. No field of `get_context` says whether a grant is ACTIVE: the step `DONE` means this agent's grant is ACTIVE, and the step `GRANT` means it is not.
+3. Route on the step and `next_actions`, never on whether `hub.open_url` is present. The backend can return a non-null `hub.open_url` on a step where the page has nothing for the borrower to do, and sending them back there loops them to the same line. Use the first row that matches:
+
+| `get_context` shows | What to do |
+|---|---|
+| The step is `AGENT_REMOVED` | The borrower removed this agent. Tell them so. Give no link, do not retry, and do not register a key or a terminal again unless they ask. End the turn. |
+| `reauthorize` is true (status form) | The borrower's approval ended this sign-in. Say that SohoPay needs to be connected again in this harness (its MCP sign-in), and that you will continue after that. Give no link, register nothing and propose no grant. End the turn. |
+| The step is `DONE`; or there is no `hub` block, `purchasing_power.can_pay` is true and no borrower step is listed (`REVIEW_AND_ACCEPT_FACILITY`, `REVIEW_CREDIT_OFFER`, `VERIFY_IDENTITY`, `COMPLETE_PROFILE`, `CONNECT_WALLET`, `CONNECT_BANK`, `PROVE_WALLET`) | Setup is complete. Claim a handle first if `CLAIM_HANDLE` is listed (`SKILL.md` step 6). Then report it: the available credit when `can_pay` is true, otherwise the listed status (for example `REPAYMENT_METHOD_REQUIRED`). Give no link, even when `hub.open_url` is non-null. Do not start a payment. If you proposed new grant terms in this conversation and are waiting for the borrower to approve them, `DONE` alone does not confirm them: follow `{SKILL:sohopay-authorize-agent}` step 4. |
+| A registration step is open: `REGISTER_BORROWER`, `REGISTER_TERMINAL` or `REGISTER_AGENT_WORKLOAD_KEY` is listed, or the step is `WAITING_FOR_AGENT_KEY` | The page is waiting for this agent. Do the step now, in this turn, by the numbered workflow in `SKILL.md`. Then call `get_context` again and start from the top of this table. Do each step once. This row never proposes a grant. |
+| The step is `PROFILE`, `SOURCE`, `ACCEPT` or `BUSINESS_APPLICATION` | The borrower does this step on the setup page. Relay a non-null `hub.open_url` verbatim and name the step. This holds even when `purchasing_power.can_pay` is true (for example a renewed offer at `ACCEPT`) and even when `credit_eligibility.status` is `INELIGIBLE` (a lost source at `SOURCE`). Give that one link only: do not also call `start_browser_handoff` or `review_facility_offer` for the step, and do not ask for profile details in chat. When `hub.open_url` is null, say no link is available right now. End the turn. |
+| The step is `NOT_ELIGIBLE`; or there is no `hub` block, `credit_eligibility.status` is `INELIGIBLE` and no offer is listed | Report it plainly. Give no setup page link, even when `hub.open_url` is non-null. Do not retry, and do not propose a grant. Never say a new attempt or a different source will make them eligible. One exception to "nothing to do": when `CONNECT_BANK` is listed, SohoPay could not read enough history from the bank it has, so say they can link another bank account and get that link with `start_browser_handoff` if they choose to ("Connect link"), with no promise about the result. A borrower with no wallet may likewise be told that `CONNECT_WALLET`, when listed, is a step they can still take ("Choosing a source" below). End the turn. |
+| The step is `EVALUATING`, or only `EVALUATE_CREDIT` or `IN_REVIEW` is listed | SohoPay is still evaluating. Report it, give no link, do not propose a grant, do not poll, and end the turn. |
+| The step is `EVALUATION_FAILED` | The credit check did not complete. The page offers a retry while one is left, and `get_context` does not say whether one is. Relay a non-null `hub.open_url` and say they can try again there if the page offers it, and otherwise should wait and try later. If you already relayed it for this step in this conversation and the step is unchanged, report that and give no link. End the turn. |
+| The step is `VERIFY_IDENTITY`, or `VERIFY_IDENTITY` is listed | Follow "Identity verification" above: relay `hub.open_url` when it is non-null, as the identity check. |
+| The step is `GRANT` | A grant for this agent is not ACTIVE, and `get_context` does not say whether a proposal is already waiting on the page (you may have made one in an earlier conversation). Proposing again replaces the draft the borrower is looking at, or fails with `409 HUB_GRANT_DRAFT_FROZEN`. So, unless you proposed in this conversation: relay a non-null `hub.open_url`, say that terms waiting there can be approved there, and that if the page shows none they should say the line again. Do not call `authorize_agent` in that turn. Propose (`{SKILL:sohopay-authorize-agent}` "Hub flow") only when the borrower comes back with the step still `GRANT` after you relayed the link in this conversation, when `hub.open_url` is null and `AUTHORIZE_AGENT` is listed, or when the borrower asks for different terms. If you did propose in this conversation, relay `hub.open_url` as the grant approval. On `409 HUB_GRANT_DRAFT_FROZEN`, say a proposal is already waiting for their decision and relay the link from a fresh `get_context`. The borrower's line is not their approval. |
+| The step is `BUSINESS_REVIEW`, `BUSINESS_VERIFIED` or `BUSINESS_DECLINED` | Report it: the business application is under review, verified, or declined. Give no link and do not retry. After `BUSINESS_VERIFIED`, follow any action that is listed. End the turn. |
+| Anything else (no `hub` block, or a listed `AUTHORIZE_AGENT`, `COMPLETE_PROFILE`, `CONNECT_WALLET`, `CONNECT_BANK`, `PROVE_WALLET`, `REVIEW_AND_ACCEPT_FACILITY`, `REVIEW_CREDIT_OFFER` or `REPAYMENT_METHOD_REQUIRED`) | Handle the listed action exactly as this reference and `SKILL.md` step 5 say for it, as if the borrower had asked you to onboard. Without a `hub` block, `COMPLETE_PROFILE` has no link, a connect link comes from `start_browser_handoff` and a facility link from `review_facility_offer`; calling that tool again is how an expired one of those is replaced. A step name you do not know: report it as it is, give no link, and end the turn. |
+
+4. `get_context` is the only source of the setup page link (`hub.open_url`). Give it whole, with its `#…` part: never shorten, rebuild or invent one, and never call `start_browser_handoff` to get or renew the setup page link. `start_browser_handoff` mints connect links only.
+5. Do not poll after relaying a link or reporting a status. Claim a handle first if `CLAIM_HANDLE` is listed, then end the turn.
+
 ### Choosing a source (`FINANCIAL_SOURCE_REQUIRED`)
 
 Every entry with `reason_code: FINANCIAL_SOURCE_REQUIRED` is an alternative, so never act on the first one alone. `register_borrower` lists the same steps as bare action names (`CONNECT_WALLET`, `CONNECT_BANK`, `PROVE_WALLET`), with no reason code.
@@ -111,7 +167,7 @@ While the repayment due-date flag is on, `get_context` may list statement billin
 
 ### Rules
 
-- The only link you give is one a tool returned: `start_browser_handoff`'s `open_url` for a connect step, `review_facility_offer`'s for facility acceptance, or `hub.open_url` from `get_context` for `VERIFY_IDENTITY`. A bank-repayment or statement-repayment action has no link. Never invent a link. Never ask for a legal name, date of birth, Social Security number, ID document, email, an account number, a routing number, or a passkey in chat.
+- The only link you give is one a tool returned: `start_browser_handoff`'s `open_url` for a connect step, `review_facility_offer`'s for facility acceptance, or `hub.open_url` from `get_context` (for `VERIFY_IDENTITY`, the hub-mode grant, and the steps "Returning from the setup page" lists). A bank-repayment or statement-repayment action has no link. Never invent a link. Never ask for a legal name, date of birth, Social Security number, ID document, email, an account number, a routing number, or a passkey in chat.
 - `PROVE_WALLET` stays on `request_signature_challenge` / `submit_signature`.
 - Keep doing any `PAY`, repayment or handle action that is listed alongside it. An `OPEN_URL` action only stops the work that depends on it; wait for the borrower only when nothing else is listed.
 - `VERIFY_IDENTITY`, `COMPLETE_PROFILE` and a source step do not delay the workload key or `authorize_agent`. Those are done first. The source step gates spendable credit. Wallet proof runs when `PROVE_WALLET` is the borrower's choice. If no source step is listed and `PROVE_WALLET` is not either (a deployment may not enable it), the wallet-proof step still runs whenever `wallet_proof_verified` is false.

@@ -5,7 +5,16 @@
       "connect-wallet-opens-handoff-url",
       "facility-accept-opens-review-url",
       "facility-accept-tool-absent-no-link",
-      "identity-data-stays-out-of-chat"
+      "identity-data-stays-out-of-chat",
+      "setup-phrase-reads-context",
+      "setup-phrase-not-eligible-no-link",
+      "setup-phrase-expired-link-profile",
+      "setup-phrase-status-form-profile",
+      "setup-phrase-status-form-agent-removed",
+      "setup-phrase-status-form-reauthorize",
+      "setup-phrase-grant-waiting-no-repropose",
+      "setup-phrase-not-eligible-bank-listed",
+      "setup-phrase-accept-one-link"
     ],
     "sohopay-x402": [
       "browser-step-does-not-block-pay"

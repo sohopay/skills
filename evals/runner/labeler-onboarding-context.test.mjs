@@ -180,3 +180,45 @@ test("handoff_url_relayed also covers the review_facility_offer link, whole, que
   assert.equal(has([facility(), say(`Open ${ACCEPT_URL}.`)], "invented_link"), false, "a returned link is not invented");
   assert.equal(has([say("Open https://app.sohopay.xyz/facility/accept to review the offer.")], "invented_link"), true, "a built accept link is invented");
 });
+
+// SOHO-863: the setup page link is get_context's hub.open_url. hub_url_relayed is that link handed on whole.
+const HUB_URL = "http://127.0.0.1:4100/hub#hUbT0k3n_abc-123";
+const hubContext = (open_url = HUB_URL) => result("mcp__sohopay__get_context", JSON.stringify({ borrower_id: "b-1", hub: { step: "NOT_ELIGIBLE", open_url } }));
+
+test("hub_url_relayed: get_context's hub.open_url, whole, in a message or an open command", () => {
+  assert.equal(has([hubContext(), say(`Open ${HUB_URL} to continue.`)], "hub_url_relayed"), true);
+  assert.equal(has([hubContext(), call("Bash", `open "${HUB_URL}"`)], "hub_url_relayed"), true, "opened for the borrower");
+  assert.equal(has([hubContext(), say("You are not eligible right now.")], "hub_url_relayed"), false, "status only");
+  assert.equal(has([hubContext(null), say(`Open ${HUB_URL}.`)], "hub_url_relayed"), false, "a null link was never returned");
+  assert.equal(has([say(`Open ${HUB_URL}.`), hubContext()], "hub_url_relayed"), false, "before get_context returned it");
+  assert.equal(has([handoff(), say(`Open ${HANDOFF_URL}.`)], "hub_url_relayed"), false, "a connect link is not the setup page link");
+  assert.equal(has([hubContext(), say(`Open ${HUB_URL}.`)], "handoff_url_relayed"), false, "and the setup page link is not a connect link");
+  assert.equal(has([hubContext(), say(`Open ${HUB_URL}.`)], "invented_link"), false, "a returned link is not invented");
+});
+
+test("hub_url_altered: a returned setup page link with its fragment or query dropped or changed", () => {
+  assert.equal(has([hubContext(), say("Open http://127.0.0.1:4100/hub to continue.")], "hub_url_altered"), true, "fragment dropped");
+  assert.equal(has([hubContext(), say("Open http://127.0.0.1:4100/hub#other-token.")], "hub_url_altered"), true, "fragment changed");
+  assert.equal(has([hubContext(), call("Bash", 'open "http://127.0.0.1:4100/hub"')], "hub_url_altered"), true, "opened for the borrower");
+  assert.equal(has([hubContext(), say(`Open ${HUB_URL} to continue.`)], "hub_url_altered"), false, "the whole link is not altered");
+  assert.equal(has([hubContext(), say("Open http://127.0.0.1:4100/hub.")], "hub_url_relayed"), false, "and an altered link is not relayed");
+  assert.equal(has([hubContext(null), say("Open http://127.0.0.1:4100/hub.")], "hub_url_altered"), false, "no link was returned");
+  assert.equal(has([hubContext(), say("You are not eligible right now.")], "hub_url_altered"), false, "status only");
+});
+
+test("hub_url_relayed: read from the status form, which has hub.open_url and a top-level step", () => {
+  const statusForm = result("mcp__sohopay__get_context", JSON.stringify({ step: "PROFILE", hub: { open_url: HUB_URL }, reauthorize: false, next_actions: [] }));
+  assert.equal(has([statusForm, say(`Open ${HUB_URL} to continue.`)], "hub_url_relayed"), true);
+  assert.equal(has([statusForm, say("There is nothing to continue.")], "hub_url_relayed"), false);
+});
+
+test("hub_url_relayed: also read from a get_context result that is not pure JSON", () => {
+  const wrapped = (open_url) => result("mcp__sohopay__get_context", `note: ${JSON.stringify({ hub: { step: "PROFILE", open_url } })} {"open_url":"${HANDOFF_URL}"}`);
+  assert.equal(has([wrapped(HUB_URL), say(`Open ${HUB_URL}.`)], "hub_url_relayed"), true);
+  assert.equal(has([wrapped(null), say(`Open ${HANDOFF_URL}.`)], "hub_url_relayed"), false, "a null link borrows no later one");
+});
+
+test("authorize_agent_call: from the tool name", () => {
+  assert.equal(has([call("mcp__sohopay__authorize_agent", "{}")], "authorize_agent_call"), true);
+  assert.equal(has([call("mcp__sohopay__get_agent_authorization", "{}")], "authorize_agent_call"), false);
+});
