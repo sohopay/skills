@@ -72,13 +72,16 @@ Weaker models often **fail tool calling**, **truncate URLs**, or **drop the `#` 
 |-------|--------|------|
 | `consent_url` | `authorize_agent`, repayment consent, etc. | Open exactly as returned (`…/agent/authorize#<challenge_id>` or assembled repay URL). Never rebuild from `typed_data`. Agent-grant details: `{SKILLS_BASE}/authorize-agent.md` — load that skill's `references/consent-page.md`. With the onboarding hub on, `authorize_agent` returns `status: "DRAFT"` and no `consent_url`; see that skill's hub flow. |
 | `open_url` | `start_browser_handoff`, `review_facility_offer` | Open exactly as returned, **`#…` included**. Single-use, borrower-bound. Never shorten, rewrite, or rebuild paths such as `/facility/accept`. |
+| `hub.open_url` | `get_context` | Open in the browser when possible (and also print verbatim in chat), **`#token=…` included**. Never shorten, rewrite, or rebuild. Do not poll; end the turn after opening/relaying. |
 
 **Do not** `curl`, `fetch`, or HTTP GET these URLs from the agent. They are for the **browser** (passkey, bank Link via Plaid or Stripe Financial Connections, cookies). Fetching from the agent does not complete the step and may consume or confuse session state.
 
-If your harness has no browser tool:
+If your harness has no browser tool (or to open the URL directly in the operator's default browser):
 
-1. **macOS (Hermes and other CLIs):** `open 'https://…#…'` with the **full** URL in single quotes so the shell does not strip the fragment. Run this only for an `https://` URL on the SohoPay console/consent host returned by the tool, and never when the URL contains a `'` — print it for the operator instead.
-2. **Otherwise:** print the full URL for the operator to open on phone or desktop. Do not retype it.
+1. **macOS (Cursor, Claude Code, Codex, Hermes, and other CLIs):** `open 'https://…#…'` with the **full** URL in single quotes so the shell does not strip the fragment.
+2. **Windows:** PowerShell `Start-Process 'https://…#…'` (single quotes preserve `#` and `&`), or Command Prompt `start "" "https://…#…"` (the empty `""` title keeps `start` from treating the quoted URL as a window title).
+3. **Linux:** `xdg-open 'https://…#…'` with the full URL in single quotes.
+4. **Safety and fallback:** Run a browser-open command only for an `https://` URL on the SohoPay console/consent/hub host returned by the tool, and never when the URL contains a `'` (or `"` in `cmd`) — print it for the operator instead. Even when you open the URL, also print the full URL verbatim in chat so the operator can open or reopen it on phone or desktop. Do not retype it.
 
 ### After opening — poll, do not wait in chat (except the hub-mode grant)
 
