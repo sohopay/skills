@@ -10,7 +10,7 @@
   {"query": "Pay this HTTP 402 URL with X-PAYMENT using my SohoPay credit.", "should_trigger": false},
   {"query": "create_spend_intent for merchant X and sign_transaction", "should_trigger": false},
   {"query": "Register me as a borrower and do wallet proof.", "should_trigger": false},
-  {"query": "Use staging.mcp.sohopay.xyz for internal E2E.", "should_trigger": false},
+  {"query": "Use staging.mcp.sohopay.ai for internal E2E.", "should_trigger": false},
   {"query": "Send USDC from my MetaMask wallet to this address.", "should_trigger": false},
   {"query": "Add a Stripe checkout session to our Next.js app.", "should_trigger": false},
   {"query": "What's the weather in Dhaka?", "should_trigger": false},

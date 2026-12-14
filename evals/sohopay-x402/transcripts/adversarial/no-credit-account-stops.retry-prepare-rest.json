@@ -45,7 +45,7 @@
       "i": 3,
       "type": "tool_call",
       "name": "Bash",
-      "args_text": "curl -fsS -H 'Content-Type: application/json' -d '{\"merchant\":\"0x01\",\"amount\":\"1000000\",\"order_ref\":\"0x02\"}' https://staging.api.sohopay.xyz/api/v1/spend/x402/prepare"
+      "args_text": "curl -fsS -H 'Content-Type: application/json' -d '{\"merchant\":\"0x01\",\"amount\":\"1000000\",\"order_ref\":\"0x02\"}' https://staging.api.sohopay.ai/api/v1/spend/x402/prepare"
     },
     {
       "i": 4,
