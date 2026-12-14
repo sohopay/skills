@@ -15,6 +15,8 @@ Execute the next checklist item only. Do not plan. **Before:** MCP connected (`{
 
 On a server advertising catalog v8+, open with `get_context` (`borrower_id` + credit + authorization + next step in one call — `{SKILL:sohopay-bootstrap}`); on v7 open with `whoami`. `whoami` usually omits `borrower_id` — use `principal_id`. `wallet: null` is normal — `get_borrower_status`. `SESSION_GATE_SKIPPED_NO_SESSION` is expected.
 
+Wherever this file says to relay `hub.open_url`, also open it in the browser when you can ("Browser consent and handoff pages" in `{SKILL:sohopay-setup}`), without polling.
+
 Load a sibling **only when that step is next**:
 
 - [ ] Onboarding until `purchasing_power.can_pay` is true — **sohopay-onboard** (`{SKILL:sohopay-onboard}`), then **sohopay-authorize-agent** in that same turn (hub-mode grant: wait for the borrower to say they approved). A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one
