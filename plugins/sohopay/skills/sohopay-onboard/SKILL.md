@@ -13,7 +13,7 @@ Execute the numbered workflow in **one turn** (except the hub-mode grant in step
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
-Browser consent and handoffs: see the "Browser consent and handoff pages" reference in `{SKILL:sohopay-setup}` (open `consent_url` / `open_url` verbatim, poll after open — never fetch handoff URLs with curl).
+Browser consent and handoffs: see the "Browser consent and handoff pages" reference in `{SKILL:sohopay-setup}` (open `consent_url` / `open_url` verbatim, poll after open — never fetch handoff URLs with curl). Wherever this skill says to relay `hub.open_url`, also open it in the browser the same way, without polling.
 
 What you say to the borrower: plain language, one next step, no tool names, status codes or ids. Wherever this skill says to report, say, tell or relay, word it as the "Talking to the person" reference in `{SKILL:sohopay-setup}` gives it; the steps, links and STOP rules here do not change.
 

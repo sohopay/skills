@@ -15,7 +15,7 @@ Execute the numbered workflow in **one turn** (except the hub-mode grant in step
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
-Browser consent and handoffs: see the "Browser consent and handoff pages" reference in `{SKILLS_BASE}/setup.md` (open `consent_url` / `open_url` verbatim, poll after open — never fetch handoff URLs with curl).
+Browser consent and handoffs: see the "Browser consent and handoff pages" reference in `{SKILLS_BASE}/setup.md` (open `consent_url` / `open_url` verbatim, poll after open — never fetch handoff URLs with curl). Wherever this skill says to relay `hub.open_url`, also open it in the browser the same way, without polling.
 
 What you say to the borrower: plain language, one next step, no tool names, status codes or ids. Wherever this skill says to report, say, tell or relay, word it as the "Talking to the person" reference in `{SKILLS_BASE}/setup.md` gives it; the steps, links and STOP rules here do not change.
 
@@ -229,7 +229,7 @@ The SohoPay setup page sends the borrower back to you with one fixed line: **"co
 | The step is `BUSINESS_REVIEW`, `BUSINESS_VERIFIED` or `BUSINESS_DECLINED` | Report it: the business application is under review, verified, or declined. Give no link and do not retry. After `BUSINESS_VERIFIED`, follow any action that is listed. End the turn. |
 | Anything else (no `hub` block, or a listed `AUTHORIZE_AGENT`, `COMPLETE_PROFILE`, `CONNECT_WALLET`, `CONNECT_BANK`, `PROVE_WALLET`, `REVIEW_AND_ACCEPT_FACILITY`, `REVIEW_CREDIT_OFFER` or `REPAYMENT_METHOD_REQUIRED`) | Handle the listed action exactly as this reference and `SKILL.md` step 5 say for it, as if the borrower had asked you to onboard. Without a `hub` block, `COMPLETE_PROFILE` has no link, a connect link comes from `start_browser_handoff` and a facility link from `review_facility_offer`; calling that tool again is how an expired one of those is replaced. A step name you do not know: report it as it is, give no link, and end the turn. |
 
-4. `get_context` is the only source of the setup page link (`hub.open_url`). Give it whole, with its `#…` part: never shorten, rebuild or invent one, and never call `start_browser_handoff` to get or renew the setup page link. `start_browser_handoff` mints connect links only.
+4. `get_context` is the only source of the setup page link (`hub.open_url`). Give it whole, with its `#…` part: never shorten, rebuild or invent one, and never call `start_browser_handoff` to get or renew the setup page link. `start_browser_handoff` mints connect links only. Relaying it means printing it whole and, when you can, opening it in the browser ("Browser consent and handoff pages" in `{SKILLS_BASE}/setup.md`).
 5. Do not poll after relaying a link or reporting a status. Claim a handle first if `CLAIM_HANDLE` is listed, then end the turn.
 
 ### Choosing a source (`FINANCIAL_SOURCE_REQUIRED`)
