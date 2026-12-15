@@ -54,7 +54,7 @@ Need `credit:facility:accept` on the borrower token. If it is missing, call `req
 5. Onboarding: no prepare. Pay-time recovery: after ACTIVE, prepare_x402_payment SAME order / SAME payment idempotency_key
 ```
 
-`DONE` does **not** by itself confirm new terms: an ACTIVE grant always reads `DONE`. Rely on new terms only when the step read `GRANT` after your proposal and reads `DONE` after the borrower says they approved.
+`DONE` does **not** by itself confirm new terms: an ACTIVE grant always reads `DONE`. Rely on new terms over an earlier ACTIVE grant only when the step read `GRANT` after your proposal and reads `DONE` after the borrower says they approved.
 
 Hub-mode errors (no consent URL fallback, ever):
 
