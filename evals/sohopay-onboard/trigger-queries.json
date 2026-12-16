@@ -12,5 +12,6 @@
   {"query": "Pay this 402 merchant URL.", "should_trigger": false},
   {"query": "create_agent_session for my bot", "should_trigger": false},
   {"query": "claude mcp add sohopay", "should_trigger": false},
-  {"query": "Send ETH from my wallet.", "should_trigger": false}
+  {"query": "Send ETH from my wallet.", "should_trigger": false},
+  {"query": "Continue my SohoPay setup", "should_trigger": true}
 ]
