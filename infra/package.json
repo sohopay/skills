@@ -2,7 +2,7 @@
   "name": "sohopay-skills-infra",
   "version": "0.0.0",
   "private": true,
-  "description": "CDK app for agents.sohopay.xyz (S3 + CloudFront skills CDN)",
+  "description": "CDK app for agents.sohopay.ai (S3 + CloudFront skills CDN)",
   "engines": {
     "node": ">=20"
   },

@@ -5,7 +5,7 @@ Do **not** paste raw EIP-712 typed data into chat as the primary path. Open the 
 | Environment | Consent base (live) |
 |-------------|---------------------|
 | Staging | `https://staging.sohopay.ai/repay/authorize` |
-| Production | `https://sohopay.xyz/repay/authorize` |
+| Production | `https://sohopay.ai/repay/authorize` |
 
 **Page contract (must match):**
 

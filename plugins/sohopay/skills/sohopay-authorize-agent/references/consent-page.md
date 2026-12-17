@@ -9,7 +9,7 @@ Do **not** paste raw EIP-712 typed data into chat as the primary path. Open the 
 | Environment | Consent base (live) |
 |-------------|---------------------|
 | Staging | `https://staging.sohopay.ai/agent/authorize` |
-| Production | `https://sohopay.xyz/agent/authorize` |
+| Production | `https://sohopay.ai/agent/authorize` |
 
 **Use `consent_url` from the challenge response — do not build the link yourself.**
 

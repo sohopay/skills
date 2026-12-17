@@ -73,9 +73,9 @@ function buildIndex(skills) {
       };
     }),
     fullContext: `${HOSTED_BASE}/skills/v1/llms-full.txt`,
-    mcpServer: 'https://mcp.sohopay.xyz',
+    mcpServer: 'https://mcp.sohopay.ai',
     mcpServerStaging: 'https://staging.mcp.sohopay.ai/mcp',
-    openApi: 'https://api.sohopay.xyz/api/docs',
+    openApi: 'https://api.sohopay.ai/api/docs',
   };
 }
 

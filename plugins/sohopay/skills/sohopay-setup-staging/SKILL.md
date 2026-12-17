@@ -9,7 +9,7 @@ metadata:
   version: "1.0"
 ---
 
-**Environment: STAGING.** Do not register production MCP (`https://mcp.sohopay.xyz`) or mix production tokens with this path.
+**Environment: STAGING.** Do not register production MCP (`https://mcp.sohopay.ai`) or mix production tokens with this path.
 
 | | Staging |
 |--|---------|

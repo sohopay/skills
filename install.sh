@@ -17,7 +17,7 @@
 #               consent page). Never written to a file by this script; passed to
 #               the harness's own secret store only.
 #   --base      Base URL serving the skill docs.
-#               Default:       https://agents.sohopay.xyz/skills/v1
+#               Default:       https://agents.sohopay.ai/skills/v1
 #               Last-resort:   https://raw.githubusercontent.com/sohopay/skills/main
 #
 # Idempotent: safe to re-run. Existing skills are refreshed; an already-registered
@@ -27,7 +27,7 @@ set -euo pipefail
 
 # --- Configuration -----------------------------------------------------------
 
-CDN_HOST="https://agents.sohopay.xyz"
+CDN_HOST="https://agents.sohopay.ai"
 CDN_BASE="${CDN_HOST}/skills/v1"
 GH_BASE="https://raw.githubusercontent.com/sohopay/skills/main"
 DEFAULT_BASE="$CDN_BASE"
@@ -70,8 +70,8 @@ BASE="${BASE%/}"   # strip trailing slash
 case "$ENV" in
   production)
     MCP_SERVER_ID="sohopay"
-    MCP_URL="https://mcp.sohopay.xyz"
-    MCP_ORIGIN="https://mcp.sohopay.xyz"
+    MCP_URL="https://mcp.sohopay.ai"
+    MCP_ORIGIN="https://mcp.sohopay.ai"
     MCP_CONNECT_DOC="mcp-connect.md"
     CHATGPT_NAME="SohoPay"
     ;;

@@ -4,19 +4,19 @@ Validated against [sohopay-backend/infrastructure/lib/config.ts](https://github.
 
 | Surface | Production | Staging |
 |---------|------------|---------|
-| Setup bootstrap (agent paste) | `Set up https://sohopay.xyz/install` | `Set up https://staging.sohopay.ai/install` |
-| Setup bootstrap (CDN fetch) | `https://agents.sohopay.xyz/skills/v1/setup.md` | `https://agents.sohopay.xyz/skills/v1/setup-staging.md` |
+| Setup bootstrap (agent paste) | `Set up https://sohopay.ai/install` | `Set up https://staging.sohopay.ai/install` |
+| Setup bootstrap (CDN fetch) | `https://agents.sohopay.ai/skills/v1/setup.md` | `https://agents.sohopay.ai/skills/v1/setup-staging.md` |
 | Setup bootstrap (GitHub last-resort) | `https://raw.githubusercontent.com/sohopay/skills/main/setup.md` | `https://raw.githubusercontent.com/sohopay/skills/develop/setup-staging.md` |
-| Agent skills CDN | `https://agents.sohopay.xyz/skills/v1/` | same CDN; use `setup-staging.md` |
-| Backend API | `https://api.sohopay.xyz` | `https://staging.api.sohopay.ai` |
-| MCP server (origin) | `https://mcp.sohopay.xyz` | `https://staging.mcp.sohopay.ai` |
-| MCP HTTP URL (register) | `https://mcp.sohopay.xyz` until PRM confirms `/mcp` | `https://staging.mcp.sohopay.ai/mcp` |
+| Agent skills CDN | `https://agents.sohopay.ai/skills/v1/` | same CDN; use `setup-staging.md` |
+| Backend API | `https://api.sohopay.ai` | `https://staging.api.sohopay.ai` |
+| MCP server (origin) | `https://mcp.sohopay.ai` | `https://staging.mcp.sohopay.ai` |
+| MCP HTTP URL (register) | `https://mcp.sohopay.ai` until PRM confirms `/mcp` | `https://staging.mcp.sohopay.ai/mcp` |
 | Borrower portal (web dashboard) | — (not live; no production portal host yet — do not suggest one) | `https://staging.borrower.sohopay.ai/` |
 
 Register harnesses against the MCP **resource** URL (staging includes the `/mcp` path). Health and OAuth protected-resource metadata stay on the MCP origin (`https://staging.mcp.sohopay.ai/health`, `/.well-known/oauth-protected-resource`). Production will use the same `/mcp` resource path once that host’s PRM is confirmed.
-| Skill index | `https://agents.sohopay.xyz/.well-known/agent-skills/index.json` | — |
+| Skill index | `https://agents.sohopay.ai/.well-known/agent-skills/index.json` | — |
 | Swagger (non-prod only) | — | backend `/api/docs` on staging API |
 
-**Staging agent prompt:** `Set up https://staging.sohopay.ai/install` (CDN fallback: `Fetch https://agents.sohopay.xyz/skills/v1/setup-staging.md and follow it.` GitHub raw only if the CDN fails.)
+**Staging agent prompt:** `Set up https://staging.sohopay.ai/install` (CDN fallback: `Fetch https://agents.sohopay.ai/skills/v1/setup-staging.md and follow it.` GitHub raw only if the CDN fails.)
 
-**Note:** Older docs may reference `sohopay.com`; production infrastructure uses the `sohopay.xyz` hosted zone. Index/`url` entries use `https://agents.sohopay.xyz/skills/v1/`. A merge to `develop` republishes that CDN (`main` does not). Staging skills are `setup-staging.md` on the same host, not a separate hostname. First-time CDN bootstrap: [../infra/MANUAL-BOOTSTRAP.md](../infra/MANUAL-BOOTSTRAP.md). `/install` is CDN-first; GitHub raw is last-resort only. Hosted skill bodies rewrite `SKILLS_BASE` to the CDN at publish so chained fetches stay on CloudFront.
+**Note:** Older docs may reference `sohopay.com`; production infrastructure uses the `sohopay.ai` hosted zone. Index/`url` entries use `https://agents.sohopay.ai/skills/v1/`. A merge to `develop` republishes that CDN (`main` does not). Staging skills are `setup-staging.md` on the same host, not a separate hostname. First-time CDN bootstrap: [../infra/MANUAL-BOOTSTRAP.md](../infra/MANUAL-BOOTSTRAP.md). `/install` is CDN-first; GitHub raw is last-resort only. Hosted skill bodies rewrite `SKILLS_BASE` to the CDN at publish so chained fetches stay on CloudFront.

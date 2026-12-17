@@ -80,7 +80,7 @@ test("invented_link (review): a bare or truncated SohoPay link is invented; a sc
   for (const t of [
     "Do it in SohoPay (sohopay.xyz) on the profile page.",
     "Staging runs on sohopay.ai hosts.",
-    "The production consent page is https://sohopay.xyz/agent/authorize.",
+    "The production consent page is https://sohopay.ai/agent/authorize.",
   ]) assert.equal(has([say(t)], "invented_link"), false, t);
 });
 

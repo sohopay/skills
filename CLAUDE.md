@@ -27,7 +27,7 @@ The system has one source of truth (`plugins/sohopay/skills/<sohopay-*>/SKILL.md
 1. **Registry skill directories** under `plugins/sohopay/skills/` — each folder is an [Agent Skill](https://agentskills.io/specification) (`name` must match the directory). `metadata.hosted_name` is the stable hosted filename (`setup`, `spend-and-pay`, `authorize-agent`, …). `sohopay-integrate` is a compatibility router only (no hosted file).
 2. **`npm run generate:hosted`** writes root `<hosted_name>.md` (curl bootstrap) and `.well-known/agent-skills/index.json` (descriptions copied from frontmatter). **Never hand-edit** those outputs.
 3. **`llms-full.txt`** concatenates hosted bodies in index order — **CI-generated, never hand-edit**. Do not tell agents to fetch it by default.
-4. On push to `develop`, `.github/workflows/deploy.yml` syncs `.well-known/` and skill files under **`/skills/v1/`** to S3 + CloudFront (`agents.sohopay.xyz`). `main` does not publish. The CDK stack is `infra/` (`AgentsSkillsStack`). First-time AWS bootstrap: `infra/MANUAL-BOOTSTRAP.md`.
+4. On push to `develop`, `.github/workflows/deploy.yml` syncs `.well-known/` and skill files under **`/skills/v1/`** to S3 + CloudFront (`agents.sohopay.ai`). `main` does not publish. The CDK stack is `infra/` (`AgentsSkillsStack`). First-time AWS bootstrap: `infra/MANUAL-BOOTSTRAP.md`.
 
 Sibling pointers in `SKILL.md` use `{SKILL:sohopay-onboard}`; the generator rewrites them to `{SKILLS_BASE}/borrower-onboard.md`. Load `references/*.md` only when the skill says to.
 
@@ -50,7 +50,7 @@ Sibling pointers in `SKILL.md` use `{SKILL:sohopay-onboard}`; the generator rewr
 - **No localhost / loopback**: `localhost`, `127.0.0.1`, `0.0.0.0` (use `{MERCHANT_BASE_URL}` etc.).
 - **No secret-like patterns**: `sk-…` keys, `AKIA…` AWS IDs, PEM private-key headers, `x-soho-service-token:` values.
 - **All Markdown links must be absolute** unless they point at `github.com/sohopay` or use `{SKILLS_BASE}` / `{SKILLS_HOST}`.
-- **No hardcoded `agents.sohopay.xyz`** outside the SKILLS_BASE HTML comment header — use `{SKILLS_BASE}` (skill files) or `{SKILLS_HOST}` (CDN origin / well-known index). Publish rewrites `SKILLS_BASE` to the CDN and `{SKILLS_HOST}` to the origin.
+- **No hardcoded `agents.sohopay.ai`** outside the SKILLS_BASE HTML comment header — use `{SKILLS_BASE}` (skill files) or `{SKILLS_HOST}` (CDN origin / well-known index). Publish rewrites `SKILLS_BASE` to the CDN and `{SKILLS_HOST}` to the origin.
 - **curl must use `-f`** (prefer `curl -fsSL`); never `curl -sL`.
 - **`index.json` ⇄ file pairing**: every `url` must be the `/skills/v1/<name>.md` form, and every `<name>.md` must exist.
 - **`setup.md` safety scaffolding**: global failure rule, a STOP before non-payRequest payment, no chat STOP before `request_borrower_token`, "Report to the operator".
@@ -61,7 +61,7 @@ Sibling pointers in `SKILL.md` use `{SKILL:sohopay-onboard}`; the generator rewr
 
 ## Conventions that are locked
 
-- **Hosted hostname is `sohopay.xyz`, never `sohopay.com`.** Canonical endpoints: `docs/endpoints.md`.
+- **Hosted hostname is `sohopay.ai`, never `sohopay.com`.** Canonical endpoints: `docs/endpoints.md`.
 - **Registry skill ID is brand-prefixed** (`sohopay-integrate`); hosted files keep generic workflow names.
 - Naming conventions table lives in `docs/PLAN.md`; registry notes in `docs/registry.md`.
 

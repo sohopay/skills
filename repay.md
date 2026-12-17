@@ -1,7 +1,7 @@
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -23,7 +23,7 @@ This skill is wallet consent repayment only. `get_context` `REPAY_STATEMENT` / `
 
 Need `repayment:execute` and `repayment:read` on the borrower token. If they are missing, call `request_borrower_token` with those scopes before the challenge.
 
-Consent URL + hash payload: [references/consent-page.md](#hosted-reference-consent-page). Staging `https://staging.sohopay.ai/repay/authorize`. Production `https://sohopay.xyz/repay/authorize`. The backend returns `consent_url` already assembled — do not rebuild the hash.
+Consent URL + hash payload: [references/consent-page.md](#hosted-reference-consent-page). Staging `https://staging.sohopay.ai/repay/authorize`. Production `https://sohopay.ai/repay/authorize`. The backend returns `consent_url` already assembled — do not rebuild the hash.
 
 ```text
 1. Reuse `borrower_id` from the orient step (`get_context`, v8+); v7 only: `whoami` (borrower_id ??= principal_id). → request_borrower_token (repayment:execute, repayment:read)
@@ -60,7 +60,7 @@ Do **not** paste raw EIP-712 typed data into chat as the primary path. Open the 
 | Environment | Consent base (live) |
 |-------------|---------------------|
 | Staging | `https://staging.sohopay.ai/repay/authorize` |
-| Production | `https://sohopay.xyz/repay/authorize` |
+| Production | `https://sohopay.ai/repay/authorize` |
 
 **Page contract (must match):**
 

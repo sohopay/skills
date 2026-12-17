@@ -1,7 +1,7 @@
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -69,7 +69,7 @@ Sign recipe + challenge map: [references/prepare-and-voucher.md](#hosted-referen
 
 | Environment | `{API_BASE}` |
 |-------------|--------------|
-| Production | `https://api.sohopay.xyz` |
+| Production | `https://api.sohopay.ai` |
 | Staging | `https://staging.api.sohopay.ai` |
 
 ---

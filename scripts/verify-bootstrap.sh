@@ -36,7 +36,7 @@ ARTIFACT="${ROOT}/verify-bootstrap.log"
 
   echo
   echo "--- hosted URL probe (optional; requires deploy) ---"
-  BASE="${AGENTS_SKILLS_BASE_URL:-https://agents.sohopay.xyz}"
+  BASE="${AGENTS_SKILLS_BASE_URL:-https://agents.sohopay.ai}"
   if curl -sfL --max-time 10 "${BASE}/skills/v1/setup.md" -o /tmp/sohopay-setup.md; then
     if grep -q "SohoPay" /tmp/sohopay-setup.md; then
       echo "setup.md reachable at ${BASE}/skills/v1/setup.md"

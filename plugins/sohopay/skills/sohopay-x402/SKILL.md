@@ -67,5 +67,5 @@ Sign recipe + challenge map: [references/prepare-and-voucher.md](references/prep
 
 | Environment | `{API_BASE}` |
 |-------------|--------------|
-| Production | `https://api.sohopay.xyz` |
+| Production | `https://api.sohopay.ai` |
 | Staging | `https://staging.api.sohopay.ai` |

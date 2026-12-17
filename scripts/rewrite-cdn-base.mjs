@@ -5,15 +5,15 @@
  * deploy staging dir, rewrite so hosted objects keep agents on CloudFront.
  *
  *   SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
- *     → SKILLS_BASE = https://agents.sohopay.xyz/skills/v1
- *   {SKILLS_HOST} → https://agents.sohopay.xyz
+ *     → SKILLS_BASE = https://agents.sohopay.ai/skills/v1
+ *   {SKILLS_HOST} → https://agents.sohopay.ai
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const GH_BASE = "https://raw.githubusercontent.com/sohopay/skills/main";
-const CDN_BASE = "https://agents.sohopay.xyz/skills/v1";
-const CDN_HOST = "https://agents.sohopay.xyz";
+const CDN_BASE = "https://agents.sohopay.ai/skills/v1";
+const CDN_HOST = "https://agents.sohopay.ai";
 
 const dir = process.argv[2];
 if (!dir) {
