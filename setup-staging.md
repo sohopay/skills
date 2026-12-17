@@ -20,7 +20,7 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 | MCP origin | `https://staging.mcp.sohopay.ai` |
 | Server id | `sohopay-staging` |
 | Borrower portal | `https://staging.borrower.sohopay.ai/` |
-| Paste | `Set up https://staging.sohopay.xyz/install` |
+| Paste | `Set up https://staging.sohopay.ai/install` |
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
