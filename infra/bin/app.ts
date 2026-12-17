@@ -34,6 +34,7 @@ new AgentsSkillsStack(app, "AgentsSkillsAiStack", {
   },
   domainName: "agents.sohopay.ai",
   hostedZoneName: "sohopay.ai",
+  deployRoleName: "SohoPaySkillsAiGitHubDeployRole",
   githubOidcProviderArn: app.node.tryGetContext(
     "sohopay:githubOidcProviderArn",
   ) as string | undefined,
