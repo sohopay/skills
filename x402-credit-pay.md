@@ -30,7 +30,7 @@ Wave 2: prepare_x402_payment (one idempotency_key per orderRef)
   X402_AGENT_KEY_NOT_REGISTERED or AGENT_AUTHORIZATION_REQUIRED → § Recovery, then retry SAME key
   RISK_FIRST_TIME_MERCHANT → retry SAME key
   CREDIT_ACCOUNT_NOT_FOUND → STOP: no credit line yet (no retry, no sign, no merchant retry)
-Wave 3: VOUCHER_ISSUED → route signing to the signer (references/signer.md): the signer's envelope mode (one file-based call) with --terminal <terminal_id> (references/signer.md "Terminal id"); use the signer's header file (curl -fsS -H @<hdrfile>) and retry the URL. No signer → SIGNER_UNAVAILABLE, stop
+Wave 3: VOUCHER_ISSUED → route signing to the signer (#hosted-reference-signer): the signer's envelope mode (one file-based call) with --terminal <terminal_id> (#hosted-reference-signer "Terminal id"); use the signer's header file (curl -fsS -H @<hdrfile>) and retry the URL. No signer → SIGNER_UNAVAILABLE, stop
   COMPLETED → header_name/header_value
   200 done | 202 poll get_settlement_status(~2s) by settlement_id; replay SAME header once CONFIRMED
 SKIP: whoami, get_borrower_status, tools/list, authorization-context, register_borrower, authorize_agent
@@ -316,9 +316,9 @@ signer ever prints `header_value` on stdout, treat it as non-conformant and **ST
 header-leaking signer and never retry the merchant with it.
 
 If **no** candidate answers → **`SIGNER_UNAVAILABLE`**: stop and report to the operator.
-Never hand-sign, never WebSearch for crypto, never `pip install` / `npm install` a crypto lib. The one exception is the pinned signer itself, installed exactly as `{SKILLS_BASE}/borrower-onboard.md` `references/workload-key.md` shows.
+Never hand-sign, never WebSearch for crypto, never `pip install` / `npm install` a crypto lib. The one exception is the pinned signer itself, installed exactly as `{SKILLS_BASE}/borrower-onboard.md#hosted-reference-workload-key` shows.
 
-**Pin + keygen carve-out (A2).** The npx tier is pinned to the exact version `@sohopay/agent-signer@0.4.0` for all voucher invocations — never a floating tag. True supply-chain integrity arrives with SP3's attested bundle (future: pin the bundle hash). **For `key generate` the npx tier is disallowed entirely** — a secret-writing command runs only on a locally-installed signer (`$SOHOPAY_SIGNER` or `sohopay-signer` on `PATH`). See `{SKILLS_BASE}/borrower-onboard.md` `references/workload-key.md` for the keygen resolution rules and the `SIGNER_KEYGEN_REQUIRES_LOCAL` install path.
+**Pin + keygen carve-out (A2).** The npx tier is pinned to the exact version `@sohopay/agent-signer@0.4.0` for all voucher invocations — never a floating tag. True supply-chain integrity arrives with SP3's attested bundle (future: pin the bundle hash). **For `key generate` the npx tier is disallowed entirely** — a secret-writing command runs only on a locally-installed signer (`$SOHOPAY_SIGNER` or `sohopay-signer` on `PATH`). See `{SKILLS_BASE}/borrower-onboard.md#hosted-reference-workload-key` for the keygen resolution rules and the `SIGNER_KEYGEN_REQUIRES_LOCAL` install path.
 
 ### Terminal id (local harnesses)
 
@@ -333,8 +333,7 @@ SohoPay call of a session (`get_context`), resolve the signer and run, as its ow
 `antigravity`. Any other value fails with `INVALID_HARNESS`; do not invent one. stdout is
 `{ "terminal_id": "<harness>:<uuid>" }`. The id is stable: the same harness on this machine
 gets the same id every session. It requires `command_contracts["terminal id"] === "workload-terminal/1"`
-in `capabilities`; an older signer lacks it, so install the pin first (`{SKILLS_BASE}/borrower-onboard.md`
-`references/workload-key.md`).
+in `capabilities`; an older signer lacks it, so install the pin first (`{SKILLS_BASE}/borrower-onboard.md#hosted-reference-workload-key`).
 
 Pass that `terminal_id` verbatim, never a value of your own, to `get_context`, `register_borrower`
 or `register_terminal`, and as `--terminal` on `key generate`, `pop sign` and `voucher sign`.
@@ -394,7 +393,7 @@ curl -fsS … -o "$dir/prep.json" {API_BASE}/api/v1/spend/x402/prepare
   path: a new session uses `--terminal`.
 
   Paste the terminal id **literally** after `--terminal` in every keyed command — never through a
-  variable. The onboarding commands (`{SKILLS_BASE}/borrower-onboard.md` `references/workload-key.md`), each as
+  variable. The onboarding commands (`{SKILLS_BASE}/borrower-onboard.md#hosted-reference-workload-key`), each as
   its own Bash call exactly as shown:
 
   ```
