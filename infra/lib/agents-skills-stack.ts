@@ -14,6 +14,8 @@ export interface AgentsSkillsStackProps extends cdk.StackProps {
   hostedZoneName: string;
   /** Import an existing GitHub OIDC provider instead of creating a second one. */
   githubOidcProviderArn?: string;
+  /** IAM role name for GitHub Actions deploy (override when running two stacks in one account). */
+  deployRoleName?: string;
 }
 
 /**
@@ -125,7 +127,7 @@ export class AgentsSkillsStack extends cdk.Stack {
         });
 
     const deployRole = new iam.Role(this, "GitHubDeployRole", {
-      roleName: "SohoPaySkillsGitHubDeployRole",
+      roleName: props.deployRoleName ?? "SohoPaySkillsGitHubDeployRole",
       description:
         "Assumed by GitHub Actions via OIDC to publish sohopay/skills to the agents CDN (develop only)",
       maxSessionDuration: Duration.hours(1),
