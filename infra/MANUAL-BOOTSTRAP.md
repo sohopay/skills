@@ -11,13 +11,15 @@ From this directory (`skills/infra`):
 ```bash
 npm install
 npx cdk bootstrap aws://$CDK_DEFAULT_ACCOUNT/us-east-1   # once per account/region
-npx cdk deploy
+npx cdk deploy AgentsSkillsStack
 ```
+
+The app holds two stacks, so `cdk deploy` needs a stack name. `AgentsSkillsAiStack` (`agents.sohopay.ai`) deploys the same way; the steps below are for `AgentsSkillsStack`.
 
 `cdk.json` already imports the account GitHub OIDC provider (`sohopay:githubOidcProviderArn`). Override only if that ARN is wrong:
 
 ```bash
-npx cdk deploy -c sohopay:githubOidcProviderArn=arn:aws:iam::<account>:oidc-provider/token.actions.githubusercontent.com
+npx cdk deploy AgentsSkillsStack -c sohopay:githubOidcProviderArn=arn:aws:iam::<account>:oidc-provider/token.actions.githubusercontent.com
 ```
 
 `HostedZone.fromLookup` needs live AWS credentials at synth time. Confirm DNS for `sohopay.xyz` is in this account before deploy.

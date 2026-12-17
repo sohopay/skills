@@ -19,7 +19,7 @@ Execute this grant in the same turn (hub flow: the borrower's approval is the on
 
 **Two response shapes.** The shape of the `authorize_agent` response decides the flow, and `status: "DRAFT"` alone selects the hub flow. No `status` (onboarding hub off) → the challenge flow below. `status: "DRAFT"` (onboarding hub on) → the hub flow under it. Never mix them: a DRAFT has no `consent_url` and no `challenge_id`.
 
-Challenge flow, consent link: open the `consent_url` returned by the challenge **verbatim** (`…/agent/authorize#<challenge_id>`) — never rebuild it from `typed_data`. Details: [references/consent-page.md](references/consent-page.md). Staging `https://staging.sohopay.ai/agent/authorize`. Production `https://sohopay.xyz/agent/authorize`.
+Challenge flow, consent link: open the `consent_url` returned by the challenge **verbatim** (`…/agent/authorize#<challenge_id>`) — never rebuild it from `typed_data`. Details: [references/consent-page.md](references/consent-page.md). Staging `https://staging.hub.sohopay.ai/agent/authorize`. Production `https://hub.sohopay.ai/agent/authorize`.
 
 Onboarding defaults (no pending merchant): `max_per_payment=1000000` (1 USDC), `daily_limit=5000000` (5 USDC), `valid_until` ~7 days, omit `allowed_merchant_ids`. These are inside the passkey-only browser thresholds. On pay-time recovery, cover the pending payment; terms above the browser thresholds require an EOA signature in addition to passkey step-up.
 

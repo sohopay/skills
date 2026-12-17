@@ -23,7 +23,7 @@ This skill is wallet consent repayment only. `get_context` `REPAY_STATEMENT` / `
 
 Need `repayment:execute` and `repayment:read` on the borrower token. If they are missing, call `request_borrower_token` with those scopes before the challenge.
 
-Consent URL + hash payload: [references/consent-page.md](#hosted-reference-consent-page). Staging `https://staging.sohopay.ai/repay/authorize`. Production `https://sohopay.xyz/repay/authorize`. The backend returns `consent_url` already assembled — do not rebuild the hash.
+Consent URL + hash payload: [references/consent-page.md](#hosted-reference-consent-page). Staging `https://staging.hub.sohopay.ai/repay/authorize`. Production `https://hub.sohopay.ai/repay/authorize`. The backend returns `consent_url` already assembled — do not rebuild the hash.
 
 ```text
 1. Reuse `borrower_id` from the orient step (`get_context`, v8+); v7 only: `whoami` (borrower_id ??= principal_id). → request_borrower_token (repayment:execute, repayment:read)
@@ -59,8 +59,10 @@ Do **not** paste raw EIP-712 typed data into chat as the primary path. Open the 
 
 | Environment | Consent base (live) |
 |-------------|---------------------|
-| Staging | `https://staging.sohopay.ai/repay/authorize` |
-| Production | `https://sohopay.xyz/repay/authorize` |
+| Staging | `https://staging.hub.sohopay.ai/repay/authorize` |
+| Production | `https://hub.sohopay.ai/repay/authorize` |
+
+The path may start with `/legacy` (`/legacy/repay/authorize`) when the setup page is off for the borrower. That link is valid too: open what the backend returned.
 
 **Page contract (must match):**
 
