@@ -8,8 +8,8 @@ Skill index for AI agents integrating with the SohoPay MCP gateway, merchant-as-
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -40,7 +40,7 @@ Browser consent and handoff pages (verbatim URLs, polling, harness limits): [ref
 - [ ] Step 1–2: harness + network-only prereqs — [references/prereqs.md](#setup--hosted-reference-prereqs)
 - [ ] Step 3: sticky skills — **skip** unless asked — [references/sticky-install.md](#setup--hosted-reference-sticky-install)
 - [ ] Signer, before MCP: if `sohopay-signer` is missing or older than the pin, run `npm i -g @sohopay/agent-signer@0.4.0` and continue. Do not stop, and do not ask the operator to reply. Never use `sudo` or change npm settings; stop if the install fails. ChatGPT skips the local signer. Details: [references/prereqs.md](#setup--hosted-reference-prereqs)
-- [ ] Step 4: activate **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`). Hosted MCP origin — **production:** `https://mcp.sohopay.xyz`. **Staging path:** use the staging MCP origin pinned by **sohopay-setup-staging** (`https://staging.mcp.sohopay.ai`), never the production host
+- [ ] Step 4: activate **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`). Hosted MCP origin — **production:** `https://mcp.sohopay.ai`. **Staging path:** use the staging MCP origin pinned by **sohopay-setup-staging** (`https://staging.mcp.sohopay.ai`), never the production host
 - [ ] Step 5: smoke the **hosted** connection — health + read-only `get_context` (v7: `whoami` / `get_borrower_status`). A first-time agent gets the status form from `get_context` and a refusal from `whoami` ("status-only access until the borrower approves it"): both mean the connection works, so do not retry `whoami`. Do not run `npm run smoke`. Local MCP setup is currently not available
 - [ ] Step 6: onboard until spendable credit — **sohopay-onboard** (`{SKILLS_BASE}/borrower-onboard.md`): one `get_context` step at a time until `purchasing_power.can_pay` is true. Do not wait for the first payment, and do not start one
 - [ ] Report — [references/report.md](#setup--hosted-reference-report). Give it even when onboarding ended the turn on a blocker (`VERIFY_IDENTITY`, `COMPLETE_PROFILE`, a status, or a borrower handoff)
@@ -199,7 +199,7 @@ Example, setup stopped at the identity check:
 >
 > Good to know: repayment is due weekly, on Sunday.
 >
-> Technical details: connected as `sohopay` (`https://mcp.sohopay.xyz`), signing helper 0.4.0, offline skills skipped.
+> Technical details: connected as `sohopay` (`https://mcp.sohopay.ai`), signing helper 0.4.0, offline skills skipped.
 
 
 <a id="setup--hosted-reference-sticky-install"></a>
@@ -344,8 +344,8 @@ say:
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -355,7 +355,7 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
 **Substitute SKILLS_BASE into every fetch URL below** — replace `{SKILLS_BASE}` with the value on the line above before running any `curl`.
 
-**Environment: STAGING.** Do not register production MCP (`https://mcp.sohopay.xyz`) or mix production tokens with this path.
+**Environment: STAGING.** Do not register production MCP (`https://mcp.sohopay.ai`) or mix production tokens with this path.
 
 | | Staging |
 |--|---------|
@@ -379,8 +379,8 @@ Onboarding finishes in one turn on these staging hosts when `authorize_agent` re
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -398,7 +398,7 @@ Execute the hosted path. Do not plan. Local MCP setup is currently not available
 
 | Environment | `{API_BASE}` | `{MCP_URL}` | `{MCP_ORIGIN}` | `{MCP_SERVER_ID}` | `{BORROWER_PORTAL_URL}` |
 |-------------|--------------|-------------|----------------|-------------------|--------------------------|
-| **Production** | `https://api.sohopay.xyz` | `https://mcp.sohopay.xyz` | `https://mcp.sohopay.xyz` | `sohopay` | — (no portal yet; skip the dashboard suggestion) |
+| **Production** | `https://api.sohopay.ai` | `https://mcp.sohopay.ai` | `https://mcp.sohopay.ai` | `sohopay` | — (no portal yet; skip the dashboard suggestion) |
 | **Staging** | `https://staging.api.sohopay.ai` | `https://staging.mcp.sohopay.ai/mcp` | `https://staging.mcp.sohopay.ai` | `sohopay-staging` | `https://staging.borrower.sohopay.ai/` |
 
 Do not mix production and staging hosts. Staging stub: `{SKILLS_BASE}/mcp-connect-staging.md`.
@@ -646,8 +646,8 @@ curl -fsSL {MCP_ORIGIN}/.well-known/oauth-protected-resource
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -659,7 +659,7 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
 **Environment: STAGING.** Server id `sohopay-staging`. Register `https://staging.mcp.sohopay.ai/mcp`. Origin `https://staging.mcp.sohopay.ai`. API `https://staging.api.sohopay.ai`. Borrower portal (web dashboard): `https://staging.borrower.sohopay.ai/`. Do not overwrite a production `sohopay` entry.
 
-**Existing `sohopay-staging` entry:** if the harness already has `sohopay-staging` registered with any other URL (for example the retired `staging.mcp.sohopay.xyz`), remove that entry and register the URL above, then log in again. Do not keep or reuse the old URL.
+**Existing `sohopay-staging` entry:** if the harness already has `sohopay-staging` registered with any other URL (for example a retired staging MCP host), remove that entry and register the URL above, then log in again. Do not keep or reuse the old URL.
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
@@ -672,8 +672,8 @@ Follow **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`) with the staging
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -1241,8 +1241,8 @@ Registering the key does **not** authorize spending. Immediately follow `{SKILLS
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -1322,8 +1322,8 @@ privacy change), `handle:claim` for `claim_handle` + `check_handle_availability`
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -1379,8 +1379,8 @@ Call `request_borrower_token` with no chat prompt during onboarding. On a later 
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -1568,8 +1568,8 @@ On an **HTTP 402 / merchant-as-settler** payRequest, do **not** STOP for signing
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -1637,7 +1637,7 @@ Sign recipe + challenge map: [references/prepare-and-voucher.md](#x402-credit-pa
 
 | Environment | `{API_BASE}` |
 |-------------|--------------|
-| Production | `https://api.sohopay.xyz` |
+| Production | `https://api.sohopay.ai` |
 | Staging | `https://staging.api.sohopay.ai` |
 
 ---
@@ -2100,8 +2100,8 @@ On V2 staging, `sign_transaction` may return `CUSTODIAL_SIGNING_DISABLED` — sw
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -2237,8 +2237,8 @@ Then call `authorize_agent` with `challenge_id` + `wallet_address` + `signature`
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -2363,8 +2363,8 @@ operator asks why a payment was smaller than the balance.
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -2456,8 +2456,8 @@ Then call `request_repayment` with `challenge_id` + `wallet_address` + `signatur
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -2535,8 +2535,8 @@ Request body hash: RFC 8785 canonical JSON + SHA-256 on backend.
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -2673,8 +2673,8 @@ Creating a delegated session grants an agent spending authority on the borrower'
 
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->

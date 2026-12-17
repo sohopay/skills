@@ -1,7 +1,7 @@
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -32,7 +32,7 @@ Browser consent and handoff pages (verbatim URLs, polling, harness limits): [ref
 - [ ] Step 1–2: harness + network-only prereqs — [references/prereqs.md](#hosted-reference-prereqs)
 - [ ] Step 3: sticky skills — **skip** unless asked — [references/sticky-install.md](#hosted-reference-sticky-install)
 - [ ] Signer, before MCP: if `sohopay-signer` is missing or older than the pin, run `npm i -g @sohopay/agent-signer@0.4.0` and continue. Do not stop, and do not ask the operator to reply. Never use `sudo` or change npm settings; stop if the install fails. ChatGPT skips the local signer. Details: [references/prereqs.md](#hosted-reference-prereqs)
-- [ ] Step 4: activate **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`). Hosted MCP origin — **production:** `https://mcp.sohopay.xyz`. **Staging path:** use the staging MCP origin pinned by **sohopay-setup-staging** (`https://staging.mcp.sohopay.ai`), never the production host
+- [ ] Step 4: activate **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`). Hosted MCP origin — **production:** `https://mcp.sohopay.ai`. **Staging path:** use the staging MCP origin pinned by **sohopay-setup-staging** (`https://staging.mcp.sohopay.ai`), never the production host
 - [ ] Step 5: smoke the **hosted** connection — health + read-only `get_context` (v7: `whoami` / `get_borrower_status`). A first-time agent gets the status form from `get_context` and a refusal from `whoami` ("status-only access until the borrower approves it"): both mean the connection works, so do not retry `whoami`. Do not run `npm run smoke`. Local MCP setup is currently not available
 - [ ] Step 6: onboard until spendable credit — **sohopay-onboard** (`{SKILLS_BASE}/borrower-onboard.md`): one `get_context` step at a time until `purchasing_power.can_pay` is true. Do not wait for the first payment, and do not start one
 - [ ] Report — [references/report.md](#hosted-reference-report). Give it even when onboarding ended the turn on a blocker (`VERIFY_IDENTITY`, `COMPLETE_PROFILE`, a status, or a borrower handoff)
@@ -191,7 +191,7 @@ Example, setup stopped at the identity check:
 >
 > Good to know: repayment is due weekly, on Sunday.
 >
-> Technical details: connected as `sohopay` (`https://mcp.sohopay.xyz`), signing helper 0.4.0, offline skills skipped.
+> Technical details: connected as `sohopay` (`https://mcp.sohopay.ai`), signing helper 0.4.0, offline skills skipped.
 
 
 <a id="hosted-reference-sticky-install"></a>

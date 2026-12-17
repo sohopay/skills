@@ -7,7 +7,7 @@ Canonical source for **SohoPay agent skills** — the docs an AI coding agent fe
 Paste this into your agent (Claude Code, Cursor, Codex, Hermes, or the ChatGPT app):
 
 ```
-Set up https://sohopay.xyz/install
+Set up https://sohopay.ai/install
 ```
 
 The agent fetches that URL as markdown, then follows `setup.md` (MCP connect, optional sticky skills, borrower onboard STOPs).
@@ -15,14 +15,14 @@ The agent fetches that URL as markdown, then follows `setup.md` (MCP connect, op
 Fallback if the site is unreachable — CDN first, GitHub raw last:
 
 ```
-Fetch https://agents.sohopay.xyz/skills/v1/setup.md and
+Fetch https://agents.sohopay.ai/skills/v1/setup.md and
 follow the instructions in it to set up SohoPay in this environment.
 ```
 
 Prefer to read the instructions first (for humans):
 
 ```bash
-curl -fsSL https://agents.sohopay.xyz/skills/v1/setup.md \
+curl -fsSL https://agents.sohopay.ai/skills/v1/setup.md \
   || curl -fsSL https://raw.githubusercontent.com/sohopay/skills/main/setup.md
 ```
 
@@ -37,12 +37,12 @@ Set up https://staging.sohopay.ai/install
 Fallback (CDN, then GitHub raw):
 
 ```
-Fetch https://agents.sohopay.xyz/skills/v1/setup-staging.md and
+Fetch https://agents.sohopay.ai/skills/v1/setup-staging.md and
 follow the instructions in it to set up SohoPay in this environment.
 ```
 
 ```bash
-curl -fsSL https://agents.sohopay.xyz/skills/v1/setup-staging.md \
+curl -fsSL https://agents.sohopay.ai/skills/v1/setup-staging.md \
   || curl -fsSL https://raw.githubusercontent.com/sohopay/skills/develop/setup-staging.md
 ```
 
@@ -53,7 +53,7 @@ Register the hosted Streamable HTTP server, then complete OAuth in the harness (
 | | Production | Staging |
 |---|------------|---------|
 | Server id | `sohopay` | `sohopay-staging` |
-| MCP URL | `https://mcp.sohopay.xyz` | `https://staging.mcp.sohopay.ai/mcp` |
+| MCP URL | `https://mcp.sohopay.ai` | `https://staging.mcp.sohopay.ai/mcp` |
 
 Do **not** pass `--header "Authorization: …"` on the OAuth path. If the server rejects a supplied header, some harnesses mark the connection failed instead of falling back to OAuth.
 
@@ -61,7 +61,7 @@ Do **not** pass `--header "Authorization: …"` on the OAuth path. If the server
 
 ```bash
 # Production
-claude mcp add --transport http sohopay https://mcp.sohopay.xyz
+claude mcp add --transport http sohopay https://mcp.sohopay.ai
 claude mcp login sohopay
 
 # Staging
@@ -75,13 +75,13 @@ Or authorize from inside Claude Code: `/mcp` → Authenticate.
 
 Prefills **Add custom connector** (web / Claude Desktop). You still confirm in Claude before it is added. This is not Claude Code.
 
-One-click: [Add production](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=SohoPay&connectorUrl=https%3A%2F%2Fmcp.sohopay.xyz) · [Add staging](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=SohoPay%20Staging&connectorUrl=https%3A%2F%2Fstaging.mcp.sohopay.ai%2Fmcp)
+One-click: [Add production](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=SohoPay&connectorUrl=https%3A%2F%2Fmcp.sohopay.ai) · [Add staging](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=SohoPay%20Staging&connectorUrl=https%3A%2F%2Fstaging.mcp.sohopay.ai%2Fmcp)
 
 ### Codex
 
 ```bash
 # Production
-codex mcp add sohopay --url https://mcp.sohopay.xyz
+codex mcp add sohopay --url https://mcp.sohopay.ai
 codex mcp login sohopay
 
 # Staging
@@ -93,7 +93,7 @@ Alternatively edit `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.sohopay]
-url = "https://mcp.sohopay.xyz"
+url = "https://mcp.sohopay.ai"
 auth = "oauth"
 ```
 
@@ -107,7 +107,7 @@ Or edit `~/.cursor/mcp.json` (create the file if absent), with **no** `headers`:
 {
   "mcpServers": {
     "sohopay": {
-      "url": "https://mcp.sohopay.xyz"
+      "url": "https://mcp.sohopay.ai"
     }
   }
 }
@@ -119,7 +119,7 @@ Staging: use id `sohopay-staging` and `"url": "https://staging.mcp.sohopay.ai/mc
 
 ```bash
 # Production
-gemini mcp add --transport http --scope user sohopay https://mcp.sohopay.xyz
+gemini mcp add --transport http --scope user sohopay https://mcp.sohopay.ai
 
 # Staging
 gemini mcp add --transport http --scope user sohopay-staging https://staging.mcp.sohopay.ai/mcp
@@ -131,7 +131,7 @@ Then authenticate with `/mcp auth sohopay` (or `sohopay-staging`).
 
 ```bash
 # Production
-hermes mcp add sohopay --url https://mcp.sohopay.xyz --auth oauth
+hermes mcp add sohopay --url https://mcp.sohopay.ai --auth oauth
 hermes mcp login sohopay
 
 # Staging
@@ -141,13 +141,13 @@ hermes mcp login sohopay-staging
 
 ### VS Code / GitHub Copilot
 
-One-click: [Add production](https://vscode.dev/redirect/mcp/install?name=sohopay&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.sohopay.xyz%22%7D) · [Add staging](https://vscode.dev/redirect/mcp/install?name=sohopay-staging&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fstaging.mcp.sohopay.ai%2Fmcp%22%7D)
+One-click: [Add production](https://vscode.dev/redirect/mcp/install?name=sohopay&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.sohopay.ai%22%7D) · [Add staging](https://vscode.dev/redirect/mcp/install?name=sohopay-staging&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fstaging.mcp.sohopay.ai%2Fmcp%22%7D)
 
 Or CLI:
 
 ```bash
 # Production
-code --add-mcp '{"name":"sohopay","type":"http","url":"https://mcp.sohopay.xyz"}'
+code --add-mcp '{"name":"sohopay","type":"http","url":"https://mcp.sohopay.ai"}'
 
 # Staging
 code --add-mcp '{"name":"sohopay-staging","type":"http","url":"https://staging.mcp.sohopay.ai/mcp"}'
@@ -157,7 +157,7 @@ Or Command Palette → **MCP: Add Server** → HTTP, paste the MCP URL, then com
 
 ### Visual Studio
 
-One-click: [Add production](https://vs-open.link/mcp-install?%7B%22name%22%3A%22sohopay%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.sohopay.xyz%22%7D) · [Add staging](https://vs-open.link/mcp-install?%7B%22name%22%3A%22sohopay-staging%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fstaging.mcp.sohopay.ai%2Fmcp%22%7D)
+One-click: [Add production](https://vs-open.link/mcp-install?%7B%22name%22%3A%22sohopay%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.sohopay.ai%22%7D) · [Add staging](https://vs-open.link/mcp-install?%7B%22name%22%3A%22sohopay-staging%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fstaging.mcp.sohopay.ai%2Fmcp%22%7D)
 
 Then complete OAuth when Visual Studio prompts.
 
@@ -168,7 +168,7 @@ Configured in ChatGPT settings (web), not a CLI. Requires a paid plan with **Dev
 1. At `https://chatgpt.com`, enable **Developer Mode** (Settings → Apps/Connectors → Advanced settings; labels shift between releases).
 2. **Settings → Connectors → Create**:
    - **Name:** `SohoPay` or `SohoPay Staging`
-   - **MCP server URL:** `https://mcp.sohopay.xyz` or `https://staging.mcp.sohopay.ai/mcp`
+   - **MCP server URL:** `https://mcp.sohopay.ai` or `https://staging.mcp.sohopay.ai/mcp`
    - **Authentication:** `OAuth`
 3. Approve the browser consent page, then enable the connector in the chat tools menu.
 
@@ -176,7 +176,7 @@ Write tools must pass `idempotency_key` as a tool argument (UUID v4).
 
 ### Goose
 
-Requires the Goose desktop app. One-click: [Add production](goose://extension?url=https%3A%2F%2Fmcp.sohopay.xyz&type=streamable_http&id=sohopay&name=SohoPay&description=SohoPay%20USDC%20micro-credit%20for%20AI%20agents) · [Add staging](goose://extension?url=https%3A%2F%2Fstaging.mcp.sohopay.ai%2Fmcp&type=streamable_http&id=sohopay-staging&name=SohoPay%20Staging&description=SohoPay%20USDC%20micro-credit%20for%20AI%20agents)
+Requires the Goose desktop app. One-click: [Add production](goose://extension?url=https%3A%2F%2Fmcp.sohopay.ai&type=streamable_http&id=sohopay&name=SohoPay&description=SohoPay%20USDC%20micro-credit%20for%20AI%20agents) · [Add staging](goose://extension?url=https%3A%2F%2Fstaging.mcp.sohopay.ai%2Fmcp&type=streamable_http&id=sohopay-staging&name=SohoPay%20Staging&description=SohoPay%20USDC%20micro-credit%20for%20AI%20agents)
 
 ### LM Studio
 
@@ -190,7 +190,7 @@ Edit `~/.codeium/windsurf/mcp_config.json` (or Cascade → Manage MCPs → View 
 {
   "mcpServers": {
     "sohopay": {
-      "serverUrl": "https://mcp.sohopay.xyz"
+      "serverUrl": "https://mcp.sohopay.ai"
     }
   }
 }
@@ -221,17 +221,17 @@ Onboarding finishes in one turn: the agent requests the borrower token without a
 
 | Path | Purpose |
 |------|---------|
-| `setup.md`, `*.md` | Hosted skill docs (served from raw GitHub in dev, `agents.sohopay.xyz` at launch) |
+| `setup.md`, `*.md` | Hosted skill docs (served from raw GitHub in dev, `agents.sohopay.ai` at launch) |
 | `.well-known/agent-skills/index.json` | Machine-readable skill index |
 | `plugins/sohopay/skills/` | Open-registry skill packages (`SKILL.md` per skill) |
 | `install.sh` | Deterministic non-agent installer for operators/CI |
 | `scripts/validate-skills.mjs` | CI guardrails |
 | `scripts/generate-llms-full.mjs` | Builds `llms-full.txt` |
-| `infra/` | CDK `AgentsSkillsStack` for `agents.sohopay.xyz` |
+| `infra/` | CDK `AgentsSkillsAiStack` for `agents.sohopay.ai` |
 
 ## Canonical endpoints
 
-See [docs/endpoints.md](docs/endpoints.md). Public skill host uses the `sohopay.xyz` Route53 zone (`agents.sohopay.xyz`).
+See [docs/endpoints.md](docs/endpoints.md). Public skill host uses the `sohopay.ai` Route53 zone (`agents.sohopay.ai`).
 
 **Architecture plan:** [docs/PLAN.md](docs/PLAN.md) · **Engineering notes:** [docs/engineering-notes.md](docs/engineering-notes.md)
 
@@ -244,7 +244,7 @@ npm run generate:llms-full
 
 ## Deploy
 
-A push to `main` or `develop` runs `.github/workflows/validate.yml`. A push to `develop` (or **Deploy agent skills** `workflow_dispatch` on `develop`) runs `.github/workflows/deploy.yml` and publishes skill markdown and `llms-full.txt` under `/skills/v1/` on `agents.sohopay.xyz`. `main` does not publish.
+A push to `main` or `develop` runs `.github/workflows/validate.yml`. A push to `develop` (or **Deploy agent skills** `workflow_dispatch` on `develop`) runs `.github/workflows/deploy.yml` and publishes skill markdown and `llms-full.txt` under `/skills/v1/` on `agents.sohopay.ai`. `main` does not publish.
 
 First-time AWS bootstrap (CDK stack, GitHub secrets, first `workflow_dispatch`, go-live curls): [infra/MANUAL-BOOTSTRAP.md](infra/MANUAL-BOOTSTRAP.md). Until those secrets exist, deploy preflight skips publish.
 

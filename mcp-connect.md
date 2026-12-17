@@ -1,7 +1,7 @@
 <!-- SKILLS_BASE: set to the base URL serving these docs.
      Dev:  https://raw.githubusercontent.com/sohopay/skills/main
-     Prod: https://agents.sohopay.xyz/skills/v1
-     SKILLS_HOST (CDN origin): https://agents.sohopay.xyz
+     Prod: https://agents.sohopay.ai/skills/v1
+     SKILLS_HOST (CDN origin): https://agents.sohopay.ai
      Fetch order: local sticky → {SKILLS_BASE} → GitHub raw last-resort.
      Publish rewrites SKILLS_BASE to Prod and {SKILLS_HOST} to the origin. -->
 <!-- Generated from plugins/sohopay/skills — do not hand-edit this file. Run npm run generate:hosted -->
@@ -19,7 +19,7 @@ Execute the hosted path. Do not plan. Local MCP setup is currently not available
 
 | Environment | `{API_BASE}` | `{MCP_URL}` | `{MCP_ORIGIN}` | `{MCP_SERVER_ID}` | `{BORROWER_PORTAL_URL}` |
 |-------------|--------------|-------------|----------------|-------------------|--------------------------|
-| **Production** | `https://api.sohopay.xyz` | `https://mcp.sohopay.xyz` | `https://mcp.sohopay.xyz` | `sohopay` | — (no portal yet; skip the dashboard suggestion) |
+| **Production** | `https://api.sohopay.ai` | `https://mcp.sohopay.ai` | `https://mcp.sohopay.ai` | `sohopay` | — (no portal yet; skip the dashboard suggestion) |
 | **Staging** | `https://staging.api.sohopay.ai` | `https://staging.mcp.sohopay.ai/mcp` | `https://staging.mcp.sohopay.ai` | `sohopay-staging` | `https://staging.borrower.sohopay.ai/` |
 
 Do not mix production and staging hosts. Staging stub: `{SKILLS_BASE}/mcp-connect-staging.md`.

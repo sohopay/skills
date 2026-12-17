@@ -23,4 +23,4 @@ Example, setup stopped at the identity check:
 >
 > Good to know: repayment is due weekly, on Sunday.
 >
-> Technical details: connected as `sohopay` (`https://mcp.sohopay.xyz`), signing helper 0.4.0, offline skills skipped.
+> Technical details: connected as `sohopay` (`https://mcp.sohopay.ai`), signing helper 0.4.0, offline skills skipped.

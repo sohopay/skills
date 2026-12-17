@@ -1,6 +1,6 @@
 # SohoPay Agent Skills
 
-> **Status:** MVP implemented (2026-06-27). Hosted URLs use the validated `sohopay.xyz` zone (`agents.sohopay.xyz`). The original plan referenced `agents.sohopay.com`; see [endpoints.md](./endpoints.md) for canonical production hostnames.
+> **Status:** MVP implemented (2026-06-27). Hosted URLs use the validated `sohopay.ai` zone (`agents.sohopay.ai`). The original plan referenced `agents.sohopay.com`; see [endpoints.md](./endpoints.md) for canonical production hostnames.
 
 ## Naming conventions (locked)
 
@@ -8,7 +8,7 @@
 |-------|------------|---------|
 | GitHub org + repo | `sohopay/skills` | Canonical public skills repository |
 | Open registry install | `npx skills add sohopay/skills -g` | Same org/repo as GitHub |
-| Public skill host | `sohopay` subdomain, no hyphen | `https://agents.sohopay.xyz/skills/v1/setup.md` |
+| Public skill host | `sohopay` subdomain, no hyphen | `https://agents.sohopay.ai/skills/v1/setup.md` |
 | Registry skill ID | `sohopay-*` kebab-case | `sohopay-integrate` (avoids generic collisions) |
 | Hosted skill filenames | generic workflow names | `setup.md`, `mcp-connect.md`, `borrower-onboard.md` |
 | User-facing brand | `SohoPay` | docs and landing copy |
@@ -45,7 +45,7 @@ flowchart LR
 
 1. **Curl bootstrap (primary):**
    ```bash
-   curl -fsSL https://agents.sohopay.xyz/skills/v1/setup.md
+   curl -fsSL https://agents.sohopay.ai/skills/v1/setup.md
    ```
 
 2. **Open skills registry (secondary, after validation):**
@@ -59,7 +59,7 @@ Canonical source: **`sohopay/skills`**. Mirror in `sohopay-backend/.cursor/skill
 
 1. **Org/repo gate:** `sohopay` GitHub org exists; `sohopay/skills` repo with CODEOWNERS.
 2. **Registry gate:** validate `npx skills add sohopay/skills -g` against package layout.
-3. **Endpoint gate:** confirm DNS for `agents.sohopay.xyz`, MCP host, and API docs host.
+3. **Endpoint gate:** confirm DNS for `agents.sohopay.ai`, MCP host, and API docs host.
 4. **Source-of-truth gate:** one canonical repo; no manual edits to mirrored copies.
 5. **Security lint gate:** CI fails on localhost URLs, secret-like patterns, broken links, invalid `index.json`.
 
@@ -73,7 +73,7 @@ flowchart TB
     Backend["sohopay-backend"]
     Contract["@soho/mcp-contract"]
   end
-  subgraph hosting [agents.sohopay.xyz]
+  subgraph hosting [agents.sohopay.ai]
     S3["S3 bucket"]
     CF["CloudFront"]
     WellKnown["/.well-known/agent-skills/index.json"]
@@ -121,11 +121,11 @@ flowchart TB
 
 **Landing one-liner:**
 
-> Run `curl -fsSL https://agents.sohopay.xyz/skills/v1/setup.md` and follow the setup instructions to connect your agent to SohoPay.
+> Run `curl -fsSL https://agents.sohopay.ai/skills/v1/setup.md` and follow the setup instructions to connect your agent to SohoPay.
 
 ## Hosting
 
-- S3 + CloudFront + Route53 for `agents.sohopay.xyz` (`us-east-1`)
+- S3 + CloudFront + Route53 for `agents.sohopay.ai` (`us-east-1`)
 - CI on `sohopay/skills` `main`: `aws s3 sync` to `/skills/v1/` + invalidate `/skills/v1/*` and `/.well-known/agent-skills/*`
 - CDK stack: `AgentsSkillsStack` in [`skills/infra`](../infra) (not backend/site infra)
 - Operator bootstrap: [`infra/MANUAL-BOOTSTRAP.md`](../infra/MANUAL-BOOTSTRAP.md)

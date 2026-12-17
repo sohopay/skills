@@ -1,13 +1,13 @@
-# Deploy hosted skills to agents.sohopay.xyz (S3 + CloudFront).
+# Deploy hosted skills to agents.sohopay.ai (S3 + CloudFront).
 #
 # Required GitHub repository secrets (sohopay/skills repo):
-#   AWS_DEPLOY_ROLE_ARN  — AgentsSkillsDeployRoleArn (SohoPaySkillsGitHubDeployRole)
+#   AWS_DEPLOY_ROLE_ARN  — AgentsSkillsDeployRoleArn of AgentsSkillsAiStack (SohoPaySkillsAiGitHubDeployRole)
 #   AGENTS_SKILLS_BUCKET — AgentsSkillsBucket
 #   AGENTS_SKILLS_CF_ID  — AgentsSkillsDistributionId
 #
 # Bootstrap (cdk deploy + secrets + first publish): infra/MANUAL-BOOTSTRAP.md
 # OIDC trust is repo:sohopay/skills:ref:refs/heads/develop (not the backend ECS role).
-# Only develop publishes agents.sohopay.xyz. GitHub evaluates this file on the
+# Only develop publishes agents.sohopay.ai. GitHub evaluates this file on the
 # branch that was pushed — until the same workflow is on main, a main push still
 # uses main's older trigger; drop main from the live OIDC trust so that cannot
 # publish. workflow_dispatch is develop-only via the deploy job if.
@@ -17,7 +17,7 @@
 # exist, a failed sync fails the job. Content correctness is covered independently
 # by validate.yml on every push and PR.
 #
-# Hosted URLs are https://agents.sohopay.xyz/skills/v1/<name>.md (matches index.json).
+# Hosted URLs are https://agents.sohopay.ai/skills/v1/<name>.md (matches index.json).
 name: Deploy agent skills
 
 on:
@@ -64,7 +64,7 @@ jobs:
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipping publish to agents.sohopay.xyz — missing secrets: ${missing[*]}"
+            echo "::notice::Skipping publish to agents.sohopay.ai — missing secrets: ${missing[*]}"
           fi
 
   deploy:

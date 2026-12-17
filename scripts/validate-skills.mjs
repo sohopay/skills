@@ -136,7 +136,7 @@ for (const dirName of dirs) {
   checkNativeLinks(dirName, raw);
   const withoutComments = raw.replace(/<!--[\s\S]*?-->/g, '');
   if (/agents\.sohopay\.xyz/.test(withoutComments)) {
-    fail(`${dirName} hardcodes agents.sohopay.xyz — use {SKILL:} / {SKILLS_BASE}`);
+    fail(`${dirName} hardcodes agents.sohopay.ai — use {SKILL:} / {SKILLS_BASE}`);
   }
   if (HOSTED_SKILL_DIRS.includes(dirName) && !data.metadata?.hosted_name) {
     fail(`${dirName} missing metadata.hosted_name`);
@@ -195,7 +195,7 @@ for (const file of SKILL_FILES) {
   checkHostedLinks(file, content);
   const withoutComments = content.replace(/<!--[\s\S]*?-->/g, '');
   if (/agents\.sohopay\.xyz/.test(withoutComments)) {
-    fail(`${file} hardcodes agents.sohopay.xyz outside the SKILLS_BASE header — use {SKILLS_BASE}`);
+    fail(`${file} hardcodes agents.sohopay.ai outside the SKILLS_BASE header — use {SKILLS_BASE}`);
   }
   pass(`${file} hosted content checks`);
 }

@@ -12,7 +12,7 @@ Activate **one** row. Do not load the others. Do not plan.
 
 | Intent | Skill |
 |--------|-------|
-| Set up / `https://sohopay.xyz/install` | `sohopay-setup` |
+| Set up / `https://sohopay.ai/install` | `sohopay-setup` |
 | Staging / `https://staging.sohopay.ai/install` | `sohopay-setup-staging` |
 | Connect MCP | `sohopay-mcp-connect` |
 | Staging MCP | `sohopay-mcp-connect-staging` |
