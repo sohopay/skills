@@ -13,7 +13,7 @@ function namespaceAnchors(body, name) {
   const ids = new Set([...body.matchAll(/<a id="(hosted-reference-[\w-]+)">/g)].map((m) => m[1]));
   return body
     .replace(/<a id="(hosted-reference-[\w-]+)">/g, `<a id="${name}--$1">`)
-    .replace(/(?<!\.md)#(hosted-reference-[\w-]+)/g, (_, id) => {
+    .replace(/(?<=[(`])#(hosted-reference-[\w-]+)/g, (_, id) => {
       if (!ids.has(id)) throw new Error(`${name}.md links to #${id}, which it does not define`);
       return `#${name}--${id}`;
     });
