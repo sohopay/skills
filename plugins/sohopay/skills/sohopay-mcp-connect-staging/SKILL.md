@@ -15,4 +15,4 @@ metadata:
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
-Follow **sohopay-mcp-connect** (`{SKILL:sohopay-mcp-connect}`) with the staging row pinned. Harness menus: that skill’s `references/harnesses.md`.
+Follow **sohopay-mcp-connect** (`{SKILL:sohopay-mcp-connect}`) with the staging row pinned. Harness menus: `{SKILL:sohopay-mcp-connect}` `references/harnesses.md`.

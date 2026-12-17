@@ -19,7 +19,7 @@ export interface AgentsSkillsStackProps extends cdk.StackProps {
 }
 
 /**
- * Private S3 + CloudFront + Route53 for https://agents.sohopay.ai/skills/v1/.
+ * Private S3 + CloudFront + Route53 for https://<domainName>/skills/v1/.
  * Content is published by sohopay/skills `.github/workflows/deploy.yml`.
  */
 export class AgentsSkillsStack extends cdk.Stack {

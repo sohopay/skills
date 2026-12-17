@@ -4,8 +4,10 @@ Do **not** paste raw EIP-712 typed data into chat as the primary path. Open the 
 
 | Environment | Consent base (live) |
 |-------------|---------------------|
-| Staging | `https://staging.sohopay.ai/repay/authorize` |
-| Production | `https://sohopay.ai/repay/authorize` |
+| Staging | `https://staging.hub.sohopay.ai/repay/authorize` |
+| Production | `https://hub.sohopay.ai/repay/authorize` |
+
+The path may start with `/legacy` (`/legacy/repay/authorize`) when the setup page is off for the borrower. That link is valid too: open what the backend returned.
 
 **Page contract (must match):**
 

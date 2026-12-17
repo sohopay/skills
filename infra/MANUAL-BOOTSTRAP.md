@@ -2,6 +2,8 @@
 
 One-time operator steps. After this, a push to `develop` (or **Deploy agent skills** `workflow_dispatch` on `develop`) publishes `https://agents.sohopay.ai/skills/v1/`. `main` does not publish.
 
+**Switching from `agents.sohopay.xyz`:** `AgentsSkillsAiStack` is already deployed. Set the three GitHub secrets (step 2) to its outputs **before** merging the change that moves the hosted URLs to `.ai`. Otherwise CI keeps publishing to the `.xyz` bucket and every `.ai` URL answers 403.
+
 Requires AWS credentials in the **same account that owns the `sohopay.ai` hosted zone** (the marketing site account). CloudFront ACM must stay in `us-east-1`.
 
 ## 1. Deploy the stack
@@ -11,13 +13,15 @@ From this directory (`skills/infra`):
 ```bash
 npm install
 npx cdk bootstrap aws://$CDK_DEFAULT_ACCOUNT/us-east-1   # once per account/region
-npx cdk deploy
+npx cdk deploy AgentsSkillsAiStack
 ```
+
+The app holds two stacks, so `cdk deploy` needs a stack name. `AgentsSkillsStack` is the older `agents.sohopay.xyz` stack; the steps below are for `AgentsSkillsAiStack`.
 
 `cdk.json` already imports the account GitHub OIDC provider (`sohopay:githubOidcProviderArn`). Override only if that ARN is wrong:
 
 ```bash
-npx cdk deploy -c sohopay:githubOidcProviderArn=arn:aws:iam::<account>:oidc-provider/token.actions.githubusercontent.com
+npx cdk deploy AgentsSkillsAiStack -c sohopay:githubOidcProviderArn=arn:aws:iam::<account>:oidc-provider/token.actions.githubusercontent.com
 ```
 
 `HostedZone.fromLookup` needs live AWS credentials at synth time. Confirm DNS for `sohopay.ai` is in this account before deploy.
@@ -36,7 +40,7 @@ Copy these stack outputs:
 
 On `sohopay/skills` → Settings → Secrets and variables → Actions, create the three secrets above. Do **not** reuse the backend ECS deploy role.
 
-The OIDC trust on `SohoPaySkillsGitHubDeployRole` allows only:
+The OIDC trust on `SohoPaySkillsAiGitHubDeployRole` allows only:
 
 - `repo:sohopay/skills:ref:refs/heads/develop`
 
@@ -75,7 +79,7 @@ AGENTS_SKILLS_BASE_URL=https://agents.sohopay.ai bash scripts/verify-bootstrap.s
 
 ## 5. Restrict OIDC trust to `develop` (AWS CLI)
 
-Required once if the live role still trusts `main` (alone or with `develop`). This is the only AWS change: `iam:UpdateAssumeRolePolicy` on `SohoPaySkillsGitHubDeployRole`. S3, CloudFront, Route53, ACM, the GitHub OIDC provider, and GitHub Actions secrets stay as they are. After this, a later `cdk deploy` from `lib/agents-skills-stack.ts` matches.
+For the `.xyz` stack (`AgentsSkillsStack`) only. Required once if its live role still trusts `main` (alone or with `develop`). This is the only AWS change: `iam:UpdateAssumeRolePolicy` on `SohoPaySkillsGitHubDeployRole`. S3, CloudFront, Route53, ACM, the GitHub OIDC provider, and GitHub Actions secrets stay as they are. After this, a later `cdk deploy` from `lib/agents-skills-stack.ts` matches.
 
 Use credentials for the account that owns the skills stack (`iam:GetRole` and `iam:UpdateAssumeRolePolicy` on that role). Needs `jq`.
 

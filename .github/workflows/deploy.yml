@@ -1,7 +1,7 @@
 # Deploy hosted skills to agents.sohopay.ai (S3 + CloudFront).
 #
 # Required GitHub repository secrets (sohopay/skills repo):
-#   AWS_DEPLOY_ROLE_ARN  — AgentsSkillsDeployRoleArn (SohoPaySkillsGitHubDeployRole)
+#   AWS_DEPLOY_ROLE_ARN  — AgentsSkillsDeployRoleArn of AgentsSkillsAiStack (SohoPaySkillsAiGitHubDeployRole)
 #   AGENTS_SKILLS_BUCKET — AgentsSkillsBucket
 #   AGENTS_SKILLS_CF_ID  — AgentsSkillsDistributionId
 #

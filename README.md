@@ -227,7 +227,7 @@ Onboarding finishes in one turn: the agent requests the borrower token without a
 | `install.sh` | Deterministic non-agent installer for operators/CI |
 | `scripts/validate-skills.mjs` | CI guardrails |
 | `scripts/generate-llms-full.mjs` | Builds `llms-full.txt` |
-| `infra/` | CDK `AgentsSkillsStack` for `agents.sohopay.ai` |
+| `infra/` | CDK `AgentsSkillsAiStack` for `agents.sohopay.ai` |
 
 ## Canonical endpoints
 
