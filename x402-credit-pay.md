@@ -198,7 +198,7 @@ Do **not** hand-roll the signature or the header. Resolve a signer and run one c
   `mktemp -d` (note the printed `<dir>`), write the prepare response byte-for-byte to
   `<dir>/prep.json` with the file-write tool, then one Bash call
   `voucher sign --envelope --terminal <terminal_id> --input <dir>/prep.json --write-header <dir>/hdr.txt --output json`.
-  `--terminal` takes this install's `terminal_id` (signer.md "Terminal id"); the signer finds the
+  `--terminal` takes this install's `terminal_id` (`#hosted-reference-signer` "Terminal id"); the signer finds the
   key from it — never name, read or parse a key file; the private key never enters `argv`/`stdin`.
 - Assert `header_name === "PAYMENT-SIGNATURE"`; cross-check the signer's `payment_id` +
   `agent_key_jkt` against the prepare `voucher.paymentId` + `voucher.agentKeyJkt` (mismatch →

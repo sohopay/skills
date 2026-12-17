@@ -496,7 +496,7 @@ Resolve via `{SKILLS_BASE}/x402-credit-pay.md#hosted-reference-signer`, with two
 
 ### Generate + register (once per terminal)
 
-Use the `terminal_id` from **Terminal id** in `{SKILLS_BASE}/x402-credit-pay.md#hosted-reference-signer` for `--terminal`, for `terminal_id` in the input and for `fields.terminalId`. It is the same id you passed to `register_borrower` / `register_terminal`. signer.md's `--terminal` bullet shows both commands below — copy them from there, filling in only the JSON values. Never name a key file, and never `ls`, `stat` or `echo` anything under `~/.agents`: the signer checks the key; the agent never inspects it.
+Use the `terminal_id` from **Terminal id** in `{SKILLS_BASE}/x402-credit-pay.md#hosted-reference-signer` for `--terminal`, for `terminal_id` in the input and for `fields.terminalId`. It is the same id you passed to `register_borrower` / `register_terminal`. The `--terminal` bullet in `{SKILLS_BASE}/x402-credit-pay.md#hosted-reference-signer` shows both commands below — copy them from there, filling in only the JSON values. Never name a key file, and never `ls`, `stat` or `echo` anything under `~/.agents`: the signer checks the key; the agent never inspects it.
 
 **Paste the terminal id itself** after `--terminal`, exactly as `terminal id` printed it. Never put it in a variable. Write `<signer>` exactly as the candidate that answered (`sohopay-signer` or `"$SOHOPAY_SIGNER"`) — never an absolute path to the binary and never `${SOHOPAY_SIGNER:-…}`.
 
@@ -557,7 +557,7 @@ Surface the signer's error **code** and stop. The same holds for the resolver st
 | `KEY_PERSIST_FAILED` | Surface the I/O failure; do not retry blindly |
 | `MALFORMED_INPUT` | Fix the call shape (e.g. a wrongly client-supplied `nonce`/`iat`) and retry correctly |
 | `INVALID_HARNESS` | `terminal id` got a harness outside its list. Stop and surface — never invent a harness name |
-| `INLINE_KEY_REJECTED` | Not a stop: re-run the **same** command once, as its own Bash call, with `--terminal <terminal_id>` (as signer.md shows it); **never** retry with an inline key |
+| `INLINE_KEY_REJECTED` | Not a stop: re-run the **same** command once, as its own Bash call, with `--terminal <terminal_id>` (as `{SKILLS_BASE}/x402-credit-pay.md#hosted-reference-signer` shows it); **never** retry with an inline key |
 
 Registering the key does **not** authorize spending. Immediately follow `{SKILLS_BASE}/authorize-agent.md` — do not wait for a payRequest or a `prepare_x402_payment` 403. Pay-time `AGENT_AUTHORIZATION_REQUIRED` is recovery only. Voucher signing after `VOUCHER_ISSUED`: `{SKILLS_BASE}/x402-credit-pay.md`.
 
