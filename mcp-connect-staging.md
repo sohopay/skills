@@ -17,4 +17,4 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
-Follow **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`) with the staging row pinned. Harness menus: that skill’s `references/harnesses.md`.
+Follow **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`) with the staging row pinned. Harness menus: `{SKILLS_BASE}/mcp-connect.md#hosted-reference-harnesses`.

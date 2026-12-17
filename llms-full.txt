@@ -78,9 +78,9 @@ Weaker models often **fail tool calling**, **truncate URLs**, or **drop the `#` 
 
 | Field | Source | Rule |
 |-------|--------|------|
-| `consent_url` | `authorize_agent`, repayment consent, etc. | Open exactly as returned (`…/agent/authorize#<challenge_id>` or assembled repay URL). Never rebuild from `typed_data`. Agent-grant details: `{SKILLS_BASE}/authorize-agent.md` — load that skill's `references/consent-page.md`. With the onboarding hub on, `authorize_agent` returns `status: "DRAFT"` and no `consent_url`; see that skill's hub flow. |
+| `consent_url` | `authorize_agent`, repayment consent, etc. | Open exactly as returned (`…/agent/authorize#<challenge_id>` or assembled repay URL). Never rebuild from `typed_data`. Agent-grant details: load `{SKILLS_BASE}/authorize-agent.md#hosted-reference-consent-page`. With the onboarding hub on, `authorize_agent` returns `status: "DRAFT"` and no `consent_url`; see that skill's hub flow. |
 | `open_url` | `start_browser_handoff`, `review_facility_offer` | Open exactly as returned, **`#…` included**. Single-use, borrower-bound. Never shorten, rewrite, or rebuild paths such as `/facility/accept`. |
-| `hub.open_url` | `get_context` | **Only when the onboarding flow says to relay it for the current step** (`{SKILLS_BASE}/borrower-onboard.md` — load `references/onboarding-context.md`); a non-null link is not by itself a reason to give or open it. Do any step the onboarding flow puts before it (for example a listed workload-key registration). This row never, by itself, calls `authorize_agent`. When you do relay it, also open it in the operator's own default browser with the command below if you can (never with a browser tool you drive), **`#token=…` included**. Never shorten, rewrite, or rebuild. Do not poll. |
+| `hub.open_url` | `get_context` | **Only when the onboarding flow says to relay it for the current step** (load `{SKILLS_BASE}/borrower-onboard.md#hosted-reference-onboarding-context`); a non-null link is not by itself a reason to give or open it. Do any step the onboarding flow puts before it (for example a listed workload-key registration). This row never, by itself, calls `authorize_agent`. When you do relay it, also open it in the operator's own default browser with the command below if you can (never with a browser tool you drive), **`#token=…` included**. Never shorten, rewrite, or rebuild. Do not poll. |
 
 **Do not** `curl`, `fetch`, or HTTP GET these URLs from the agent. They are for the **browser** (passkey, bank Link via Plaid or Stripe Financial Connections, cookies). Fetching from the agent does not complete the step and may consume or confuse session state.
 
@@ -93,7 +93,7 @@ To open a URL in the operator's own default browser (the only way to open `hub.o
 
 ### After opening — poll, do not wait in chat (except the hub-mode grant)
 
-When a skill says to poll `get_context` or `get_agent_authorization`, do that on a **5 s** interval for the cap that skill states (onboarding handoffs: 15 minutes; agent authorization with a `challenge_id`: 2 minutes; a hub-flow DRAFT has no `challenge_id` and is not polled), or 10 minutes if it states none. **Do not** ask the borrower to type "done" or end the turn waiting for chat. Exception: a hub-flow grant (`authorize_agent` returned `status: "DRAFT"`) is not polled; end the turn and check `get_context` `hub.step` once after the borrower says they approved (`{SKILLS_BASE}/authorize-agent.md`). If the step has not cleared within the cap (or the handoff token has expired), stop polling, tell the operator which step is outstanding, and offer to re-issue the link. Onboarding handoff polling: `{SKILLS_BASE}/borrower-onboard.md` — load `references/onboarding-context.md` ("Connect link", "Facility acceptance").
+When a skill says to poll `get_context` or `get_agent_authorization`, do that on a **5 s** interval for the cap that skill states (onboarding handoffs: 15 minutes; agent authorization with a `challenge_id`: 2 minutes; a hub-flow DRAFT has no `challenge_id` and is not polled), or 10 minutes if it states none. **Do not** ask the borrower to type "done" or end the turn waiting for chat. Exception: a hub-flow grant (`authorize_agent` returned `status: "DRAFT"`) is not polled; end the turn and check `get_context` `hub.step` once after the borrower says they approved (`{SKILLS_BASE}/authorize-agent.md`). If the step has not cleared within the cap (or the handoff token has expired), stop polling, tell the operator which step is outstanding, and offer to re-issue the link. Onboarding handoff polling: load `{SKILLS_BASE}/borrower-onboard.md#hosted-reference-onboarding-context` ("Connect link", "Facility acceptance").
 
 ### Success pages without "return to agent"
 
@@ -103,7 +103,7 @@ Some harnesses (for example **Hermes**, at the time of writing) register only **
 
 ### MCP OAuth login (separate from handoff URLs)
 
-CLI MCP login starts a **local callback listener** on the operator's machine. If that listener stops before the browser returns, the operator sees `ERR_CONNECTION_REFUSED` on `/callback` even when consent succeeded. So **start the login yourself as a long-running command** (at least 5 minutes, never an ordinary shell call that may exit in ~30 s), tell the operator to approve in the browser, and wait for it to finish. Ask the operator to run login in a normal Terminal tab only on the listed fallbacks. Defaults and Hermes `oauth.timeout`: `{SKILLS_BASE}/mcp-connect.md` — load `references/harnesses.md` ("OAuth browser login").
+CLI MCP login starts a **local callback listener** on the operator's machine. If that listener stops before the browser returns, the operator sees `ERR_CONNECTION_REFUSED` on `/callback` even when consent succeeded. So **start the login yourself as a long-running command** (at least 5 minutes, never an ordinary shell call that may exit in ~30 s), tell the operator to approve in the browser, and wait for it to finish. Ask the operator to run login in a normal Terminal tab only on the listed fallbacks. Defaults and Hermes `oauth.timeout`: load `{SKILLS_BASE}/mcp-connect.md#hosted-reference-harnesses` ("OAuth browser login").
 
 
 <a id="hosted-reference-prereqs"></a>
@@ -663,7 +663,7 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
-Follow **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`) with the staging row pinned. Harness menus: that skill’s `references/harnesses.md`.
+Follow **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`) with the staging row pinned. Harness menus: `{SKILLS_BASE}/mcp-connect.md#hosted-reference-harnesses`.
 
 
 ---
@@ -1596,7 +1596,7 @@ Wave 2: prepare_x402_payment (one idempotency_key per orderRef)
   X402_AGENT_KEY_NOT_REGISTERED or AGENT_AUTHORIZATION_REQUIRED → § Recovery, then retry SAME key
   RISK_FIRST_TIME_MERCHANT → retry SAME key
   CREDIT_ACCOUNT_NOT_FOUND → STOP: no credit line yet (no retry, no sign, no merchant retry)
-Wave 3: VOUCHER_ISSUED → route signing to the signer (references/signer.md): the signer's envelope mode (one file-based call) with --terminal <terminal_id> (references/signer.md "Terminal id"); use the signer's header file (curl -fsS -H @<hdrfile>) and retry the URL. No signer → SIGNER_UNAVAILABLE, stop
+Wave 3: VOUCHER_ISSUED → route signing to the signer (#hosted-reference-signer): the signer's envelope mode (one file-based call) with --terminal <terminal_id> (#hosted-reference-signer "Terminal id"); use the signer's header file (curl -fsS -H @<hdrfile>) and retry the URL. No signer → SIGNER_UNAVAILABLE, stop
   COMPLETED → header_name/header_value
   200 done | 202 poll get_settlement_status(~2s) by settlement_id; replay SAME header once CONFIRMED
 SKIP: whoami, get_borrower_status, tools/list, authorization-context, register_borrower, authorize_agent
