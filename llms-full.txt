@@ -78,9 +78,9 @@ Weaker models often **fail tool calling**, **truncate URLs**, or **drop the `#` 
 
 | Field | Source | Rule |
 |-------|--------|------|
-| `consent_url` | `authorize_agent`, repayment consent, etc. | Open exactly as returned (`…/agent/authorize#<challenge_id>` or assembled repay URL). Never rebuild from `typed_data`. Agent-grant details: `{SKILLS_BASE}/authorize-agent.md` — load that skill's `references/consent-page.md`. With the onboarding hub on, `authorize_agent` returns `status: "DRAFT"` and no `consent_url`; see that skill's hub flow. |
+| `consent_url` | `authorize_agent`, repayment consent, etc. | Open exactly as returned (`…/agent/authorize#<challenge_id>` or assembled repay URL). Never rebuild from `typed_data`. Agent-grant details: load `{SKILLS_BASE}/authorize-agent.md#hosted-reference-consent-page`. With the onboarding hub on, `authorize_agent` returns `status: "DRAFT"` and no `consent_url`; see that skill's hub flow. |
 | `open_url` | `start_browser_handoff`, `review_facility_offer` | Open exactly as returned, **`#…` included**. Single-use, borrower-bound. Never shorten, rewrite, or rebuild paths such as `/facility/accept`. |
-| `hub.open_url` | `get_context` | **Only when the onboarding flow says to relay it for the current step** (`{SKILLS_BASE}/borrower-onboard.md` — load `references/onboarding-context.md`); a non-null link is not by itself a reason to give or open it. Do any step the onboarding flow puts before it (for example a listed workload-key registration). This row never, by itself, calls `authorize_agent`. When you do relay it, also open it in the operator's own default browser with the command below if you can (never with a browser tool you drive), **`#token=…` included**. Never shorten, rewrite, or rebuild. Do not poll. |
+| `hub.open_url` | `get_context` | **Only when the onboarding flow says to relay it for the current step** (load `{SKILLS_BASE}/borrower-onboard.md#hosted-reference-onboarding-context`); a non-null link is not by itself a reason to give or open it. Do any step the onboarding flow puts before it (for example a listed workload-key registration). This row never, by itself, calls `authorize_agent`. When you do relay it, also open it in the operator's own default browser with the command below if you can (never with a browser tool you drive), **`#token=…` included**. Never shorten, rewrite, or rebuild. Do not poll. |
 
 **Do not** `curl`, `fetch`, or HTTP GET these URLs from the agent. They are for the **browser** (passkey, bank Link via Plaid or Stripe Financial Connections, cookies). Fetching from the agent does not complete the step and may consume or confuse session state.
 
@@ -93,7 +93,7 @@ To open a URL in the operator's own default browser (the only way to open `hub.o
 
 ### After opening — poll, do not wait in chat (except the hub-mode grant)
 
-When a skill says to poll `get_context` or `get_agent_authorization`, do that on a **5 s** interval for the cap that skill states (onboarding handoffs: 15 minutes; agent authorization with a `challenge_id`: 2 minutes; a hub-flow DRAFT has no `challenge_id` and is not polled), or 10 minutes if it states none. **Do not** ask the borrower to type "done" or end the turn waiting for chat. Exception: a hub-flow grant (`authorize_agent` returned `status: "DRAFT"`) is not polled; end the turn and check `get_context` `hub.step` once after the borrower says they approved (`{SKILLS_BASE}/authorize-agent.md`). If the step has not cleared within the cap (or the handoff token has expired), stop polling, tell the operator which step is outstanding, and offer to re-issue the link. Onboarding handoff polling: `{SKILLS_BASE}/borrower-onboard.md` — load `references/onboarding-context.md` ("Connect link", "Facility acceptance").
+When a skill says to poll `get_context` or `get_agent_authorization`, do that on a **5 s** interval for the cap that skill states (onboarding handoffs: 15 minutes; agent authorization with a `challenge_id`: 2 minutes; a hub-flow DRAFT has no `challenge_id` and is not polled), or 10 minutes if it states none. **Do not** ask the borrower to type "done" or end the turn waiting for chat. Exception: a hub-flow grant (`authorize_agent` returned `status: "DRAFT"`) is not polled; end the turn and check `get_context` `hub.step` once after the borrower says they approved (`{SKILLS_BASE}/authorize-agent.md`). If the step has not cleared within the cap (or the handoff token has expired), stop polling, tell the operator which step is outstanding, and offer to re-issue the link. Onboarding handoff polling: load `{SKILLS_BASE}/borrower-onboard.md#hosted-reference-onboarding-context` ("Connect link", "Facility acceptance").
 
 ### Success pages without "return to agent"
 
@@ -103,7 +103,7 @@ Some harnesses (for example **Hermes**, at the time of writing) register only **
 
 ### MCP OAuth login (separate from handoff URLs)
 
-CLI MCP login starts a **local callback listener** on the operator's machine. If that listener stops before the browser returns, the operator sees `ERR_CONNECTION_REFUSED` on `/callback` even when consent succeeded. So **start the login yourself as a long-running command** (at least 5 minutes, never an ordinary shell call that may exit in ~30 s), tell the operator to approve in the browser, and wait for it to finish. Ask the operator to run login in a normal Terminal tab only on the listed fallbacks. Defaults and Hermes `oauth.timeout`: `{SKILLS_BASE}/mcp-connect.md` — load `references/harnesses.md` ("OAuth browser login").
+CLI MCP login starts a **local callback listener** on the operator's machine. If that listener stops before the browser returns, the operator sees `ERR_CONNECTION_REFUSED` on `/callback` even when consent succeeded. So **start the login yourself as a long-running command** (at least 5 minutes, never an ordinary shell call that may exit in ~30 s), tell the operator to approve in the browser, and wait for it to finish. Ask the operator to run login in a normal Terminal tab only on the listed fallbacks. Defaults and Hermes `oauth.timeout`: load `{SKILLS_BASE}/mcp-connect.md#hosted-reference-harnesses` ("OAuth browser login").
 
 
 <a id="hosted-reference-prereqs"></a>
@@ -176,7 +176,7 @@ Then confirm `sohopay-signer capabilities --output json` answers `signer_protoco
 
 ## Report to the operator
 
-One short message, written for the person, not for a developer: follow the "Talking to the person" reference of this skill (`references/talking-to-the-user.md`). No architecture recap, no list of the steps you ran, no tool names or status codes.
+One short message, written for the person, not for a developer: follow the "Talking to the person" reference of this skill ([references/talking-to-the-user.md](#hosted-reference-talking-to-the-user)). No architecture recap, no list of the steps you ran, no tool names or status codes.
 
 In this order:
 
@@ -663,7 +663,7 @@ SKILLS_BASE = https://raw.githubusercontent.com/sohopay/skills/main
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
-Follow **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`) with the staging row pinned. Harness menus: that skill’s `references/harnesses.md`.
+Follow **sohopay-mcp-connect** (`{SKILLS_BASE}/mcp-connect.md`) with the staging row pinned. Harness menus: `{SKILLS_BASE}/mcp-connect.md#hosted-reference-harnesses`.
 
 
 ---
@@ -868,7 +868,7 @@ Never guess either id. Never take one from another account, an earlier conversat
 Order, in one turn:
 
 1. `get_context` with this host's `terminal_id` (step 0). The status form comes back.
-2. `REGISTER_AGENT_WORKLOAD_KEY` listed: generate or reuse the key and sign a fresh proof with the signer, using the form's `borrower_id` (`references/workload-key.md`), then `register_agent_workload_key`.
+2. `REGISTER_AGENT_WORKLOAD_KEY` listed: generate or reuse the key and sign a fresh proof with the signer, using the form's `borrower_id` ([references/workload-key.md](#hosted-reference-workload-key)), then `register_agent_workload_key`.
 3. Do not call `request_borrower_token`.
 4. `authorize_agent` with the form's `operational_agent_id` and `borrower_id` and the onboarding defaults (`{SKILLS_BASE}/authorize-agent.md`). It returns `status: "DRAFT"`.
 5. `get_context` again and relay `hub.open_url` when it is non-null, per the table under "Returning from the setup page". End the turn. The borrower finishes sign-in, identity, source, offer and the one approval on that page.
@@ -1073,7 +1073,7 @@ This substitution holds for the human-direct flow (the default), where the calle
 **MCP `borrower_type`:** `HUMAN` | `AGENT` | `BUSINESS`  
 **Backend also accepts** `INDIVIDUAL` (alias for human); prefer the MCP values when calling tools.
 
-Typical MCP fields (execute-time): `borrower_id`, `terminal_id`. A local harness passes the id from `terminal id --harness` (`{SKILLS_BASE}/x402-credit-pay.md` `references/signer.md` "Terminal id"); only a remote-only connector (ChatGPT, Claude.ai web) leaves it out and gets the shared default. Returns `operational_agent_id`, `terminal_id`, `agent_id` (bytes32 — do not pass that as `operational_agent_id`), `spend_ready`, `available_credit`.
+Typical MCP fields (execute-time): `borrower_id`, `terminal_id`. A local harness passes the id from `terminal id --harness` (`{SKILLS_BASE}/x402-credit-pay.md#hosted-reference-signer` "Terminal id"); only a remote-only connector (ChatGPT, Claude.ai web) leaves it out and gets the shared default. Returns `operational_agent_id`, `terminal_id`, `agent_id` (bytes32 — do not pass that as `operational_agent_id`), `spend_ready`, `available_credit`.
 
 `register_borrower` is also the **terminal bind** for an already-onboarded borrower on a new MCP host. Call it before `register_agent_workload_key`. When `get_context` lists `REGISTER_TERMINAL`, the borrower exists but this terminal does not: call `register_terminal` with the same input. Do not invent `terminal_id` — use the signer's id, or none on a remote-only connector.
 
@@ -1149,7 +1149,7 @@ Required before Protocol V2 x402 (`prepare_x402_payment` → `VOUCHER_ISSUED`). 
 
 ### Resolve the signer (keygen rules)
 
-Resolve via `{SKILLS_BASE}/x402-credit-pay.md` `references/signer.md`, with two keygen-specific gates on top of the shared resolver:
+Resolve via `{SKILLS_BASE}/x402-credit-pay.md#hosted-reference-signer`, with two keygen-specific gates on top of the shared resolver:
 
 1. **The npx tier is disallowed for `key generate`.** A secret-writing command runs only on a locally-installed signer: `$SOHOPAY_SIGNER`, then `sohopay-signer` on `PATH`. `$SOHOPAY_SIGNER` comes from the operator's environment — the agent **never** sets it inline.
 2. **`command_contracts["key generate"]` must equal `"workload-keygen/1"`** (read from `<signer> capabilities --output json`). An absent key ⇒ fail closed `SIGNER_KEYGEN_UNSUPPORTED`.
@@ -1168,7 +1168,7 @@ Resolve via `{SKILLS_BASE}/x402-credit-pay.md` `references/signer.md`, with two 
 
 ### Generate + register (once per terminal)
 
-Use the `terminal_id` from **Terminal id** in `{SKILLS_BASE}/x402-credit-pay.md` `references/signer.md` for `--terminal`, for `terminal_id` in the input and for `fields.terminalId`. It is the same id you passed to `register_borrower` / `register_terminal`. signer.md's `--terminal` bullet shows both commands below — copy them from there, filling in only the JSON values. Never name a key file, and never `ls`, `stat` or `echo` anything under `~/.agents`: the signer checks the key; the agent never inspects it.
+Use the `terminal_id` from **Terminal id** in `{SKILLS_BASE}/x402-credit-pay.md#hosted-reference-signer` for `--terminal`, for `terminal_id` in the input and for `fields.terminalId`. It is the same id you passed to `register_borrower` / `register_terminal`. signer.md's `--terminal` bullet shows both commands below — copy them from there, filling in only the JSON values. Never name a key file, and never `ls`, `stat` or `echo` anything under `~/.agents`: the signer checks the key; the agent never inspects it.
 
 **Paste the terminal id itself** after `--terminal`, exactly as `terminal id` printed it. Never put it in a variable. Write `<signer>` exactly as the candidate that answered (`sohopay-signer` or `"$SOHOPAY_SIGNER"`) — never an absolute path to the binary and never `${SOHOPAY_SIGNER:-…}`.
 
@@ -1598,7 +1598,7 @@ Wave 2: prepare_x402_payment (one idempotency_key per orderRef)
   X402_AGENT_KEY_NOT_REGISTERED or AGENT_AUTHORIZATION_REQUIRED → § Recovery, then retry SAME key
   RISK_FIRST_TIME_MERCHANT → retry SAME key
   CREDIT_ACCOUNT_NOT_FOUND → STOP: no credit line yet (no retry, no sign, no merchant retry)
-Wave 3: VOUCHER_ISSUED → route signing to the signer (references/signer.md): the signer's envelope mode (one file-based call) with --terminal <terminal_id> (references/signer.md "Terminal id"); use the signer's header file (curl -fsS -H @<hdrfile>) and retry the URL. No signer → SIGNER_UNAVAILABLE, stop
+Wave 3: VOUCHER_ISSUED → route signing to the signer (#hosted-reference-signer): the signer's envelope mode (one file-based call) with --terminal <terminal_id> (#hosted-reference-signer "Terminal id"); use the signer's header file (curl -fsS -H @<hdrfile>) and retry the URL. No signer → SIGNER_UNAVAILABLE, stop
   COMPLETED → header_name/header_value
   200 done | 202 poll get_settlement_status(~2s) by settlement_id; replay SAME header once CONFIRMED
 SKIP: whoami, get_borrower_status, tools/list, authorization-context, register_borrower, authorize_agent
@@ -1884,9 +1884,9 @@ signer ever prints `header_value` on stdout, treat it as non-conformant and **ST
 header-leaking signer and never retry the merchant with it.
 
 If **no** candidate answers → **`SIGNER_UNAVAILABLE`**: stop and report to the operator.
-Never hand-sign, never WebSearch for crypto, never `pip install` / `npm install` a crypto lib. The one exception is the pinned signer itself, installed exactly as `{SKILLS_BASE}/borrower-onboard.md` `references/workload-key.md` shows.
+Never hand-sign, never WebSearch for crypto, never `pip install` / `npm install` a crypto lib. The one exception is the pinned signer itself, installed exactly as `{SKILLS_BASE}/borrower-onboard.md#hosted-reference-workload-key` shows.
 
-**Pin + keygen carve-out (A2).** The npx tier is pinned to the exact version `@sohopay/agent-signer@0.4.0` for all voucher invocations — never a floating tag. True supply-chain integrity arrives with SP3's attested bundle (future: pin the bundle hash). **For `key generate` the npx tier is disallowed entirely** — a secret-writing command runs only on a locally-installed signer (`$SOHOPAY_SIGNER` or `sohopay-signer` on `PATH`). See `{SKILLS_BASE}/borrower-onboard.md` `references/workload-key.md` for the keygen resolution rules and the `SIGNER_KEYGEN_REQUIRES_LOCAL` install path.
+**Pin + keygen carve-out (A2).** The npx tier is pinned to the exact version `@sohopay/agent-signer@0.4.0` for all voucher invocations — never a floating tag. True supply-chain integrity arrives with SP3's attested bundle (future: pin the bundle hash). **For `key generate` the npx tier is disallowed entirely** — a secret-writing command runs only on a locally-installed signer (`$SOHOPAY_SIGNER` or `sohopay-signer` on `PATH`). See `{SKILLS_BASE}/borrower-onboard.md#hosted-reference-workload-key` for the keygen resolution rules and the `SIGNER_KEYGEN_REQUIRES_LOCAL` install path.
 
 ### Terminal id (local harnesses)
 
@@ -1901,8 +1901,7 @@ SohoPay call of a session (`get_context`), resolve the signer and run, as its ow
 `antigravity`. Any other value fails with `INVALID_HARNESS`; do not invent one. stdout is
 `{ "terminal_id": "<harness>:<uuid>" }`. The id is stable: the same harness on this machine
 gets the same id every session. It requires `command_contracts["terminal id"] === "workload-terminal/1"`
-in `capabilities`; an older signer lacks it, so install the pin first (`{SKILLS_BASE}/borrower-onboard.md`
-`references/workload-key.md`).
+in `capabilities`; an older signer lacks it, so install the pin first (`{SKILLS_BASE}/borrower-onboard.md#hosted-reference-workload-key`).
 
 Pass that `terminal_id` verbatim, never a value of your own, to `get_context`, `register_borrower`
 or `register_terminal`, and as `--terminal` on `key generate`, `pop sign` and `voucher sign`.
@@ -1962,7 +1961,7 @@ curl -fsS … -o "$dir/prep.json" {API_BASE}/api/v1/spend/x402/prepare
   path: a new session uses `--terminal`.
 
   Paste the terminal id **literally** after `--terminal` in every keyed command — never through a
-  variable. The onboarding commands (`{SKILLS_BASE}/borrower-onboard.md` `references/workload-key.md`), each as
+  variable. The onboarding commands (`{SKILLS_BASE}/borrower-onboard.md#hosted-reference-workload-key`), each as
   its own Bash call exactly as shown:
 
   ```
