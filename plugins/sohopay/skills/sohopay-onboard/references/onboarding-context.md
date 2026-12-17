@@ -63,7 +63,7 @@ Order, in one turn:
 3. Do not call `request_borrower_token`.
 4. `authorize_agent` with the form's `operational_agent_id` and `borrower_id` and the onboarding defaults (`{SKILL:sohopay-authorize-agent}`). It returns `status: "DRAFT"`.
 5. `get_context` again and relay `hub.open_url` when it is non-null, per the table under "Returning from the setup page". End the turn. The borrower finishes sign-in, identity, source, offer and the one approval on that page.
-6. After they approve, `get_context` returns `reauthorize: true`: tell the user to reconnect SohoPay in their app, then call `get_context` again. Once it returns the full form, run the rest of onboarding (token, handle, `can_pay`). A borrower whose first sign-in already saved consent in the browser (first consent) holds a full token from the start: `get_context` returns the full form and never `reauthorize: true` after they approve, so do not tell them to reconnect.
+6. After they approve, `get_context` returns `reauthorize: true`: tell the user to reconnect SohoPay in their app, then call `get_context` again. Once it returns the full form, run the rest of onboarding (token, handle, `can_pay`). A borrower whose first sign-in already saved consent is never asked to reconnect: the status form keeps `reauthorize` false, and after they approve, `get_context` returns the full form. Until then the status-form rules above apply unchanged (`whoami`, `request_borrower_token` and the handle tools are still refused).
 
 Report the agent as connected only when `get_context` returns the full form.
 
