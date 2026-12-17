@@ -26,3 +26,15 @@ new AgentsSkillsStack(app, "AgentsSkillsStack", {
     "sohopay:githubOidcProviderArn",
   ) as string | undefined,
 });
+
+new AgentsSkillsStack(app, "AgentsSkillsAiStack", {
+  env: {
+    account: process.env.CDK_DEFAULT_ACCOUNT,
+    region: "us-east-1",
+  },
+  domainName: "agents.sohopay.ai",
+  hostedZoneName: "sohopay.ai",
+  githubOidcProviderArn: app.node.tryGetContext(
+    "sohopay:githubOidcProviderArn",
+  ) as string | undefined,
+});

@@ -8,7 +8,7 @@ Do **not** paste raw EIP-712 typed data into chat as the primary path. Open the 
 
 | Environment | Consent base (live) |
 |-------------|---------------------|
-| Staging | `https://staging.sohopay.xyz/agent/authorize` |
+| Staging | `https://staging.sohopay.ai/agent/authorize` |
 | Production | `https://sohopay.xyz/agent/authorize` |
 
 **Use `consent_url` from the challenge response — do not build the link yourself.**
@@ -16,7 +16,7 @@ Do **not** paste raw EIP-712 typed data into chat as the primary path. Open the 
 The `authorize_agent` challenge response includes `consent_url`:
 
 ```text
-https://staging.sohopay.xyz/agent/authorize#<challenge_id>
+https://staging.sohopay.ai/agent/authorize#<challenge_id>
 ```
 
 Open it **verbatim**. The fragment is only the challenge UUID; the page loads the typed data from SohoPay (`GET /api/v1/auth/agent-authorizations/<challenge_id>`), so the link is short (~80 chars) and safe for any browser tool or URL cap. Never re-encode `typed_data` into the URL — a hand-typed or truncated payload would make the borrower sign something the backend rejects (`AGENT_AUTHORIZATION_SIGNATURE_INVALID`).

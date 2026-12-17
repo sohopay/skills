@@ -1,7 +1,7 @@
 ---
 name: sohopay-setup-staging
 description: >
-  Pin staging.api / staging.mcp and chain to canonical setup. Use when the operator asks for staging SohoPay setup or Set up https://staging.sohopay.xyz/install — not for production.
+  Pin staging.api / staging.mcp and chain to canonical setup. Use when the operator asks for staging SohoPay setup or Set up https://staging.sohopay.ai/install — not for production.
 license: Apache-2.0
 metadata:
   hosted_name: setup-staging
@@ -18,7 +18,7 @@ metadata:
 | MCP origin | `https://staging.mcp.sohopay.ai` |
 | Server id | `sohopay-staging` |
 | Borrower portal | `https://staging.borrower.sohopay.ai/` |
-| Paste | `Set up https://staging.sohopay.xyz/install` |
+| Paste | `Set up https://staging.sohopay.ai/install` |
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 

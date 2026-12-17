@@ -13,7 +13,7 @@
     {
       "name": "setup-staging",
       "title": "SohoPay Agent Setup (Staging)",
-      "description": "Pin staging.api / staging.mcp and chain to canonical setup. Use when the operator asks for staging SohoPay setup or Set up https://staging.sohopay.xyz/install — not for production.",
+      "description": "Pin staging.api / staging.mcp and chain to canonical setup. Use when the operator asks for staging SohoPay setup or Set up https://staging.sohopay.ai/install — not for production.",
       "url": "https://agents.sohopay.xyz/skills/v1/setup-staging.md"
     },
     {

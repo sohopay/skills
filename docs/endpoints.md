@@ -4,7 +4,7 @@ Validated against [sohopay-backend/infrastructure/lib/config.ts](https://github.
 
 | Surface | Production | Staging |
 |---------|------------|---------|
-| Setup bootstrap (agent paste) | `Set up https://sohopay.xyz/install` | `Set up https://staging.sohopay.xyz/install` |
+| Setup bootstrap (agent paste) | `Set up https://sohopay.xyz/install` | `Set up https://staging.sohopay.ai/install` |
 | Setup bootstrap (CDN fetch) | `https://agents.sohopay.xyz/skills/v1/setup.md` | `https://agents.sohopay.xyz/skills/v1/setup-staging.md` |
 | Setup bootstrap (GitHub last-resort) | `https://raw.githubusercontent.com/sohopay/skills/main/setup.md` | `https://raw.githubusercontent.com/sohopay/skills/develop/setup-staging.md` |
 | Agent skills CDN | `https://agents.sohopay.xyz/skills/v1/` | same CDN; use `setup-staging.md` |
@@ -17,6 +17,6 @@ Register harnesses against the MCP **resource** URL (staging includes the `/mcp`
 | Skill index | `https://agents.sohopay.xyz/.well-known/agent-skills/index.json` | — |
 | Swagger (non-prod only) | — | backend `/api/docs` on staging API |
 
-**Staging agent prompt:** `Set up https://staging.sohopay.xyz/install` (CDN fallback: `Fetch https://agents.sohopay.xyz/skills/v1/setup-staging.md and follow it.` GitHub raw only if the CDN fails.)
+**Staging agent prompt:** `Set up https://staging.sohopay.ai/install` (CDN fallback: `Fetch https://agents.sohopay.xyz/skills/v1/setup-staging.md and follow it.` GitHub raw only if the CDN fails.)
 
 **Note:** Older docs may reference `sohopay.com`; production infrastructure uses the `sohopay.xyz` hosted zone. Index/`url` entries use `https://agents.sohopay.xyz/skills/v1/`. A merge to `develop` republishes that CDN (`main` does not). Staging skills are `setup-staging.md` on the same host, not a separate hostname. First-time CDN bootstrap: [../infra/MANUAL-BOOTSTRAP.md](../infra/MANUAL-BOOTSTRAP.md). `/install` is CDN-first; GitHub raw is last-resort only. Hosted skill bodies rewrite `SKILLS_BASE` to the CDN at publish so chained fetches stay on CloudFront.

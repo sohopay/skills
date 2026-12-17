@@ -31,7 +31,7 @@ curl -fsSL https://agents.sohopay.xyz/skills/v1/setup.md \
 Paste this to exercise the full staging stack (`staging.mcp` / `staging.api`):
 
 ```
-Set up https://staging.sohopay.xyz/install
+Set up https://staging.sohopay.ai/install
 ```
 
 Fallback (CDN, then GitHub raw):
