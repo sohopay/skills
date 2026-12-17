@@ -17,7 +17,17 @@ function skillMap(skills) {
 }
 
 function rewriteBody(body, byDir) {
-  let out = body.replace(/\{SKILL:([a-z0-9-]+)\}/g, (_, name) => {
+  let out = body.replace(
+    /`\{SKILL:([a-z0-9-]+)\}`\s+`references\/([^`]+?)\.md`/g,
+    (_, name, slug) => {
+      const hosted = byDir.get(name);
+      if (!hosted) {
+        throw new Error(`Unknown {SKILL:${name}} — add metadata.hosted_name or drop the token`);
+      }
+      return `\`{SKILLS_BASE}/${hosted}.md#hosted-reference-${slug}\``;
+    },
+  );
+  out = out.replace(/\{SKILL:([a-z0-9-]+)\}/g, (_, name) => {
     const hosted = byDir.get(name);
     if (!hosted) {
       throw new Error(`Unknown {SKILL:${name}} — add metadata.hosted_name or drop the token`);

@@ -59,7 +59,7 @@ Never guess either id. Never take one from another account, an earlier conversat
 Order, in one turn:
 
 1. `get_context` with this host's `terminal_id` (step 0). The status form comes back.
-2. `REGISTER_AGENT_WORKLOAD_KEY` listed: generate or reuse the key and sign a fresh proof with the signer, using the form's `borrower_id` (`references/workload-key.md`), then `register_agent_workload_key`.
+2. `REGISTER_AGENT_WORKLOAD_KEY` listed: generate or reuse the key and sign a fresh proof with the signer, using the form's `borrower_id` ([references/workload-key.md](references/workload-key.md)), then `register_agent_workload_key`.
 3. Do not call `request_borrower_token`.
 4. `authorize_agent` with the form's `operational_agent_id` and `borrower_id` and the onboarding defaults (`{SKILL:sohopay-authorize-agent}`). It returns `status: "DRAFT"`.
 5. `get_context` again and relay `hub.open_url` when it is non-null, per the table under "Returning from the setup page". End the turn. The borrower finishes sign-in, identity, source, offer and the one approval on that page.

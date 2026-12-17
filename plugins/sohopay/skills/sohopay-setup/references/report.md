@@ -1,6 +1,6 @@
 ## Report to the operator
 
-One short message, written for the person, not for a developer: follow the "Talking to the person" reference of this skill (`references/talking-to-the-user.md`). No architecture recap, no list of the steps you ran, no tool names or status codes.
+One short message, written for the person, not for a developer: follow the "Talking to the person" reference of this skill ([references/talking-to-the-user.md](references/talking-to-the-user.md)). No architecture recap, no list of the steps you ran, no tool names or status codes.
 
 In this order:
 
