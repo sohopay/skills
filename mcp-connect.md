@@ -98,6 +98,8 @@ Then say which of these it was, and have the operator run the harness login comm
 
 **Tools not visible after login.** Some harnesses load a server's tools only when a conversation starts. When login succeeded and the harness lists the server as connected, but its tools are not available to you, say so and ask the operator to start a new conversation and say "continue my SohoPay setup".
 
+**Hermes is the exception: it reloads MCP servers inside the running session.** When the server entry is added to `~/.hermes/config.yaml` (or its login finishes), Hermes prints "MCP server config changed — reloading connections… Added: {MCP_SERVER_ID}" and the tools become available at once. Do **not** ask the operator for a new session. Look the tools up again (tool search for `get_context`), and when they are there, carry straight on: call `get_context` and run the next onboarding step, with no "continue my SohoPay setup" turn from the operator. If they are still missing after one more look, run `hermes mcp test {MCP_SERVER_ID}`; only when that lists the tools and they still do not appear may you fall back to the new-conversation request above.
+
 **Wait times (defaults):**
 
 | Layer | What it bounds | Typical default |
