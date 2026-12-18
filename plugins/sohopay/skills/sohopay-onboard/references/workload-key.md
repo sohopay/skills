@@ -73,7 +73,7 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 
 **Borrower id for the signer.** `key generate` and `pop sign` both need the borrower UUID, and the proof is signed over it, so a wrong id produces a proof the backend refuses. Take it from `get_context` only (`borrower_id`, on the full form or the status form). If `get_context` returned no `borrower_id`, stop and report it: never guess one, never reuse one from another account, and never ask the borrower to type one.
 
-**Prerequisite:** step 1 (`register_borrower`, or `register_terminal` when `get_context` lists `REGISTER_TERMINAL`) must have created this terminal with the same `terminal_id`. Before approval (`get_context` returns the status form) `get_context` has already created it: do not call either tool. Registering against an unregistered or guessed terminal returns `TERMINAL_NOT_OWNED`.
+**Prerequisite:** step 1 (`register_borrower`, or `register_terminal` when `get_context` lists `REGISTER_TERMINAL`) must have created this terminal with the same `terminal_id`. Before approval (`get_context` returns the status form) `get_context` has already created it: do not call either tool. Registering against an unregistered or guessed terminal returns `TERMINAL_NOT_OWNED`. The same happens when the key was generated under the signer's id but the host's terminal was registered under the MCP server's default id: take the id the registration returned (`register_borrower` / `register_terminal` name it) and generate the key for that one, before the first key exists.
 
 ### If the signer refuses (stop; never "fix" the key store)
 
@@ -82,7 +82,7 @@ Surface the signer's error **code** and stop. The same holds for the resolver st
 | Code | Action |
 |------|--------|
 | `CROSS_BORROWER_KEY` | A key for a different borrower exists at the path. Stop and surface — never delete/move/rename the key file |
-| `TERMINAL_MISMATCH` | The key is bound to another terminal, or `--terminal` and the input `terminal_id` differ. Stop and surface — no destructive "fix" |
+| `TERMINAL_MISMATCH` | The key is bound to another terminal, or `--terminal` and the input `terminal_id` differ. Stop and surface — no destructive "fix" on your own. One path with the operator's say-so: the key was generated under a terminal id that is not the registered one, it was never registered (`get_context` still lists `REGISTER_AGENT_WORKLOAD_KEY`), and no other borrower is involved. Name the two terminal ids, say that removing the mis-bound key file and generating a new key for the registered terminal is the fix, ask once, and do nothing until the operator says yes |
 | `KEY_INTEGRITY_FAILED` | Stored public ≠ derived. Stop and **escalate to the human as possible tampering** |
 | `KEY_PATH_INVALID` | Stop and surface — never edit the signer config (`~/.config/sohopay-signer/config.json`) and never set `SOHOPAY_SIGNER_KEY_ROOTS` to widen roots |
 | `KEY_PERSIST_FAILED` | Surface the I/O failure; do not retry blindly |
