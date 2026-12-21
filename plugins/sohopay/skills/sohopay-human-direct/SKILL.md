@@ -34,7 +34,7 @@ get_context (v8+) or whoami (v7)
   → request_borrower_token (credit:facility:accept and handle:claim; no chat question)
   → authorize_agent (consent_url: open it, poll until ACTIVE; status DRAFT: relay summary + hub.open_url, no poll, ACTIVE = get_context hub.step DONE after the borrower approves)
   → repeat get_context, one current blocker (claim a listed CLAIM_HANDLE before ending any turn):
-       VERIFY_IDENTITY first (report; relay hub.open_url when non-null, else no link; no tool; no identity details in chat; end the turn)
+       VERIFY_IDENTITY first (report; relay hub.open_url when non-null, else relay the under-review message verbatim when get_context includes it and give no link; no tool; no identity details in chat; end the turn)
        COMPLETE_PROFILE next (report; no link; no wallet or bank; end the turn)
        CONNECT_WALLET + CONNECT_BANK: ask once, start_browser_handoff with that action
        PROVE_WALLET + CONNECT_BANK: proof, or action CONNECT_BANK (never CONNECT_WALLET)
