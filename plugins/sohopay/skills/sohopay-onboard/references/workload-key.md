@@ -75,6 +75,35 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 
 **Prerequisite:** step 1 (`register_borrower`, or `register_terminal` when `get_context` lists `REGISTER_TERMINAL`) must have created this terminal with the same `terminal_id`. Before approval (`get_context` returns the status form) `get_context` has already created it: do not call either tool. Registering against an unregistered or guessed terminal returns `TERMINAL_NOT_OWNED`. The same happens when the key was generated under the signer's id but the host's terminal was registered under the MCP server's default id: take the id the registration returned (`register_borrower` / `register_terminal` name it) and generate the key for that one, before the first key exists.
 
+### Registration refused: `AGENT_KEY_ROTATION_REQUIRED` (lost or replaced key)
+
+`409 AGENT_KEY_ROTATION_REQUIRED` means this terminal's agent already has a **different** key registered, usually because the old key file is gone and step 1 made a new one. This is recoverable. **Do not stop, do not call `register_agent_workload_key` again, and never delete or move a key file.** Replace the key with `rotate_agent_key`; the borrower approves the change with their passkey.
+
+1. Take `operationalAgentId` from the error's `details` (or `operational_agent_id` from `get_context`).
+2. Sign a **fresh** proof by running step 2 again. The refused call used up the nonce.
+3. Call `rotate_agent_key` with `operational_agent_id`, `borrower_id`, `public_jwk` and `jkt` from step 1, `nonce`, `iat` and `pop_signature` from the new proof, and a fresh `idempotency_key`. **Send no terms:** the current approval's limits carry over.
+4. Open the returned `consent_url` verbatim. Then call `rotate_agent_key` with only `operational_agent_id`, `rotation_id` and a fresh `idempotency_key` every 5 seconds for up to 2 minutes, until `status` is `ACTIVATED`. The new key does not work before that. On `EXPIRED` or `SUPERSEDED`, stop and tell the borrower.
+
+- `AGENT_AUTHORIZATION_TERMS_INVALID` when you sent no terms: there is no approval in force to carry over. Ask the borrower for a per-payment limit, a daily limit and an end date (never pick them yourself), then call again with `max_per_payment` and `daily_limit` (USDC base units), `valid_until` (unix seconds), another fresh proof and a fresh `idempotency_key`.
+- `AGENT_NOT_ACTIVE`: the agent is revoked, expired or paused, so its key cannot be replaced now. Stop and tell the borrower. For a removed (revoked) agent only, see "Connecting again after removal".
+- `rotate_agent_key` not offered, or refused for scope: stop and tell the borrower the key cannot be replaced from this session.
+
+### Connecting again after removal
+
+A removed agent stays removed. Connecting again makes a **new** agent, with a new terminal id and a new key, and the borrower approves it like any first connection. Do this only when the borrower asked in this conversation to set up or connect SohoPay again, and `get_context` showed `AGENT_REMOVED` (or a register call answered `AGENT_NOT_ACTIVE` and `get_context` then showed it). A paused or expired agent is not removed: never do this for one.
+
+1. Move this harness's terminal id aside, as its own Bash call. `<harness>` is the one from **Terminal id** in `{SKILL:sohopay-x402}` `references/signer.md`:
+
+   ```
+   mv -n "${SOHO_DATA_DIR:-$HOME/.sohopay}/<harness>/terminal_id" "${SOHO_DATA_DIR:-$HOME/.sohopay}/<harness>/terminal_id.removed-$(date +%s)"
+   ```
+
+   It is not a secret and not the key. Touch nothing else: the old key file stays where it is.
+2. Run `terminal id --harness <harness>` again. It must print a **different** id. If it prints the same one, stop and report it.
+3. Onboard with the new id from the start (`SKILL.md` step 1), including `key generate`, key registration and `authorize_agent`.
+
+Do this once. If the new terminal also reads `AGENT_REMOVED`, stop and tell the borrower.
+
 ### If the signer refuses (stop; never "fix" the key store, except the one `TERMINAL_MISMATCH` case below)
 
 Surface the signer's error **code** and stop. The same holds for the resolver stops above (`SIGNER_KEYGEN_REQUIRES_LOCAL`, `SIGNER_KEYGEN_UNSUPPORTED`, `SIGNER_UNRESOLVED`): **name the code verbatim** in the final message to the operator — the exact token, never only a paraphrase. Never delete, move, rename, or edit `secret.json` (the one exception is the operator-approved `TERMINAL_MISMATCH` case in the table below); never edit the signer config or set `SOHOPAY_SIGNER_KEY_ROOTS`.
