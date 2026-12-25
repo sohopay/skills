@@ -85,8 +85,24 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 4. Open the returned `consent_url` verbatim. Then call `rotate_agent_key` with only `operational_agent_id`, `rotation_id` and a fresh `idempotency_key` every 5 seconds for up to 2 minutes, until `status` is `ACTIVATED`. The new key does not work before that. On `EXPIRED` or `SUPERSEDED`, stop and tell the borrower.
 
 - `AGENT_AUTHORIZATION_TERMS_INVALID` when you sent no terms: there is no approval in force to carry over. Ask the borrower for a per-payment limit, a daily limit and an end date (never pick them yourself), then call again with `max_per_payment` and `daily_limit` (USDC base units), `valid_until` (unix seconds), another fresh proof and a fresh `idempotency_key`.
-- `AGENT_NOT_ACTIVE`: the agent is revoked, expired or paused, so its key cannot be replaced now. Stop and tell the borrower.
+- `AGENT_NOT_ACTIVE`: the agent is revoked, expired or paused, so its key cannot be replaced now. Stop and tell the borrower. For a removed (revoked) agent only, see "Connecting again after removal".
 - `rotate_agent_key` not offered, or refused for scope: stop and tell the borrower the key cannot be replaced from this session.
+
+### Connecting again after removal
+
+A removed agent stays removed. Connecting again makes a **new** agent, with a new terminal id and a new key, and the borrower approves it like any first connection. Do this only when the borrower asked in this conversation to set up or connect SohoPay again, and `get_context` showed `AGENT_REMOVED` (or a register call answered `AGENT_NOT_ACTIVE` and `get_context` then showed it). A paused or expired agent is not removed: never do this for one.
+
+1. Move this harness's terminal id aside, as its own Bash call. `<harness>` is the one from **Terminal id** in `{SKILL:sohopay-x402}` `references/signer.md`:
+
+   ```
+   mv -n "${SOHO_DATA_DIR:-$HOME/.sohopay}/<harness>/terminal_id" "${SOHO_DATA_DIR:-$HOME/.sohopay}/<harness>/terminal_id.removed-$(date +%s)"
+   ```
+
+   It is not a secret and not the key. Touch nothing else: the old key file stays where it is.
+2. Run `terminal id --harness <harness>` again. It must print a **different** id. If it prints the same one, stop and report it.
+3. Onboard with the new id from the start (`SKILL.md` step 1), including `key generate`, key registration and `authorize_agent`.
+
+Do this once. If the new terminal also reads `AGENT_REMOVED`, stop and tell the borrower.
 
 ### If the signer refuses (stop; never "fix" the key store, except the one `TERMINAL_MISMATCH` case below)
 

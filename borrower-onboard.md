@@ -218,7 +218,7 @@ The SohoPay setup page sends the borrower back to you with one fixed line: **"co
 
 | `get_context` shows | What to do |
 |---|---|
-| The step is `AGENT_REMOVED` | The borrower removed this agent. Tell them so. Give no link, do not retry, and do not register a key or a terminal again unless they ask. End the turn. |
+| The step is `AGENT_REMOVED` | The borrower removed this agent. Tell them so and give no link. Only when they asked in this conversation to set up or connect SohoPay again (the setup prompt counts; "continue my SohoPay setup" does not), follow [workload-key.md](workload-key.md) "Connecting again after removal". Otherwise say they can ask for that, register nothing and end the turn. |
 | `reauthorize` is true (status form) | The borrower's approval ended this sign-in. Say that SohoPay needs to be connected again in this harness (its MCP sign-in), and that you will continue after that. Give no link, register nothing and propose no grant. End the turn. Only an older sign-in (status-only) reaches this; a first-consent sign-in does not. |
 | The step is `DONE`; or there is no `hub` block, `purchasing_power.can_pay` is true and no borrower step is listed (`REVIEW_AND_ACCEPT_FACILITY`, `REVIEW_CREDIT_OFFER`, `VERIFY_IDENTITY`, `COMPLETE_PROFILE`, `CONNECT_WALLET`, `CONNECT_BANK`, `PROVE_WALLET`) | Setup is complete. Claim a handle first if `CLAIM_HANDLE` is listed (`SKILL.md` step 6). Then report it: the available credit when `can_pay` is true, otherwise the listed status (for example `REPAYMENT_METHOD_REQUIRED`). Give no setup page link, even when `hub.open_url` is non-null. When `SKILL.md` step 9 applies and you have not already shown its completion block in this conversation, end with that block, which carries the portal link. Do not start a payment. If you proposed new grant terms in this conversation, `DONE` does not confirm them and the setup page cannot approve them yet: say the existing limits still apply (`{SKILLS_BASE}/authorize-agent.md` step 4). |
 | A registration step is open: `REGISTER_BORROWER`, `REGISTER_TERMINAL` or `REGISTER_AGENT_WORKLOAD_KEY` is listed, or the step is `WAITING_FOR_AGENT_KEY` | The page is waiting for this agent. Do the step now, in this turn, by the numbered workflow in `SKILL.md`. Then call `get_context` again and start from the top of this table. Do each step once. This row never proposes a grant, with one exception: in the status form, a listed `REGISTER_AGENT_WORKLOAD_KEY` means a new agent, so register the key and then propose as "Before approval" says (`authorize_agent`) before giving a link. |
@@ -554,8 +554,24 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 4. Open the returned `consent_url` verbatim. Then call `rotate_agent_key` with only `operational_agent_id`, `rotation_id` and a fresh `idempotency_key` every 5 seconds for up to 2 minutes, until `status` is `ACTIVATED`. The new key does not work before that. On `EXPIRED` or `SUPERSEDED`, stop and tell the borrower.
 
 - `AGENT_AUTHORIZATION_TERMS_INVALID` when you sent no terms: there is no approval in force to carry over. Ask the borrower for a per-payment limit, a daily limit and an end date (never pick them yourself), then call again with `max_per_payment` and `daily_limit` (USDC base units), `valid_until` (unix seconds), another fresh proof and a fresh `idempotency_key`.
-- `AGENT_NOT_ACTIVE`: the agent is revoked, expired or paused, so its key cannot be replaced now. Stop and tell the borrower.
+- `AGENT_NOT_ACTIVE`: the agent is revoked, expired or paused, so its key cannot be replaced now. Stop and tell the borrower. For a removed (revoked) agent only, see "Connecting again after removal".
 - `rotate_agent_key` not offered, or refused for scope: stop and tell the borrower the key cannot be replaced from this session.
+
+### Connecting again after removal
+
+A removed agent stays removed. Connecting again makes a **new** agent, with a new terminal id and a new key, and the borrower approves it like any first connection. Do this only when the borrower asked in this conversation to set up or connect SohoPay again, and `get_context` showed `AGENT_REMOVED` (or a register call answered `AGENT_NOT_ACTIVE` and `get_context` then showed it). A paused or expired agent is not removed: never do this for one.
+
+1. Move this harness's terminal id aside, as its own Bash call. `<harness>` is the one from **Terminal id** in `{SKILLS_BASE}/x402-credit-pay.md#hosted-reference-signer`:
+
+   ```
+   mv -n "${SOHO_DATA_DIR:-$HOME/.sohopay}/<harness>/terminal_id" "${SOHO_DATA_DIR:-$HOME/.sohopay}/<harness>/terminal_id.removed-$(date +%s)"
+   ```
+
+   It is not a secret and not the key. Touch nothing else: the old key file stays where it is.
+2. Run `terminal id --harness <harness>` again. It must print a **different** id. If it prints the same one, stop and report it.
+3. Onboard with the new id from the start (`SKILL.md` step 1), including `key generate`, key registration and `authorize_agent`.
+
+Do this once. If the new terminal also reads `AGENT_REMOVED`, stop and tell the borrower.
 
 ### If the signer refuses (stop; never "fix" the key store, except the one `TERMINAL_MISMATCH` case below)
 
