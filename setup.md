@@ -292,7 +292,7 @@ Adapt the wording to the conversation; keep the meaning and add nothing. `<link>
 | Credit check did not finish | "SohoPay's credit check didn't complete. You can try again on the setup page if it offers that:" `<link>` |
 | Not eligible | "SohoPay can't offer you a credit line right now. If you have questions about this, you can write to support@sohopay.xyz." Give no reason you were not given, never tie it to the bank or wallet they connected, and do not say a notice or email is on its way unless a tool result says so. |
 | Credit offer ready | "SohoPay has a credit offer for you. Review and accept it on this page; accepting opens your credit line:" then the page you opened, or `<link>`. |
-| Spending permission proposed (setup page flow) | The server's summary sentence, then: "Review and approve it on the SohoPay setup page:" `<link>` the key fingerprint line from **sohopay-authorize-agent**, then "Tell me once you've approved it." |
+| Spending permission proposed (setup page flow) | The server's summary sentence, then: "Review and approve it on the SohoPay setup page:" `<link>` the key fingerprint line from **sohopay-authorize-agent** (`{SKILLS_BASE}/authorize-agent.md`), then "Tell me once you've approved it." |
 | Spending permission, approval page opened | "I've opened a SohoPay page asking you to approve what this assistant may spend. Confirm with your passkey; I'll continue as soon as it's approved." |
 | Approval timed out | "The approval hasn't come through yet. Finish it on the SohoPay page and tell me, or ask me for a fresh link." |
 | @name | "Pick your SohoPay @name:" the suggestions, "or tell me one you'd prefer." Then repeat the exact @name and ask for a yes before claiming it. |
@@ -316,7 +316,7 @@ say:
 >
 > `<link>`
 >
-> Key fingerprint: `Ab3dE9fG`. If the approval page shows a key fingerprint, approve only if it matches this one.
+> Key fingerprint: `<first 8 characters of your jkt>`. If the approval page shows a key fingerprint, approve only if it matches this one.
 >
 > Tell me once you've approved it.
 

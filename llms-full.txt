@@ -300,7 +300,7 @@ Adapt the wording to the conversation; keep the meaning and add nothing. `<link>
 | Credit check did not finish | "SohoPay's credit check didn't complete. You can try again on the setup page if it offers that:" `<link>` |
 | Not eligible | "SohoPay can't offer you a credit line right now. If you have questions about this, you can write to support@sohopay.xyz." Give no reason you were not given, never tie it to the bank or wallet they connected, and do not say a notice or email is on its way unless a tool result says so. |
 | Credit offer ready | "SohoPay has a credit offer for you. Review and accept it on this page; accepting opens your credit line:" then the page you opened, or `<link>`. |
-| Spending permission proposed (setup page flow) | The server's summary sentence, then: "Review and approve it on the SohoPay setup page:" `<link>` the key fingerprint line from **sohopay-authorize-agent**, then "Tell me once you've approved it." |
+| Spending permission proposed (setup page flow) | The server's summary sentence, then: "Review and approve it on the SohoPay setup page:" `<link>` the key fingerprint line from **sohopay-authorize-agent** (`{SKILLS_BASE}/authorize-agent.md`), then "Tell me once you've approved it." |
 | Spending permission, approval page opened | "I've opened a SohoPay page asking you to approve what this assistant may spend. Confirm with your passkey; I'll continue as soon as it's approved." |
 | Approval timed out | "The approval hasn't come through yet. Finish it on the SohoPay page and tell me, or ask me for a fresh link." |
 | @name | "Pick your SohoPay @name:" the suggestions, "or tell me one you'd prefer." Then repeat the exact @name and ask for a yes before claiming it. |
@@ -324,7 +324,7 @@ say:
 >
 > `<link>`
 >
-> Key fingerprint: `Ab3dE9fG`. If the approval page shows a key fingerprint, approve only if it matches this one.
+> Key fingerprint: `<first 8 characters of your jkt>`. If the approval page shows a key fingerprint, approve only if it matches this one.
 >
 > Tell me once you've approved it.
 
@@ -2161,7 +2161,7 @@ Need `credit:facility:accept` on the borrower token. If it is missing, call `req
 5. Onboarding: no prepare. Pay-time recovery: after ACTIVE, prepare_x402_payment SAME order / SAME payment idempotency_key
 ```
 
-**Key fingerprint.** Whenever you relay `hub.open_url` as the grant approval, show the first 8 characters of the `jkt` you sent to `register_agent_workload_key`, exactly as written (case matters): "Key fingerprint: `<first 8 characters>`. If the approval page shows a key fingerprint, approve only if it matches this one." The approval page shows the same 8 characters, so the borrower can check that the approval is for this assistant's key. It is the one part of an id you write in chat. Take it only from this conversation: if you have no `jkt` here, leave the line out. Never make one up, and never run a signer command just to get it.
+**Key fingerprint.** Whenever you relay `hub.open_url` as the grant approval, show the first 8 characters of the `jkt` you sent to `register_agent_workload_key`, exactly as written (case matters): "Key fingerprint: `<first 8 characters>`. If the approval page shows a key fingerprint, approve only if it matches this one." The approval page shows the same 8 characters, so the borrower can check that the approval is for this assistant's key. It is the one part of an id you write in chat. The `jkt` is the one the signer returned when you generated the key (`{SKILLS_BASE}/borrower-onboard.md#hosted-reference-workload-key`, step 1). Take it only from this conversation: if you have no `jkt` here, leave the line out. The line helps only when the page shows a fingerprint: if the page shows none (the setup page shows none on a first approval), that is not a mismatch and not a check passed, so do not tell the borrower the key was verified. Never make one up, and never run a signer command just to get it.
 
 `DONE` does **not** by itself confirm new terms: an ACTIVE grant always reads `DONE`. Rely on new terms over an earlier ACTIVE grant only when the step read `GRANT` after your proposal and reads `DONE` after the borrower says they approved.
 
