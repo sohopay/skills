@@ -181,3 +181,21 @@ test("the onboarding guide is read before the restart, and the signer is known t
   assert.match(after, /`sohopay-signer` is a command you run in your shell, not a SohoPay tool/);
   assert.match(after, /`REGISTER_AGENT_WORKLOAD_KEY`[^\n]*yours to do/);
 });
+
+test("long docs are read in parts, because some apps cut long output", () => {
+  for (const path of ["sohopay-setup-staging/SKILL.md", "sohopay-setup/SKILL.md"]) {
+    const doc = read(path);
+    const rule = doc.split("\n").find((l) => l.startsWith("**Read every doc to its end.**"));
+    assert.ok(rule, `${path} says to read in parts`);
+    assert.match(rule, /download it to a temporary file/);
+    assert.match(rule, /at most \*\*30,000 characters\*\* per command/);
+    assert.match(rule, /`truncated`/);
+    assert.match(rule, /`borrower-onboard\.md`/);
+    assert.doesNotMatch(doc, /Fetch several docs in one command/);
+  }
+});
+
+test("a signer command is tried before the agent says it cannot run", () => {
+  const key = read("sohopay-onboard/references/workload-key.md");
+  assert.match(key, /\*\*Try before you stop\.\*\*[^\n]*whatever your app calls its shell tool[^\n]*outside the sandbox/);
+});

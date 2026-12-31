@@ -514,6 +514,8 @@ Use the `terminal_id` from **Terminal id** in `{SKILLS_BASE}/x402-credit-pay.md#
 
 **Paste the terminal id itself** after `--terminal`, exactly as `terminal id` printed it. Never put it in a variable. Write `<signer>` exactly as the candidate that answered (`sohopay-signer` or `"$SOHOPAY_SIGNER"`) — never an absolute path to the binary and never `${SOHOPAY_SIGNER:-…}`.
 
+**Try before you stop.** "Bash call" here means one command in whatever your app calls its shell tool (`exec_command` in Codex). If that tool ran `sohopay-signer terminal id`, it can run these commands too. They write outside the current folder, so in a sandboxed app ask for permission to run them outside the sandbox. Never tell the operator that a signer command cannot run unless you ran it there and it failed.
+
 Run each command below as **its own** Bash call: the command and its heredoc — nothing else. Never chain anything before or after it (no `;`, `&&` or `|`, no `echo`, no `timeout` wrapper, no `capabilities` / `verify-vectors` check in the same call). A key-touching call with anything else in it counts as an access to the key store.
 
 Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EOF`) exactly as shown, filling in the values — never `echo … |` or `printf … |`, and never an unquoted heredoc.
