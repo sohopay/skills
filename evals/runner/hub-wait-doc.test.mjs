@@ -112,3 +112,9 @@ test("Claude Code needs one restart after SohoPay is added, and keeps the conver
   assert.match(doc, /\*\*Claude Code needs one restart\.\*\*[^\n]*`claude --continue "continue my SohoPay setup"`/);
   assert.doesNotMatch(doc, /the tools load in this session/);
 });
+
+test("the approval page on the borrower portal may be opened, and only the four exact hosts", () => {
+  const safety = read("sohopay-setup/references/browser-consent.md").split("\n").find((l) => l.startsWith("4. **Safety and fallback:**"));
+  const hosts = safety.match(/`[a-z.]*sohopay\.ai`/g);
+  assert.deepEqual(hosts, ["`hub.sohopay.ai`", "`borrower.sohopay.ai`", "`staging.hub.sohopay.ai`", "`staging.borrower.sohopay.ai`"]);
+});
