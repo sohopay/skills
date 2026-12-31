@@ -58,6 +58,17 @@ Need `credit:facility:accept` on the borrower token. If it is missing, call `req
 
 `DONE` does **not** by itself confirm new terms: an ACTIVE grant always reads `DONE`. Rely on new terms over an earlier ACTIVE grant only when the step read `GRANT` after your proposal and reads `DONE` after the borrower says they approved.
 
+**Portal approval page: wait and continue in the same turn.** This applies when the step is `GRANT` and `hub.open_url` starts with exactly `https://borrower.sohopay.ai/agent/approve#` or `https://staging.borrower.sohopay.ai/agent/approve#`. That link stays the same across `get_context` calls, so checking does not replace it. It overrides "end the turn" and "wait for their reply" in steps 3 and 4 and everywhere another skill describes the hub-mode grant.
+
+```text
+1. Print the link with the key fingerprint and open it in the borrower's default browser (once). No local browser: print it only, and still wait
+2. Say you are waiting for their approval. Do not ask them to reply
+3. get_context every 5s for up to 15 minutes, until the step is DONE (top-level step in the status form, hub.step otherwise). Do not call authorize_agent again while waiting
+4. DONE = ACTIVE: continue the flow you were in (claim a handle if CLAIM_HANDLE is listed, then the next step)
+```
+
+Stop waiting when `hub.open_url` turns null while the step is still `GRANT` (the proposal was declined or expired): say the approval did not go through, and do not propose again unless they ask. If `get_context` returns `reauthorize: true` or is refused for sign-in, run the MCP sign-in again per `{SKILLS_BASE}/mcp-connect.md`, then `get_context` once. After 15 minutes, say the approval is still waiting, give the link again, and end the turn. A setup page link (`hub.sohopay.ai` or `staging.hub.sohopay.ai`) is **not** covered: keep the steps above and do not poll.
+
 Hub-mode errors (no consent URL fallback, ever):
 
 | Error | Action |

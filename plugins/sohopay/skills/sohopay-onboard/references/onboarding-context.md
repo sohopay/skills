@@ -43,6 +43,8 @@ While `VERIFY_IDENTITY` is listed, no source, evaluation or offer step is offere
 
 ### Before approval (the status form)
 
+When the `GRANT` link is the borrower portal approval page, the rules below that end the turn or forbid polling do not apply to it: follow `{SKILL:sohopay-authorize-agent}` "Portal approval page".
+
 Until the borrower approves this agent, `get_context` answers in the status form and SohoPay gives the agent status-only access. Nothing here is an error to work around: it is the normal first-time path while the setup page is on.
 
 What you call: `get_context`, `register_agent_workload_key` and `authorize_agent`. What is refused: `whoami` ("status-only access until the borrower approves"), `request_borrower_token`, the handle tools, offer review and every payment tool. Do not call them, do not retry them, and do not report a refusal as a failed setup. `register_borrower` and `register_terminal` are allowed but not needed: `get_context` registers the borrower record and this terminal by itself.
