@@ -15,7 +15,7 @@ Execute the next checklist item only. Do not plan. **Before:** MCP connected (`{
 
 On a server advertising catalog v8+, open with `get_context` (`borrower_id` + credit + authorization + next step in one call — `{SKILL:sohopay-bootstrap}`); on v7 open with `whoami`. `whoami` usually omits `borrower_id` — use `principal_id`. `wallet: null` is normal — `get_borrower_status`. `SESSION_GATE_SKIPPED_NO_SESSION` is expected.
 
-Wherever this file says to relay `hub.open_url`, also open it in the browser when you can ("Browser consent and handoff pages" in `{SKILL:sohopay-setup}`), without polling.
+Wherever this file says to relay `hub.open_url`, also open it in the browser when you can ("Browser consent and handoff pages" in `{SKILL:sohopay-setup}`), then wait as "Waiting for the borrower" in `{SKILL:sohopay-onboard}` says.
 
 Load a sibling **only when that step is next**:
 

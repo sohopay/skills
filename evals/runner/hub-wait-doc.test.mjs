@@ -261,8 +261,46 @@ test("the agent checks for a browser before it starts a sign-in", () => {
   assert.match(line(read("sohopay-setup/references/browser-consent.md"), "4. **Safety and fallback:**"), /remote shell or a machine with no browser[^.]*only print/);
 });
 
+test("no onboarding line still says not to wait after giving a setup page link", () => {
+  assert.doesNotMatch(read("sohopay-onboard/SKILL.md"), /in the browser the same way, without polling/);
+  assert.doesNotMatch(read("sohopay-human-direct/SKILL.md"), /without polling/);
+  const row = line(context(), "| `VERIFY_IDENTITY` |");
+  assert.doesNotMatch(row, /then end the turn\. Do not poll/);
+  assert.match(row, /"Waiting for the borrower"/);
+  const steps = line(read("sohopay-onboard/SKILL.md"), "   **Before approval (status form).**");
+  assert.match(steps, /`EVALUATION_FAILED` and `BUSINESS_APPLICATION`[^.]*end the turn/);
+  assert.match(read("sohopay-setup/references/report.md"), /I checked for 15 minutes/);
+});
+
 test("Codex uses its one restart, not a new conversation", () => {
   assert.match(line(harnesses(), "4. **Only when the tools are still missing"), /Claude Code and Codex: use the one restart/);
+});
+
+test("during a wait, a sign-in error starts the one sign-in and any other error is retried", () => {
+  const wait = section(context(), "### Waiting for the borrower");
+  assert.match(wait, /A sign-in error is handled as "Before approval" step 6 says/);
+  assert.match(wait, /Any other failed `get_context` call is not an answer/);
+  assert.match(wait, /do not re-call get_context to wait/);
+});
+
+test("an approval that ended the sign-in is followed by the login, in a later conversation too", () => {
+  const row = line(context(), "| `reauthorize` is true (status form) |");
+  assert.match(row, /start that sign-in yourself/);
+  assert.match(row, /propose no grant/);
+});
+
+test("an approved agent that signed in again proves its key and proposes nothing", () => {
+  const rows = context();
+  const key = rows.indexOf("| The status form lists `REGISTER_AGENT_WORKLOAD_KEY` and the step is `DONE` |");
+  assert.ok(key > 0 && key < rows.indexOf("| The step is `DONE`; or there is no `hub` block"), "before the DONE row");
+  assert.match(line(rows, "| The status form lists `REGISTER_AGENT_WORKLOAD_KEY` and the step is `DONE` |"), /existing key[^|]*do not call `authorize_agent`/);
+  assert.match(line(read("sohopay-onboard/SKILL.md"), "**First turn after the browser sign-in.**"), /unless the step is `AGENT_REMOVED` or `DONE`/);
+});
+
+test("GRANT with no link and nothing listed means nothing is waiting, so the agent can propose", () => {
+  const row = line(context(), "| The step is `GRANT` |");
+  assert.match(row, /`hub\.open_url` is null and `next_actions` is empty \(status form\)/);
+  assert.match(row, /declined or closed in this conversation, ask first/);
 });
 
 test("the exact hosts cover every returned link, and each environment opens only its own", () => {

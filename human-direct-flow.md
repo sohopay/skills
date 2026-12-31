@@ -17,7 +17,7 @@ Execute the next checklist item only. Do not plan. **Before:** MCP connected (`{
 
 On a server advertising catalog v8+, open with `get_context` (`borrower_id` + credit + authorization + next step in one call — `{SKILLS_BASE}/bootstrap.md`); on v7 open with `whoami`. `whoami` usually omits `borrower_id` — use `principal_id`. `wallet: null` is normal — `get_borrower_status`. `SESSION_GATE_SKIPPED_NO_SESSION` is expected.
 
-Wherever this file says to relay `hub.open_url`, also open it in the browser when you can ("Browser consent and handoff pages" in `{SKILLS_BASE}/setup.md`), without polling.
+Wherever this file says to relay `hub.open_url`, also open it in the browser when you can ("Browser consent and handoff pages" in `{SKILLS_BASE}/setup.md`), then wait as "Waiting for the borrower" in `{SKILLS_BASE}/borrower-onboard.md` says.
 
 Load a sibling **only when that step is next**:
 

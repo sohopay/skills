@@ -193,7 +193,7 @@ Example, setup stopped at the identity check:
 >
 > `<link>`
 >
-> When you've finished, come back and say "continue my SohoPay setup".
+> I checked for 15 minutes and it isn't finished yet, so I've stopped checking. When it is, say "continue my SohoPay setup".
 >
 > Good to know: repayment is due weekly, on Sunday.
 >
