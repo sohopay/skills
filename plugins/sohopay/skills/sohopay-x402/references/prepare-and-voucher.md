@@ -117,7 +117,7 @@ When prepare or the merchant returns `POLICY_DECISION_DENIED`:
 1. STOP and show the operator **all** the reason codes, even on a **payRequest**.
 2. `RISK_FIRST_TIME_MERCHANT` never denies on its own. When it is listed, another reason code is the cause. Details: `{SKILL:sohopay-spend}` § First-time merchant.
 3. Do **not** sign, and do **not** replay the same payment header (merchants may cache the 403).
-4. **Never** retry a compliance denial: tell the operator to contact SohoPay support. It is one when the message says it was blocked for compliance reasons, or a reason code is `PREQUAL_SANCTIONS_*`, `PREQUAL_AML_*`, `PREQUAL_WALLET_SCREENING_FAILED`, `PREQUAL_DENYLIST_BLOCKED` or `PREQUAL_GEO_BLOCKED`.
+4. **Never** retry a compliance denial: tell the operator to contact SohoPay support. It is one when any reason code starts with `COMPLIANCE_`, even if the message suggests a retry, or when the message says it was blocked for compliance reasons.
 5. For any other cause, retry only if the operator resolves it and asks. For a prepare-route 403, reuse the **same** order and **same** key. For a denial the merchant returned after you sent a payment header, request the merchant URL again **without** a payment header and pay the challenge it returns with a **new** key. If the new header matches the denied one, do not send it; tell the operator.
 
 ### Map 402 challenge → prepare / spend intent
