@@ -156,8 +156,8 @@ claude mcp add --scope user {MCP_SERVER_ID} --transport http {MCP_URL}
 # This command needs a terminal, and your own shell is not one, so give it one.
 # Linux:
 script -qec "claude mcp login {MCP_SERVER_ID}" /dev/null
-# macOS:
-script -q /dev/null claude mcp login {MCP_SERVER_ID}
+# macOS (keep `< /dev/null`: without it `script` stops with `tcgetattr/ioctl: Operation not supported on socket`):
+script -q /dev/null claude mcp login {MCP_SERVER_ID} < /dev/null
 ```
 
 Run without that wrapper, the login stops at once with `this isn't an interactive terminal` and no browser opens. That message is not your one attempt: run the wrapped command. On Windows, or when `script` is missing or the wrapped command fails, ask the operator to restart as below, then type `/mcp`, choose `{MCP_SERVER_ID}` and then **Authenticate**.

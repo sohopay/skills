@@ -96,7 +96,7 @@ test("an old Codex that cannot sign in is updated by the operator, not worked ar
 test("the agent can start the Claude Code login itself, although its shell is not a terminal", () => {
   const doc = read("sohopay-mcp-connect/references/harnesses.md");
   assert.ok(doc.includes('script -qec "claude mcp login {MCP_SERVER_ID}" /dev/null'), "Linux wrapper");
-  assert.ok(doc.includes("script -q /dev/null claude mcp login {MCP_SERVER_ID}"), "macOS wrapper");
+  assert.match(doc, /^script -q \/dev\/null claude mcp login \{MCP_SERVER_ID\} < \/dev\/null$/m, "macOS wrapper");
   assert.match(doc, /isn't an interactive terminal/);
   assert.match(doc, /`\/mcp`[^\n]*Authenticate/);
 });
