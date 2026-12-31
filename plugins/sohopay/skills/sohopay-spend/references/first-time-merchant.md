@@ -11,4 +11,4 @@ The flag never denies a payment on its own. When `evaluate_spend_policy`, prepar
 1. STOP, even on a payRequest. A pay request is not consent to retry past a refusal.
 2. Show the operator **all** the reason codes. Do not ask them to "accept" the merchant: that does not resolve the refusal.
 3. Do **not** sign a denied decision, and do not replay the same payment header.
-4. Retry only if the operator resolves the cause and asks for it. For a prepare-route 403, reuse the **same** order and the **same** idempotency key.
+4. **Never** retry a compliance denial: tell the operator to contact SohoPay support. For any other cause, retry only if the operator resolves it and asks. For a prepare-route 403, reuse the **same** order and the **same** idempotency key.
