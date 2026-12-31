@@ -17,6 +17,8 @@ CRITICAL: **sohopay-mcp-server** is the MCP runtime and **sohopay-backend** is t
 
 Default path needs **network access** and may write **MCP config only**. If the pinned signer is missing, install it and continue in this same turn. Skip sticky skills unless the operator asked. Never turn off permission prompts.
 
+**Sandboxed apps (for example Codex).** If your app runs commands in a sandbox without network access, a connection error such as `curl: (6)` or `curl: (7)` comes from the sandbox: it is not a failed fetch. Use your app's normal permission prompt to ask to run that command outside the sandbox, and ask the same way, from the start, for every later command in this setup that needs the network, the browser or files outside the current folder: fetching these docs, `npm`, `sohopay-signer`, the MCP sign-in and opening links. An approval for one command does not cover the next one. Fetch several docs in one command where you can, so the operator is asked less often. Never turn the sandbox or permission prompts off. The failure rule below applies only when the command also fails outside the sandbox, or permission is refused.
+
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL and error to the operator and suggest support@sohopay.xyz.
 
 Verify identity first: [references/prereqs.md](references/prereqs.md).

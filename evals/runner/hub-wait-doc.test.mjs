@@ -139,3 +139,16 @@ test("no example asks the borrower to report back after approving", () => {
   assert.doesNotMatch(talk, /Tell me once you've approved it/);
   assert.match(talk, /> I'll notice when you've approved it and carry on from there\./);
 });
+
+test("a sandbox without network is not a failed fetch: the agent asks to run the command outside it", () => {
+  for (const path of ["sohopay-setup-staging/SKILL.md", "sohopay-setup/SKILL.md"]) {
+    const doc = read(path);
+    const rule = doc.split("\n").find((l) => l.startsWith("**Sandboxed apps"));
+    assert.ok(rule, `${path} explains the sandbox`);
+    assert.match(rule, /`curl: \(7\)`/);
+    assert.match(rule, /ask to run that command outside the sandbox/);
+    assert.match(rule, /every later command/);
+    assert.match(rule, /Never turn the sandbox or permission prompts off/);
+    assert.ok(doc.indexOf("**Sandboxed apps") < doc.indexOf("**Global failure rule:**"), `${path}: read before the STOP rule`);
+  }
+});
