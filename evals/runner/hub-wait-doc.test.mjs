@@ -157,7 +157,9 @@ test("Codex is resumed after one restart, and a connection that is still startin
   const doc = read("sohopay-mcp-connect/references/harnesses.md");
   const codex = doc.split("\n").find((l) => l.startsWith("**Codex needs one restart.**"));
   assert.ok(codex);
-  assert.match(codex, /`codex resume --last "continue my SohoPay setup"`/);
+  assert.match(codex, /`codex resume --last -c mcp_optional_startup_grace_ms=30000 "continue my SohoPay setup"`/);
+  assert.match(codex, /waits only 1 second/);
+  assert.match(doc, /\[mcp_servers\.\{MCP_SERVER_ID\}\]\nurl = "\{MCP_URL\}"\nauth = "oauth"\nstartup_timeout_sec = 30\n/);
   assert.match(codex, /not a new conversation/);
   const wait = doc.split("\n").find((l) => l.startsWith("**Right after a restart"));
   assert.match(wait, /still be connecting/);
