@@ -121,7 +121,7 @@ test("Claude Code needs one restart after SohoPay is added, and keeps the conver
 });
 
 test("the approval page on the borrower portal may be opened, and only the four exact hosts", () => {
-  const safety = read("sohopay-setup/references/browser-consent.md").split("\n").find((l) => l.startsWith("4. **Safety and fallback:**"));
+  const safety = read("sohopay-setup/references/browser-consent.md").split("\n").find((l) => l.startsWith("**Check the link first.**"));
   const hosts = safety.match(/`[a-z.]*sohopay\.ai`/g);
   assert.deepEqual(hosts, ["`hub.sohopay.ai`", "`borrower.sohopay.ai`", "`staging.hub.sohopay.ai`", "`staging.borrower.sohopay.ai`"]);
 });
@@ -316,10 +316,22 @@ test("outside first-time setup, the agent asks before it sends a new approval re
 });
 
 test("the exact hosts cover every returned link, and each environment opens only its own", () => {
-  const safety = line(read("sohopay-setup/references/browser-consent.md"), "4. **Safety and fallback:**");
+  const safety = line(read("sohopay-setup/references/browser-consent.md"), "**Check the link first.**");
   assert.match(safety, /`consent_url`, `open_url` and `hub\.open_url`/);
   assert.doesNotMatch(safety, /console\/consent\/hub/);
   assert.match(safety, /never a staging host from a production setup/);
+});
+
+test("a link that fails the address check is neither opened nor shown", () => {
+  const doc = read("sohopay-setup/references/browser-consent.md");
+  const check = line(doc, "**Check the link first.**");
+  assert.match(check, /before you open it, print it or give it to a browser tool/);
+  assert.match(check, /no `user@` part and no port/);
+  assert.match(check, /do not open it and do not show it[^\n]*stop/);
+  assert.ok(doc.indexOf("**Check the link first.**") < doc.indexOf("| Field | Source | Rule |"), "read before the field table");
+  const run = line(doc, "4. **Safety and fallback:**");
+  assert.match(run, /only for a `consent_url`, `open_url` or `hub\.open_url` that passed/);
+  assert.match(line(read("sohopay-onboard/SKILL.md"), '**"continue my SohoPay setup".**'), /"Check the link first"/);
 });
 
 test("the proposed limits are always given as a suggestion", () => {

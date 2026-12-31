@@ -74,6 +74,8 @@ Weaker models often **fail tool calling**, **truncate URLs**, or **drop the `#` 
 
 ### Open URLs verbatim — never fetch them
 
+**Check the link first.** Check every `consent_url`, `open_url` and `hub.open_url` before you open it, print it or give it to a browser tool. It must start with `https://`, and its host must be exactly `hub.sohopay.ai` or `borrower.sohopay.ai`, or on staging `staging.hub.sohopay.ai` or `staging.borrower.sohopay.ai` (never a staging host from a production setup, or the reverse), with no `user@` part and no port. If it fails, do not open it and do not show it: tell the operator that SohoPay returned a link to an unexpected address, name the field it came from, and stop.
+
 | Field | Source | Rule |
 |-------|--------|------|
 | `consent_url` | `authorize_agent`, repayment consent, etc. | Open exactly as returned (`…/agent/authorize#<challenge_id>` or assembled repay URL). Never rebuild from `typed_data`. Agent-grant details: load `{SKILLS_BASE}/authorize-agent.md#hosted-reference-consent-page`. With the onboarding hub on, `authorize_agent` returns `status: "DRAFT"` and no `consent_url`; see that skill's hub flow. |
@@ -87,7 +89,7 @@ To open a URL in the operator's own default browser (the only way to open `hub.o
 1. **macOS (Cursor, Claude Code, Codex, Hermes, and other CLIs):** `open 'https://…#…'` with the **full** URL in single quotes so the shell does not strip the fragment.
 2. **Windows:** PowerShell `Start-Process 'https://…#…'` (single quotes preserve `#` and `&`), or Command Prompt `start "" "https://…#…"` (the empty `""` title keeps `start` from treating the quoted URL as a window title).
 3. **Linux:** `xdg-open 'https://…#…'` with the full URL in single quotes.
-4. **Safety and fallback:** Run a browser-open command only for an `https://` URL that a SohoPay tool returned. For `consent_url`, `open_url` and `hub.open_url` the host must be exactly `hub.sohopay.ai` or `borrower.sohopay.ai`, or on staging `staging.hub.sohopay.ai` or `staging.borrower.sohopay.ai` (never a staging host from a production setup, or the reverse), with no `user@` part and no port. Run it only when the whole URL uses nothing but letters, digits and these characters: `- . _ ~ : / ? # = &`. If it holds anything else (`'`, `"`, `%`, `^`, `$`, a backtick, `<`, `>`, `|`, a space), print it for the operator instead. On a remote shell or a machine with no browser, only print it. Open a given URL once; if you give the same URL again, only print it. Even when you open the URL, also print the full URL verbatim in chat so the operator can open or reopen it on phone or desktop (except MCP login URLs, which stay out of chat). Do not retype it. If you cannot run the command, print the URL.
+4. **Safety and fallback:** Run a browser-open command only for a `consent_url`, `open_url` or `hub.open_url` that passed "Check the link first" above. Run it only when the whole URL uses nothing but letters, digits and these characters: `- . _ ~ : / ? # = &`. If it holds anything else (`'`, `"`, `%`, `^`, `$`, a backtick, `<`, `>`, `|`, a space), print it for the operator instead. On a remote shell or a machine with no browser, only print it. Open a given URL once; if you give the same URL again, only print it. Even when you open the URL, also print the full URL verbatim in chat so the operator can open or reopen it on phone or desktop (except MCP login URLs, which stay out of chat). Do not retype it. If you cannot run the command, print the URL.
 
 ### After opening — poll, do not wait in chat
 
