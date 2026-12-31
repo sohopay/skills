@@ -69,3 +69,20 @@ test("after approval the agent signs in again by itself, once, and keeps its key
 test("the login rules allow that second sign-in", () => {
   assert.match(read("sohopay-mcp-connect/references/harnesses.md"), /`reauthorize: true`/);
 });
+
+test("with no browser, the borrower gets a sign-in link before any token is mentioned", () => {
+  const none = section(read("sohopay-mcp-connect/references/harnesses.md"), "### No browser on this machine");
+  assert.match(none, /claude mcp login \{MCP_SERVER_ID\} --no-browser/);
+  assert.match(none, /never into chat/);
+  const doc = read("sohopay-mcp-connect/references/harnesses.md");
+  assert.ok(doc.indexOf("### No browser on this machine") < doc.indexOf("SOHO_TOKEN"), "the link comes first");
+});
+
+test("the token path is for CI only", () => {
+  assert.ok(read("sohopay-mcp-connect/references/harnesses.md").includes("### CI fallback (no person present)"));
+});
+
+test("Gemini CLI is stopped before anything is installed", () => {
+  const prereqs = read("sohopay-setup/references/prereqs.md");
+  assert.match(prereqs, /\*\*Gemini CLI is not supported yet\.\*\*[^\n]*STOP/);
+});

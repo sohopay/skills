@@ -158,13 +158,29 @@ Or add it in one step with `hermes mcp add {MCP_SERVER_ID} --url {MCP_URL} --aut
    - **Authentication:** `OAuth`
 3. On first use ChatGPT opens a browser consent page — approve it to complete the OAuth flow. Then select the connector from the chat's tools menu (web or desktop app) to use its tools.
 
-ChatGPT connectors are **remote-only** (no local `sohopay-mcp-server`) and support **OAuth or no-auth only** — there is no static-header option, so the headless token fallback below does not apply to ChatGPT. Pass `idempotency_key` in tool arguments on every write.
+ChatGPT connectors are **remote-only** (no local `sohopay-mcp-server`) and support **OAuth or no-auth only** — there is no static-header option, so the CI token fallback below does not apply to ChatGPT. Pass `idempotency_key` in tool arguments on every write.
 
-### Headless / CI fallback (no browser)
+### No browser on this machine
 
-Interactive OAuth needs a browser to render the consent page. In headless or CI
-environments — or Claude Code non-interactive runs (`claude -p`, Agent SDK) where the
-`/mcp` panel is unavailable — use a **pre-issued** token instead. Obtain it out of
+On a remote shell or a machine without a browser, a person can still sign in: the link opens on any device they have. Never open a browser on the remote machine and say it opened on theirs.
+
+- **Claude Code:** the operator runs this in their own terminal on this machine:
+
+  ```bash
+  claude mcp login {MCP_SERVER_ID} --no-browser
+  ```
+
+  It prints the sign-in link. They open it on their own device and approve. Their browser then lands on an address that does not load; that is expected. They copy that full address and paste it into the same terminal, never into chat, within 120 seconds of approving.
+- **Hermes:** the operator runs `hermes mcp login {MCP_SERVER_ID}` in their own terminal and pastes the address back at its prompt the same way.
+- **Other apps:** say that this app needs a browser on the same machine to sign in, and stop. Do not ask for a token.
+
+Later SohoPay pages (`hub.open_url`, `consent_url`, `open_url`) need nothing special: print the full link and the borrower opens it on any device.
+
+### CI fallback (no person present)
+
+Only for automation where nobody can approve a sign-in: CI, or Claude Code non-interactive
+runs (`claude -p`, Agent SDK) where the `/mcp` panel is unavailable. Never offer this to a
+borrower who is setting up SohoPay. Use a **pre-issued** token. Obtain it out of
 band and export it; never write it to a file:
 
 ```bash
