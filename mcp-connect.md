@@ -133,6 +133,8 @@ authorization server advertises it).
 
 ### Register per harness (OAuth — primary)
 
+**Right after a restart, SohoPay may still be connecting.** If its tools are missing in the first moments of a reopened conversation, that is not a failure: look for them again every **5 seconds** for up to **1 minute**, and do not ask for another restart in that time. Only if they are still missing, tell the operator the connection did not start.
+
 <!-- Claude Code / Cursor / Codex OAuth verified 2026-08-02; Hermes + ChatGPT verified 2026-08-03 — all against vendor docs. ChatGPT connector UI labels shift between releases. -->
 
 **Claude Code** — register with no auth header, then authorize:
@@ -191,6 +193,10 @@ codex mcp login {MCP_SERVER_ID}
 
 `auth = "oauth"` is the default; `codex mcp login` binds an ephemeral local callback
 port and opens the consent page in your browser.
+
+`codex mcp login` opens the browser itself and also prints the link. Do not open the printed link too, unless the operator says no page appeared.
+
+**Codex needs one restart.** A running conversation does not load a server that was added after it started. Sign in first. If the tools are then missing, ask the operator to close Codex and run `codex resume --last "continue my SohoPay setup"` in the same folder: it reopens this conversation, not a new conversation that has not read these steps. If they started Codex with extra options, they add the same ones.
 
 **Old Codex versions cannot sign in.** If the login fails with `No authorization support detected`, the installed Codex is too old: 0.128.0 fails this way and 0.180.0 works. Do not ask for a token and do not change the server URL. Ask the operator to update Codex the way they installed it (for npm: `npm i -g @openai/codex@latest`), start it again and paste the setup prompt again.
 

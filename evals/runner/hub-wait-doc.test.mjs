@@ -152,3 +152,20 @@ test("a sandbox without network is not a failed fetch: the agent asks to run the
     assert.ok(doc.indexOf("**Sandboxed apps") < doc.indexOf("**Global failure rule:**"), `${path}: read before the STOP rule`);
   }
 });
+
+test("Codex is resumed after one restart, and a connection that is still starting is waited for", () => {
+  const doc = read("sohopay-mcp-connect/references/harnesses.md");
+  const codex = doc.split("\n").find((l) => l.startsWith("**Codex needs one restart.**"));
+  assert.ok(codex);
+  assert.match(codex, /`codex resume --last "continue my SohoPay setup"`/);
+  assert.match(codex, /not a new conversation/);
+  const wait = doc.split("\n").find((l) => l.startsWith("**Right after a restart"));
+  assert.match(wait, /still be connecting/);
+  assert.match(wait, /every \*\*5 seconds\*\* for up to \*\*1 minute\*\*/);
+  assert.match(wait, /do not ask for another restart/);
+});
+
+test("the agent does not open the Codex sign-in page a second time", () => {
+  const doc = read("sohopay-mcp-connect/references/harnesses.md");
+  assert.match(doc, /`codex mcp login` opens the browser itself[^\n]*Do not open the printed link too/);
+});
