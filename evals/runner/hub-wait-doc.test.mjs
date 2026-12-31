@@ -126,9 +126,11 @@ test("the approval page on the borrower portal may be opened, and only the four 
   assert.deepEqual(hosts, ["`hub.sohopay.ai`", "`borrower.sohopay.ai`", "`staging.hub.sohopay.ai`", "`staging.borrower.sohopay.ai`"]);
 });
 
-test("a request the borrower declined ends the wait instead of running to the cap", () => {
+test("get_context cannot show a decline, so the borrower is asked to say so", () => {
   const wait = section(context(), "### Waiting for the borrower");
-  assert.match(wait, /still `GRANT`[^\n]*`hub\.open_url`[^\n]*null[^\n]*two calls in a row/);
+  assert.doesNotMatch(wait, /two calls in a row|no longer open/);
+  assert.match(wait, /`get_context` does not show a decline/);
+  assert.match(wait, /tell you here if they decline/);
   assert.match(wait, /do not propose again unless the borrower asks/);
   assert.doesNotMatch(wait, /looks the same as one who has not decided/);
 });
@@ -304,10 +306,13 @@ test("an approved agent that signed in again proves its key and proposes nothing
   assert.match(line(read("sohopay-onboard/SKILL.md"), "**First turn after the browser sign-in.**"), /unless the step is `AGENT_REMOVED` or `DONE`/);
 });
 
-test("GRANT with no link and nothing listed means nothing is waiting, so the agent can propose", () => {
+test("outside first-time setup, the agent asks before it sends a new approval request", () => {
   const row = line(context(), "| The step is `GRANT` |");
-  assert.match(row, /`hub\.open_url` is null and `next_actions` is empty \(status form\)/);
-  assert.match(row, /declined or closed in this conversation, ask first/);
+  assert.doesNotMatch(row, /no request is waiting then/);
+  assert.match(row, /A null link does not say why/);
+  assert.match(row, /ask in one line whether they want you to send a new request[^|]*only after they say yes/);
+  assert.match(row, /registered this agent's key in this conversation[^|]*without asking/);
+  assert.match(line(read("sohopay-onboard/SKILL.md"), '**"continue my SohoPay setup".**'), /ask before you send a new request/);
 });
 
 test("the exact hosts cover every returned link, and each environment opens only its own", () => {
