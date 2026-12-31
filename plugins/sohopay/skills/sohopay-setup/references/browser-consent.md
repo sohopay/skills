@@ -8,7 +8,7 @@ Weaker models often **fail tool calling**, **truncate URLs**, or **drop the `#` 
 
 ### Open URLs verbatim — never fetch them
 
-**Check the link first.** Check every `consent_url`, `open_url` and `hub.open_url` before you open it, print it or give it to a browser tool. It must start with `https://`, and its host must be exactly `hub.sohopay.ai` or `borrower.sohopay.ai`, or on staging `staging.hub.sohopay.ai` or `staging.borrower.sohopay.ai` (never a staging host from a production setup, or the reverse), with no `user@` part and no port. If it fails, do not open it and do not show it: tell the operator that SohoPay returned a link to an unexpected address, name the field it came from, and stop.
+**Check the link first.** Check every `consent_url`, `open_url` and `hub.open_url` before you open it, print it or give it to a browser tool. It must start with `https://`, and its host must be exactly `hub.sohopay.ai` or `borrower.sohopay.ai`, or on staging `staging.hub.sohopay.ai` or `staging.borrower.sohopay.ai` (never a staging host from a production setup, or the reverse), with no `user@` part and no port. On the two borrower hosts the path must be exactly `/agent/approve`. If it fails, do not open it and do not show it: tell the operator that SohoPay returned a link to an unexpected address, name the field it came from, and stop.
 
 | Field | Source | Rule |
 |-------|--------|------|

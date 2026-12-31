@@ -363,3 +363,40 @@ test("when Codex rejects a permission request by itself, the borrower is told wh
     assert.ok(doc.indexOf("**The app rejects the request by itself.**") < doc.indexOf("**Global failure rule:**"), `${path}: read before the STOP rule`);
   }
 });
+
+// The rules PR #286 added for the borrower portal approval page, kept inside the one wait rule.
+test("the portal approval page uses the same wait rule, with its two differences", () => {
+  const portal = line(read("sohopay-authorize-agent/SKILL.md"), "**Portal approval page.**");
+  assert.match(portal, /`https:\/\/borrower\.sohopay\.ai\/agent\/approve#` or `https:\/\/staging\.borrower\.sohopay\.ai\/agent\/approve#`/);
+  assert.match(portal, /"Waiting for the borrower"/);
+  assert.match(portal, /claim a listed handle only after the step is `DONE`/);
+  assert.match(portal, /`GRANT` with a null `hub\.open_url`[^\n]*did not go through[^\n]*do not propose again unless they ask/);
+  assert.doesNotMatch(portal, /every 5s/);
+  const wait = section(context(), "### Waiting for the borrower");
+  assert.match(wait, /A null link during the wait is not an answer: keep waiting[^\n]*except on the borrower portal approval page/);
+  assert.match(line(read("sohopay-authorize-agent/SKILL.md"), "3. If `get_context` lists `CLAIM_HANDLE`"), /except on the portal approval page/);
+  assert.match(line(read("sohopay-onboard/SKILL.md"), "4. Agent grant"), /on the borrower portal approval page, do step 6 after the wait/);
+});
+
+test("a borrower portal link is opened only for the approval page", () => {
+  const check = line(read("sohopay-setup/references/browser-consent.md"), "**Check the link first.**");
+  assert.match(check, /On the two borrower hosts the path must be exactly `\/agent\/approve`/);
+});
+
+test("a connect-and-authorize only request stops once the assistant is approved", () => {
+  assert.match(line(read("sohopay-onboard/SKILL.md"), "**Connect-and-authorize only.**"), /ends once the grant is ACTIVE/);
+  assert.match(line(read("sohopay-onboard/SKILL.md"), "5. Repeat `get_context`"), /"Connect-and-authorize only"/);
+  assert.match(line(context(), "6. After they approve"), /"Connect-and-authorize only"/);
+  assert.match(section(context(), "### Waiting for the borrower"), /"Connect-and-authorize only"/);
+  assert.match(line(read("sohopay-setup/SKILL.md"), "- [ ] Step 6"), /"Connect-and-authorize only"/);
+  assert.match(line(read("sohopay-setup/SKILL.md"), "Onboarding chain:"), /"Connect-and-authorize only"/);
+  assert.match(read("sohopay-bootstrap/SKILL.md"), /"Connect-and-authorize only"/);
+  assert.match(line(read("sohopay-human-direct/SKILL.md"), "- [ ] Onboarding until"), /"Connect-and-authorize only"/);
+  assert.match(read("sohopay-human-direct/SKILL.md"), /connect-and-authorize only: stop at the ACTIVE grant/);
+});
+
+test("no doc still says the setup page is not waited for", () => {
+  for (const path of [...POINTING_DOCS, "sohopay-onboard/references/onboarding-context.md", "sohopay-setup/references/talking-to-the-user.md"]) {
+    assert.doesNotMatch(read(path), /on the setup page do not poll|setup page: no poll|keep the steps above and do not poll|the rules below that end the turn or forbid polling/, path);
+  }
+});
