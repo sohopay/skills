@@ -528,7 +528,7 @@ authorization server advertises it).
 
 **Right after a restart, SohoPay may still be connecting.** If its tools are missing in the first moments of a reopened conversation, that is not a failure: look for them again every **5 seconds** for up to **1 minute**, and do not ask for another restart in that time. Only if they are still missing, tell the operator the connection did not start.
 
-**After the restart, carry on in the same turn.** Continue with the onboarding steps in `{SKILLS_BASE}/borrower-onboard.md`; if you have not read it in this conversation, load it first. `sohopay-signer` is a command you run in your shell, not a SohoPay tool: it is never in the tool list, and that does not block you. `REGISTER_AGENT_WORKLOAD_KEY` is yours to do with that command and `register_agent_workload_key`, so never hand it to the operator.
+**After the restart, carry on in the same turn.** First run `sohopay-signer terminal id --harness <your app>` (for example `codex` or `claude-code`), then call `get_context` with that value as `terminal_id`; never call `get_context` without it, because SohoPay would then set up a different terminal and refuse your key. Continue with the onboarding steps in `{SKILLS_BASE}/borrower-onboard.md`; if you have not read it in this conversation, load it first. `sohopay-signer` is a command you run in your shell, not a SohoPay tool: it is never in the tool list, and that does not block you. `REGISTER_AGENT_WORKLOAD_KEY` is yours to do with that command and `register_agent_workload_key`, so never hand it to the operator.
 
 <!-- Claude Code / Cursor / Codex OAuth verified 2026-08-02; Hermes + ChatGPT verified 2026-08-03 — all against vendor docs. ChatGPT connector UI labels shift between releases. -->
 
@@ -1284,6 +1284,8 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 **Borrower id for the signer.** `key generate` and `pop sign` both need the borrower UUID, and the proof is signed over it, so a wrong id produces a proof the backend refuses. Take it from `get_context` only (`borrower_id`, on the full form or the status form). If `get_context` returned no `borrower_id`, stop and report it: never guess one, never reuse one from another account, and never ask the borrower to type one.
 
 **Prerequisite:** step 1 (`register_borrower`, or `register_terminal` when `get_context` lists `REGISTER_TERMINAL`) must have created this terminal with the same `terminal_id`. Before approval (`get_context` returns the status form) `get_context` has already created it: do not call either tool. Registering against an unregistered or guessed terminal returns `TERMINAL_NOT_OWNED`. The same happens when the key was generated under the signer's id but the host's terminal was registered under the MCP server's default id: take the id the registration returned (`register_borrower` / `register_terminal` name it) and generate the key for that one, before the first key exists.
+
+**Before approval, `TERMINAL_NOT_OWNED` usually means `get_context` was called without `terminal_id`.** If this terminal has no registered key yet, call `get_context` once with the signer's `terminal_id`, which creates that terminal, then run `pop sign` for a new proof and register again. Keep the same key and terminal id. If it fails again, stop and surface.
 
 ### Registration refused: `AGENT_KEY_ROTATION_REQUIRED` (lost or replaced key)
 

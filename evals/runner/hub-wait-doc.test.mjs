@@ -209,3 +209,17 @@ test("a key folder the sandbox blocks is retried outside the sandbox, without to
   assert.match(row, /never set `SOHOPAY_SIGNER_KEY_ROOTS`/);
   assert.match(key, /from the first try, not only after a failure/);
 });
+
+test("after the restart the terminal id comes first, and every get_context carries it", () => {
+  const after = read("sohopay-mcp-connect/references/harnesses.md").split("\n").find((l) => l.startsWith("**After the restart, carry on in the same turn.**"));
+  const id = after.indexOf("`sohopay-signer terminal id --harness");
+  const call = after.indexOf("`get_context`");
+  assert.ok(id > 0 && call > id, "terminal id before get_context");
+  assert.match(after, /`get_context` with that value as `terminal_id`/);
+  assert.match(after, /never call `get_context` without it/);
+});
+
+test("TERMINAL_NOT_OWNED before approval is recovered once with the signer's terminal id", () => {
+  const key = read("sohopay-onboard/references/workload-key.md");
+  assert.match(key, /\*\*Before approval, `TERMINAL_NOT_OWNED`[^\n]*called without `terminal_id`[^\n]*call `get_context` once with the signer's `terminal_id`[^\n]*new proof[^\n]*If it fails again, stop/);
+});

@@ -77,6 +77,8 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 
 **Prerequisite:** step 1 (`register_borrower`, or `register_terminal` when `get_context` lists `REGISTER_TERMINAL`) must have created this terminal with the same `terminal_id`. Before approval (`get_context` returns the status form) `get_context` has already created it: do not call either tool. Registering against an unregistered or guessed terminal returns `TERMINAL_NOT_OWNED`. The same happens when the key was generated under the signer's id but the host's terminal was registered under the MCP server's default id: take the id the registration returned (`register_borrower` / `register_terminal` name it) and generate the key for that one, before the first key exists.
 
+**Before approval, `TERMINAL_NOT_OWNED` usually means `get_context` was called without `terminal_id`.** If this terminal has no registered key yet, call `get_context` once with the signer's `terminal_id`, which creates that terminal, then run `pop sign` for a new proof and register again. Keep the same key and terminal id. If it fails again, stop and surface.
+
 ### Registration refused: `AGENT_KEY_ROTATION_REQUIRED` (lost or replaced key)
 
 `409 AGENT_KEY_ROTATION_REQUIRED` means this terminal's agent already has a **different** key registered, usually because the old key file is gone and step 1 made a new one. This is recoverable. **Do not stop, do not call `register_agent_workload_key` again, and never delete or move a key file** (the one `terminal_id` move in "Connecting again after removal" is the only exception, and it is not a key file). Replace the key with `rotate_agent_key`; the borrower approves the change with their passkey.
