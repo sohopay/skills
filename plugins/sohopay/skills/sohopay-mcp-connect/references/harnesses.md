@@ -82,7 +82,11 @@ authorization server advertises it).
 
 ### Register per harness (OAuth — primary)
 
+**Before you ask for a restart**, load `{SKILL:sohopay-onboard}`, so that its steps are already in the conversation when it is reopened.
+
 **Right after a restart, SohoPay may still be connecting.** If its tools are missing in the first moments of a reopened conversation, that is not a failure: look for them again every **5 seconds** for up to **1 minute**, and do not ask for another restart in that time. Only if they are still missing, tell the operator the connection did not start.
+
+**After the restart, carry on in the same turn.** Continue with the onboarding steps in `{SKILL:sohopay-onboard}`; if you have not read it in this conversation, load it first. `sohopay-signer` is a command you run in your shell, not a SohoPay tool: it is never in the tool list, and that does not block you. `REGISTER_AGENT_WORKLOAD_KEY` is yours to do with that command and `register_agent_workload_key`, so never hand it to the operator.
 
 <!-- Claude Code / Cursor / Codex OAuth verified 2026-08-02; Hermes + ChatGPT verified 2026-08-03 — all against vendor docs. ChatGPT connector UI labels shift between releases. -->
 

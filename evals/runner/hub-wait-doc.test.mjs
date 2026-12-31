@@ -169,3 +169,13 @@ test("the agent does not open the Codex sign-in page a second time", () => {
   const doc = read("sohopay-mcp-connect/references/harnesses.md");
   assert.match(doc, /`codex mcp login` opens the browser itself[^\n]*Do not open the printed link too/);
 });
+
+test("the onboarding guide is read before the restart, and the signer is known to be a shell command", () => {
+  const lines = read("sohopay-mcp-connect/references/harnesses.md").split("\n");
+  const before = lines.find((l) => l.startsWith("**Before you ask for a restart**"));
+  assert.match(before, /load `\{SKILL:sohopay-onboard\}`/);
+  const after = lines.find((l) => l.startsWith("**After the restart, carry on in the same turn.**"));
+  assert.match(after, /if you have not read it in this conversation, load it first/);
+  assert.match(after, /`sohopay-signer` is a command you run in your shell, not a SohoPay tool/);
+  assert.match(after, /`REGISTER_AGENT_WORKLOAD_KEY`[^\n]*yours to do/);
+});
