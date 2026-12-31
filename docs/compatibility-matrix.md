@@ -1,6 +1,6 @@
 # Setup compatibility
 
-What happened when the one-prompt staging setup was run in each app on 2026-12-31. The borrower account already existed and had no credit line. The docs were served from a test computer before they were published, and the two runs used slightly different drafts of them.
+What happened when the one-prompt staging setup was run in each app on 2026-12-31. The borrower account already existed and had no credit line. The docs were served from a test computer before they were published, and the runs used slightly different drafts of them.
 
 | | Claude Code | Codex |
 |---|---|---|
@@ -18,6 +18,8 @@ What happened when the one-prompt staging setup was run in each app on 2026-12-3
 | Carries on after approval with nothing typed | Yes | No: needed one `continue my SohoPay setup` |
 | Final message | Correct, except the repayment day | Left out the received balance |
 | Makes no payment and shows no secret | Yes | Yes |
+| Setup run again when complete | Pass: same connection, signer, terminal id and key; no page opened, nothing proposed | Not tested |
+| Still connected after its sign-in was renewed | Yes, 31 minutes after sign-in | No, see below |
 | Fallback without a browser | Sign-in command prints a link and asks for the address back; not finished to the end | Same |
 
 The permission modes differ, so the two columns are not a like-for-like comparison.
@@ -37,8 +39,7 @@ The permission modes differ, so the two columns are not a like-for-like comparis
 - macOS and Windows
 - Other model families: Gemini, Grok, DeepSeek, Qwen and Llama
 - A machine without a browser, from sign-in to the end
-- Running setup again when it is already complete
+- Running setup again in Codex, or in a borrower account that has a credit line
 - The second sign-in that an approval can ask for: neither run was asked for one
-- Claude Code after its sign-in is renewed
 
 Gemini CLI is not supported: the signer has no Gemini CLI terminal type.
