@@ -65,7 +65,11 @@ Need `credit:facility:accept` on the borrower token. If it is missing, call `req
 4. DONE = ACTIVE: continue the flow you were in (claim a handle if CLAIM_HANDLE is listed, then the next step)
 ```
 
-Stop waiting when `hub.open_url` turns null while the step is still `GRANT` (the proposal was declined or expired): say the approval did not go through, and do not propose again unless they ask. If `get_context` returns `reauthorize: true` or is refused for sign-in, run the MCP sign-in again per `{SKILL:sohopay-mcp-connect}`, then `get_context` once. After 15 minutes, say the approval is still waiting, give the link again, and end the turn. A setup page link (`hub.sohopay.ai` or `staging.hub.sohopay.ai`) is **not** covered: keep the steps above and do not poll.
+Stop waiting early in two cases only. The step is `AGENT_REMOVED`: say this assistant was removed and give no link. Or the step is `GRANT` and `hub.open_url` is null (no proposal is waiting): say the approval did not go through, and do not propose again unless they ask. A response with no step is neither case: for `reauthorize: true` or a sign-in refusal do as below, and for an error or a missing `hub` block keep checking. A closed or ignored page changes nothing in `get_context`, so only the 15 minutes ends that wait.
+
+If `get_context` returns `reauthorize: true` or is refused for sign-in, run the MCP sign-in again per `{SKILL:sohopay-mcp-connect}`, then `get_context` once. If it still answers in the status form with `REGISTER_AGENT_WORKLOAD_KEY` listed, register the key as `{SKILL:sohopay-onboard}` step 2 says and call `get_context` again. Do not call `authorize_agent`: this is the same, already approved agent being tied to the new sign-in. Claim a handle and report the credit limit only from the full form: the status form lists no `CLAIM_HANDLE` and has no credit fields, so their absence there means nothing.
+
+After 15 minutes, say the approval is still waiting, give the link again, and end the turn. A setup page link (`hub.sohopay.ai` or `staging.hub.sohopay.ai`) is **not** covered: keep the steps above and do not poll.
 
 Hub-mode errors (no consent URL fallback, ever):
 

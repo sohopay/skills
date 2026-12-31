@@ -21,7 +21,7 @@ Wherever this file says to relay `hub.open_url`, also open it in the browser whe
 
 Load a sibling **only when that step is next**:
 
-- [ ] Onboarding until `purchasing_power.can_pay` is true — **sohopay-onboard** (`{SKILLS_BASE}/borrower-onboard.md`), then **sohopay-authorize-agent** in that same turn (hub-mode grant: wait for the borrower to say they approved). A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one
+- [ ] Onboarding until `purchasing_power.can_pay` is true — **sohopay-onboard** (`{SKILLS_BASE}/borrower-onboard.md`), then **sohopay-authorize-agent** in that same turn (hub-mode grant: on the borrower portal approval page, wait and continue as **sohopay-authorize-agent** "Portal approval page" says; on the setup page, wait for the borrower to say they approved). A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one
 - [ ] Send credit to an `@handle` — **sohopay-a2a-transfer** (`{SKILLS_BASE}/a2a-transfer.md`), after `can_pay`
 - [ ] HTTP 402 — **sohopay-x402** (`{SKILLS_BASE}/x402-credit-pay.md`)
 - [ ] `AGENT_AUTHORIZATION_REQUIRED` — recovery only — **sohopay-authorize-agent** (`{SKILLS_BASE}/authorize-agent.md`)
