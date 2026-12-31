@@ -104,7 +104,13 @@ test("the agent can start the Claude Code login itself, although its shell is no
 test("Claude Code gets SohoPay for every folder, not only the current one", () => {
   const doc = read("sohopay-mcp-connect/references/harnesses.md");
   assert.ok(doc.includes("claude mcp add --scope user {MCP_SERVER_ID} --transport http {MCP_URL}"));
-  assert.doesNotMatch(doc, /claude mcp add \{MCP_SERVER_ID\}/);
+  assert.doesNotMatch(doc.slice(0, doc.indexOf("### CI fallback")), /claude mcp add \{MCP_SERVER_ID\}/);
+});
+
+test("the CI token is not saved for every folder", () => {
+  const ci = section(read("sohopay-mcp-connect/references/harnesses.md"), "### CI fallback (no person present)");
+  assert.match(ci, /`claude mcp add \{MCP_SERVER_ID\} --transport http \{MCP_URL\} --header/);
+  assert.doesNotMatch(ci, /--scope user/);
 });
 
 test("Claude Code needs one restart after SohoPay is added, and keeps the conversation", () => {
