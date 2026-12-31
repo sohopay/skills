@@ -25,6 +25,6 @@ First-time merchant: [references/first-time-merchant.md](references/first-time-m
 
 > **STOP — ask the operator and wait for their reply. Do not proceed, skip, or simulate this step. Never fabricate keys, tokens, or signatures.**
 
-Only when there is **no** payRequest and policy is first-time / high-risk.
+On **any** policy denial, even on a payRequest. A new merchant alone is not a reason to stop.
 
 Settlement: [references/settlement.md](references/settlement.md). Poll `settlement_id`; credit after `CONFIRMED` (`l2_confirmations`, ~5s).
