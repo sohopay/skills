@@ -74,6 +74,8 @@ is exactly that failure.
 **Agent rule — start the login yourself, and keep it alive.** Do not hand the login command to the operator
 when you can run it. The operator's part is approving in the browser, nothing else.
 
+**Check for a browser first.** If `SSH_CONNECTION` is set, or on Linux both `DISPLAY` and `WAYLAND_DISPLAY` are empty (WSL excepted: there `WSL_DISTRO_NAME` is set and the Windows browser opens), do not start a login: nothing would open for the operator. Go to "No browser on this machine" below.
+
 1. **Run the harness login command yourself** (for Claude Code, the wrapped form under "Register per harness"; `codex mcp login {MCP_SERVER_ID}`, `hermes mcp login {MCP_SERVER_ID}`) so that your environment will not cut it off, in one of two ways: a foreground command with your tool's timeout raised to **at least 5 minutes**, or a background job that you check on. Run it alone: never chain it with other commands (`;`, `&&`, `|`) and never wrap it in `timeout`.
 2. **Tell the operator once, in one line,** that their browser is opening and that they approve the SohoPay connection there. The approval is theirs: never approve, click through or fill in the consent page for them, even when you have a browser tool.
 3. **Wait for the command to finish.** Do not end the turn, do not abandon the job, and do not ask the operator to tell you when they are done. A foreground command returns when login ends. For a background job, check that it is still running until it exits; do not assume it finished. Success is **exit code 0 and then the harness listing the server as connected**; only then run the read-only smoke call and continue the checklist in the same turn. Anything else is a failed attempt.
@@ -84,7 +86,7 @@ when you can run it. The operator's part is approving in the browser, nothing el
 
 - your environment cannot keep a command running for 5 minutes, or you cannot tell whether it can;
 - the harness has no login command (Cursor shows a "Needs Login" button; ChatGPT uses its connector settings);
-- this machine has no browser the operator can use (headless, a remote shell);
+- this machine has no browser the operator can use (headless, a remote shell): give them the command under "No browser on this machine", not the ordinary one;
 - your one attempt exited with an error, timed out, or stopped to ask for a pasted redirect URL you cannot supply.
 
 **End your own login job first.** Before you ask the operator, stop the login command you started and confirm it has exited. A leftover job can hold the callback port or use up the authorization code, and the operator's login then fails.
@@ -101,7 +103,7 @@ Then say which of these it was, and have the operator run the harness login comm
 1. **Let the harness reload.** Some harnesses reload MCP servers inside the running session when their config or login changes. Hermes does (only Hermes is confirmed; do not assume another harness will): it prints "MCP server config changed — reloading connections… Added: {MCP_SERVER_ID}" and the tools appear at once. Wait about 10 seconds, then look the tools up again (tool search for `get_context`; or re-list your tools). Look at most twice, then go to step 2.
 2. **Trigger the reload yourself** when the harness gives you a way you can run (a reconnect or reload command, or a tool for it), and look again. Never ask the operator to do something you can do.
 3. **Carry on.** As soon as the tools are there, call `get_context` and run the next onboarding step in the same turn. Do not wait for the operator to say "continue my SohoPay setup".
-4. **Only when the tools are still missing after steps 1 and 2** (Claude Code: use its one restart under "Register per harness" instead; for a CLI harness, `{harness} mcp test {MCP_SERVER_ID}` lists them but your session still has none): say so, and ask the operator to start a new conversation and say "continue my SohoPay setup".
+4. **Only when the tools are still missing after steps 1 and 2** (Claude Code and Codex: use the one restart under "Register per harness" instead; for a CLI harness, `{harness} mcp test {MCP_SERVER_ID}` lists them but your session still has none): say so, and ask the operator to start a new conversation and say "continue my SohoPay setup".
 
 **Wait times (defaults):**
 
@@ -242,6 +244,11 @@ On a remote shell or a machine without a browser, a person can still sign in: th
   ```
 
   It prints the sign-in link. They open it on their own device and approve. Their browser then lands on an address that does not load; that is expected. They copy that full address and paste it into the same terminal, never into chat, within 120 seconds of approving.
+- **Codex:** the operator runs this in their own terminal on this machine, then approves and pastes the address back the same way (what they paste stays hidden):
+
+  ```bash
+  codex mcp login {MCP_SERVER_ID} --no-browser
+  ```
 - **Hermes:** the operator runs `hermes mcp login {MCP_SERVER_ID}` in their own terminal and pastes the address back at its prompt the same way.
 - **Other apps:** say that this app needs a browser on the same machine to sign in, and stop. Do not ask for a token.
 

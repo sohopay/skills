@@ -236,3 +236,38 @@ test("the waiting rule wins over tool descriptions that say to wait for the borr
   assert.match(wait, /Opening the page is not the end of your turn/);
   assert.match(wait, /tool descriptions still say to check after the borrower says they approved[^\n]*follow this section instead/);
 });
+
+const harnesses = () => read("sohopay-mcp-connect/references/harnesses.md");
+const line = (doc, start) => {
+  const found = doc.split("\n").find((l) => l.startsWith(start));
+  assert.ok(found, `line starting "${start}" is missing`);
+  return found;
+};
+
+test("Codex without a browser gets a sign-in link too, pasted back in its own terminal", () => {
+  const none = section(harnesses(), "### No browser on this machine");
+  assert.match(none, /codex mcp login \{MCP_SERVER_ID\} --no-browser/);
+  assert.match(line(none, "- **Codex:**"), /own terminal/);
+});
+
+test("the agent checks for a browser before it starts a sign-in", () => {
+  const doc = harnesses();
+  const check = line(doc, "**Check for a browser first.**");
+  for (const name of ["SSH_CONNECTION", "DISPLAY", "WAYLAND_DISPLAY"]) assert.ok(check.includes(`\`${name}\``), name);
+  assert.match(check, /do not start a login/);
+  assert.match(check, /"No browser on this machine"/);
+  assert.ok(doc.indexOf("**Check for a browser first.**") < doc.indexOf("1. **Run the harness login command yourself**"));
+  assert.match(line(doc, "- this machine has no browser"), /"No browser on this machine"/);
+  assert.match(line(read("sohopay-setup/references/browser-consent.md"), "4. **Safety and fallback:**"), /remote shell or a machine with no browser[^.]*only print/);
+});
+
+test("Codex uses its one restart, not a new conversation", () => {
+  assert.match(line(harnesses(), "4. **Only when the tools are still missing"), /Claude Code and Codex: use the one restart/);
+});
+
+test("the exact hosts cover every returned link, and each environment opens only its own", () => {
+  const safety = line(read("sohopay-setup/references/browser-consent.md"), "4. **Safety and fallback:**");
+  assert.match(safety, /`consent_url`, `open_url` and `hub\.open_url`/);
+  assert.doesNotMatch(safety, /console\/consent\/hub/);
+  assert.match(safety, /never a staging host from a production setup/);
+});
