@@ -106,3 +106,9 @@ test("Claude Code gets SohoPay for every folder, not only the current one", () =
   assert.ok(doc.includes("claude mcp add --scope user {MCP_SERVER_ID} --transport http {MCP_URL}"));
   assert.doesNotMatch(doc, /claude mcp add \{MCP_SERVER_ID\}/);
 });
+
+test("Claude Code needs one restart after SohoPay is added, and keeps the conversation", () => {
+  const doc = read("sohopay-mcp-connect/references/harnesses.md");
+  assert.match(doc, /\*\*Claude Code needs one restart\.\*\*[^\n]*`claude --continue`[^\n]*"continue my SohoPay setup"/);
+  assert.doesNotMatch(doc, /the tools load in this session/);
+});

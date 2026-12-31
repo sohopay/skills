@@ -484,7 +484,7 @@ Then say which of these it was, and have the operator run the harness login comm
 1. **Let the harness reload.** Some harnesses reload MCP servers inside the running session when their config or login changes. Hermes does (only Hermes is confirmed; do not assume another harness will): it prints "MCP server config changed — reloading connections… Added: {MCP_SERVER_ID}" and the tools appear at once. Wait about 10 seconds, then look the tools up again (tool search for `get_context`; or re-list your tools). Look at most twice, then go to step 2.
 2. **Trigger the reload yourself** when the harness gives you a way you can run (a reconnect or reload command, or a tool for it), and look again. Never ask the operator to do something you can do.
 3. **Carry on.** As soon as the tools are there, call `get_context` and run the next onboarding step in the same turn. Do not wait for the operator to say "continue my SohoPay setup".
-4. **Only when the tools are still missing after steps 1 and 2** (for a CLI harness, `{harness} mcp test {MCP_SERVER_ID}` lists them but your session still has none): say so, and ask the operator to start a new conversation and say "continue my SohoPay setup".
+4. **Only when the tools are still missing after steps 1 and 2** (Claude Code: use its one restart under "Register per harness" instead; for a CLI harness, `{harness} mcp test {MCP_SERVER_ID}` lists them but your session still has none): say so, and ask the operator to start a new conversation and say "continue my SohoPay setup".
 
 **Wait times (defaults):**
 
@@ -535,7 +535,9 @@ script -qec "claude mcp login {MCP_SERVER_ID}" /dev/null
 script -q /dev/null claude mcp login {MCP_SERVER_ID}
 ```
 
-Run without that wrapper, the login stops at once with `this isn't an interactive terminal` and no browser opens. That message is not your one attempt: run the wrapped command. On Windows, or when `script` is missing or the wrapped command fails, ask the operator to type `/mcp` in this same Claude Code session, choose `{MCP_SERVER_ID}` and then **Authenticate**. That needs no second terminal, and the tools load in this session.
+Run without that wrapper, the login stops at once with `this isn't an interactive terminal` and no browser opens. That message is not your one attempt: run the wrapped command. On Windows, or when `script` is missing or the wrapped command fails, ask the operator to restart as below, then type `/mcp`, choose `{MCP_SERVER_ID}` and then **Authenticate**.
+
+**Claude Code needs one restart.** A running session does not load a server that was added after it started, and the server is not in its `/mcp` menu either. Sign in first. If the tools are then missing, do not look for them again: ask the operator to type `/exit`, run `claude --continue` in the same folder (it reopens this conversation), and say "continue my SohoPay setup". When SohoPay was already added before this session started, no restart is needed.
 
 Do **not** add `--header "Authorization: ..."` here — if the server rejects a
 supplied header, Claude Code marks the connection failed instead of falling back to OAuth.
