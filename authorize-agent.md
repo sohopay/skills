@@ -25,7 +25,9 @@ Execute this grant in the same turn (hub flow: after giving the link, wait for t
 
 Challenge flow, consent link: open the `consent_url` returned by the challenge **verbatim** (`…/agent/authorize#<challenge_id>`) — never rebuild it from `typed_data`. Details: [references/consent-page.md](#hosted-reference-consent-page). Staging `https://staging.hub.sohopay.ai/agent/authorize`. Production `https://hub.sohopay.ai/agent/authorize`.
 
-Onboarding defaults (no pending merchant): `max_per_payment=1000000` (1 USDC), `daily_limit=5000000` (5 USDC), `valid_until` ~7 days, omit `allowed_merchant_ids`. These are inside the passkey-only browser thresholds. On pay-time recovery, cover the pending payment; terms above the browser thresholds require an EOA signature in addition to passkey step-up.
+Onboarding defaults (no pending merchant): `max_per_payment=1000000` (1 USDC), `daily_limit=5000000` (5 USDC), `valid_until` ~7 days from now, as unix seconds **in quotes** (a string such as `"1799311823"`, not a number), omit `allowed_merchant_ids`. These are inside the passkey-only browser thresholds. On pay-time recovery, cover the pending payment; terms above the browser thresholds require an EOA signature in addition to passkey step-up.
+
+**A rejected format is yours to fix.** If a SohoPay tool answers `Invalid input` for a field, the call was refused before it was sent and nothing was created: correct that field as the message says and call again in the same turn. Do not end the turn or hand it to the borrower. If the corrected call is refused the same way, stop and surface it.
 
 **A2A transfers:** when the operator needs `{SKILLS_BASE}/a2a-transfer.md`, pass `allow_a2a_transfers: true` on the challenge so the grant binds `a2a_enabled`. Merchant purchases and A2A transfers share the same agent budget (`max_per_payment` / `daily_limit` / lifetime) — there is no separate A2A counter.
 

@@ -1296,7 +1296,7 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 3. Call `rotate_agent_key` with `operational_agent_id`, `borrower_id`, `public_jwk` and `jkt` from step 1, `nonce`, `iat` and `pop_signature` from the new proof, and a fresh `idempotency_key`. **Send no terms:** the current approval's limits carry over.
 4. Open the returned `consent_url` verbatim. Then call `rotate_agent_key` with only `operational_agent_id`, `rotation_id` and a fresh `idempotency_key` every 5 seconds for up to 2 minutes, until `status` is `ACTIVATED`. The new key does not work before that. On `EXPIRED` or `SUPERSEDED`, stop and tell the borrower.
 
-- `AGENT_AUTHORIZATION_TERMS_INVALID` when you sent no terms: there is no approval in force to carry over. Ask the borrower for a per-payment limit, a daily limit and an end date (never pick them yourself), then call again with `max_per_payment` and `daily_limit` (USDC base units), `valid_until` (unix seconds), another fresh proof and a fresh `idempotency_key`.
+- `AGENT_AUTHORIZATION_TERMS_INVALID` when you sent no terms: there is no approval in force to carry over. Ask the borrower for a per-payment limit, a daily limit and an end date (never pick them yourself), then call again with `max_per_payment` and `daily_limit` (USDC base units), `valid_until` (unix seconds, as a string), another fresh proof and a fresh `idempotency_key`.
 - `AGENT_KEY_ROTATION_STATE_INVALID` on `rotate_agent_key`: the key you sent is the one already registered, so nothing needs replacing. Do not rotate. Re-run `get_context` and follow what it lists; the refusal that sent you here came from something else.
 - `AGENT_NOT_ACTIVE`: the agent is revoked, expired or paused, so its key cannot be replaced now. Stop and tell the borrower. For a removed (revoked) agent only, see "Connecting again after removal".
 - `rotate_agent_key` not offered, or refused for scope: stop and tell the borrower the key cannot be replaced from this session.
@@ -2226,7 +2226,9 @@ Execute this grant in the same turn (hub flow: after giving the link, wait for t
 
 Challenge flow, consent link: open the `consent_url` returned by the challenge **verbatim** (`…/agent/authorize#<challenge_id>`) — never rebuild it from `typed_data`. Details: [references/consent-page.md](#authorize-agent--hosted-reference-consent-page). Staging `https://staging.hub.sohopay.ai/agent/authorize`. Production `https://hub.sohopay.ai/agent/authorize`.
 
-Onboarding defaults (no pending merchant): `max_per_payment=1000000` (1 USDC), `daily_limit=5000000` (5 USDC), `valid_until` ~7 days, omit `allowed_merchant_ids`. These are inside the passkey-only browser thresholds. On pay-time recovery, cover the pending payment; terms above the browser thresholds require an EOA signature in addition to passkey step-up.
+Onboarding defaults (no pending merchant): `max_per_payment=1000000` (1 USDC), `daily_limit=5000000` (5 USDC), `valid_until` ~7 days from now, as unix seconds **in quotes** (a string such as `"1799311823"`, not a number), omit `allowed_merchant_ids`. These are inside the passkey-only browser thresholds. On pay-time recovery, cover the pending payment; terms above the browser thresholds require an EOA signature in addition to passkey step-up.
+
+**A rejected format is yours to fix.** If a SohoPay tool answers `Invalid input` for a field, the call was refused before it was sent and nothing was created: correct that field as the message says and call again in the same turn. Do not end the turn or hand it to the borrower. If the corrected call is refused the same way, stop and surface it.
 
 **A2A transfers:** when the operator needs `{SKILLS_BASE}/a2a-transfer.md`, pass `allow_a2a_transfers: true` on the challenge so the grant binds `a2a_enabled`. Merchant purchases and A2A transfers share the same agent budget (`max_per_payment` / `daily_limit` / lifetime) — there is no separate A2A counter.
 

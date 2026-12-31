@@ -223,3 +223,10 @@ test("TERMINAL_NOT_OWNED before approval is recovered once with the signer's ter
   const key = read("sohopay-onboard/references/workload-key.md");
   assert.match(key, /\*\*Before approval, `TERMINAL_NOT_OWNED`[^\n]*called without `terminal_id`[^\n]*call `get_context` once with the signer's `terminal_id`[^\n]*new proof[^\n]*If it fails again, stop/);
 });
+
+test("the end date format is given, and a rejected format is corrected in the same turn", () => {
+  const skill = read("sohopay-authorize-agent/SKILL.md");
+  assert.match(skill, /`valid_until` ~7 days from now, as unix seconds \*\*in quotes\*\* \(a string such as `"1799311823"`, not a number\)/);
+  assert.match(skill, /\*\*A rejected format is yours to fix\.\*\*[^\n]*`Invalid input`[^\n]*nothing was created[^\n]*correct that field[^\n]*same turn/);
+  assert.match(read("sohopay-onboard/references/workload-key.md"), /`valid_until` \(unix seconds, as a string\)/);
+});
