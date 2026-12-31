@@ -356,6 +356,10 @@ test("when Codex rejects a permission request by itself, the borrower is told wh
     assert.match(rule, /not a refusal/);
     assert.match(rule, /`\/permissions`[^\n]*\*\*Ask for approval\*\*[^\n]*"continue my SohoPay setup"/);
     assert.match(rule, /Never change this setting yourself/);
+    assert.match(rule, /they or their admin chose on purpose/);
+    assert.match(rule, /can ask to run a command outside its sandbox/);
+    assert.match(rule, /fine to leave the setting alone and stop/);
+    assert.match(rule, /When setup ends[^\n]*switch back/);
     assert.ok(doc.indexOf("**The app rejects the request by itself.**") < doc.indexOf("**Global failure rule:**"), `${path}: read before the STOP rule`);
   }
 });
