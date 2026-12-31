@@ -133,3 +133,9 @@ test("the agent does not promise its proposed limits: the borrower sets them on 
   assert.doesNotMatch(example, /\$/);
   assert.match(example, /choose how much it may spend/);
 });
+
+test("no example asks the borrower to report back after approving", () => {
+  const talk = read("sohopay-setup/references/talking-to-the-user.md");
+  assert.doesNotMatch(talk, /Tell me once you've approved it/);
+  assert.match(talk, /> I'll notice when you've approved it and carry on from there\./);
+});
