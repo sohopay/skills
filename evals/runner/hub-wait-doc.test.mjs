@@ -118,3 +118,10 @@ test("the approval page on the borrower portal may be opened, and only the four 
   const hosts = safety.match(/`[a-z.]*sohopay\.ai`/g);
   assert.deepEqual(hosts, ["`hub.sohopay.ai`", "`borrower.sohopay.ai`", "`staging.hub.sohopay.ai`", "`staging.borrower.sohopay.ai`"]);
 });
+
+test("a request the borrower declined ends the wait instead of running to the cap", () => {
+  const wait = section(context(), "### Waiting for the borrower");
+  assert.match(wait, /still `GRANT`[^\n]*`hub\.open_url`[^\n]*null[^\n]*two calls in a row/);
+  assert.match(wait, /do not propose again unless the borrower asks/);
+  assert.doesNotMatch(wait, /looks the same as one who has not decided/);
+});

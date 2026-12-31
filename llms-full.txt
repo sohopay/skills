@@ -919,7 +919,8 @@ After you relay `hub.open_url` in this conversation for `VERIFY_IDENTITY`, `PROF
 3. When the step changes to another one in the list above, tell the borrower what is needed now, relay that step's link and start a new wait. Open a link in the browser once per step, even when `hub.open_url` changes between calls.
 4. Never call `authorize_agent` again while waiting: it would replace the terms the borrower is looking at.
 5. Stop waiting and act on what you read when `get_context` returns the full form with the step `DONE` (approved: carry on with the rest of onboarding), `reauthorize: true` ("Before approval" step 6), the step `AGENT_REMOVED`, or any step that is not in the list above. A failed `get_context` call is not an answer: try again at the next interval.
-6. After 15 minutes, say which step is outstanding, give the link again and end the turn. A borrower who declined looks the same as one who has not decided, so do not guess which it is and do not propose again.
+6. If you relayed a link for `GRANT` and the step is still `GRANT` but `hub.open_url` is null for two calls in a row, the request is no longer open: the borrower may have declined it. Stop waiting, say the request is closed and was not approved, and ask whether they want a new one with different limits; do not propose again unless the borrower asks.
+7. After 15 minutes, say which step is outstanding, give the link again and end the turn. Do not guess whether the borrower declined, and do not propose again.
 
 If your app cannot keep a turn open that long, say so, and ask the borrower to say "continue my SohoPay setup" when they have finished. If the borrower writes to you during a wait, answer them first, then read `get_context` again.
 
