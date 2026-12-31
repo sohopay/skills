@@ -226,7 +226,7 @@ test("TERMINAL_NOT_OWNED before approval is recovered once with the signer's ter
 
 test("the end date format is given, and a rejected format is corrected in the same turn", () => {
   const skill = read("sohopay-authorize-agent/SKILL.md");
-  assert.match(skill, /`valid_until` ~7 days from now, as unix seconds \*\*in quotes\*\* \(a string such as `"1799311823"`, not a number\)/);
+  assert.match(skill, /`valid_until` ~7 days from now, as unix seconds \*\*in quotes\*\* \(a string, not a number\)/);
   assert.match(skill, /\*\*A rejected format is yours to fix\.\*\*[^\n]*`Invalid input`[^\n]*nothing was created[^\n]*correct that field[^\n]*same turn/);
   assert.match(read("sohopay-onboard/references/workload-key.md"), /`valid_until` \(unix seconds, as a string\)/);
 });
@@ -308,4 +308,18 @@ test("the exact hosts cover every returned link, and each environment opens only
   assert.match(safety, /`consent_url`, `open_url` and `hub\.open_url`/);
   assert.doesNotMatch(safety, /console\/consent\/hub/);
   assert.match(safety, /never a staging host from a production setup/);
+});
+
+test("the proposed limits are always given as a suggestion", () => {
+  const skill = read("sohopay-authorize-agent/SKILL.md");
+  assert.match(line(skill, "**The borrower sets the limits.**"), /`summary\.sentence` as your suggestion/);
+  assert.match(line(skill, "1. Relay summary.sentence"), /as your suggestion/);
+  assert.match(line(read("sohopay-setup/references/talking-to-the-user.md"), "| Spending permission proposed"), /^[^\n]*"My suggestion:"/);
+  assert.match(line(read("sohopay-onboard/SKILL.md"), "4. Agent grant"), /`summary\.sentence` as your suggestion/);
+});
+
+test("the end date example cannot be copied and go out of date", () => {
+  const skill = read("sohopay-authorize-agent/SKILL.md");
+  assert.doesNotMatch(skill, /"1\d{9}"/);
+  assert.match(skill, /`"<now \+ 604800>"`/);
 });
