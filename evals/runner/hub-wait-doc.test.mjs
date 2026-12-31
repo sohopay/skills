@@ -230,3 +230,9 @@ test("the end date format is given, and a rejected format is corrected in the sa
   assert.match(skill, /\*\*A rejected format is yours to fix\.\*\*[^\n]*`Invalid input`[^\n]*nothing was created[^\n]*correct that field[^\n]*same turn/);
   assert.match(read("sohopay-onboard/references/workload-key.md"), /`valid_until` \(unix seconds, as a string\)/);
 });
+
+test("the waiting rule wins over tool descriptions that say to wait for the borrower's word", () => {
+  const wait = section(context(), "### Waiting for the borrower");
+  assert.match(wait, /Opening the page is not the end of your turn/);
+  assert.match(wait, /tool descriptions still say to check after the borrower says they approved[^\n]*follow this section instead/);
+});

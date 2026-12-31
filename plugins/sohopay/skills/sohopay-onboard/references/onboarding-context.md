@@ -69,7 +69,7 @@ Report the agent as connected only when `get_context` returns the full form.
 
 ### Waiting for the borrower
 
-After you relay `hub.open_url` in this conversation for `VERIFY_IDENTITY`, `PROFILE`, `SOURCE`, `ACCEPT` or `GRANT`, do not end the turn and do not ask the borrower to tell you when they are done. Tell them once that you will notice when they finish, then:
+After you relay `hub.open_url` in this conversation for `VERIFY_IDENTITY`, `PROFILE`, `SOURCE`, `ACCEPT` or `GRANT`, do not end the turn and do not ask the borrower to tell you when they are done. Opening the page is not the end of your turn: your next action is the first `get_context` check. Some SohoPay tool descriptions still say to check after the borrower says they approved; follow this section instead. Tell them once that you will notice when they finish, then:
 
 1. Call `get_context` with the same `terminal_id` every **15 seconds** for up to **15 minutes**. Say nothing between calls while the step is unchanged.
 2. Keep waiting through `EVALUATING`: it needs nothing from the borrower and leads to their next step.
