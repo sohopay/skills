@@ -15,11 +15,11 @@ Execute the next checklist item only. Do not plan. **Before:** MCP connected (`{
 
 On a server advertising catalog v8+, open with `get_context` (`borrower_id` + credit + authorization + next step in one call — `{SKILL:sohopay-bootstrap}`); on v7 open with `whoami`. `whoami` usually omits `borrower_id` — use `principal_id`. `wallet: null` is normal — `get_borrower_status`. `SESSION_GATE_SKIPPED_NO_SESSION` is expected.
 
-Wherever this file says to relay `hub.open_url`, also open it in the browser when you can ("Browser consent and handoff pages" in `{SKILL:sohopay-setup}`), without polling (on the borrower portal approval page, also wait as **sohopay-authorize-agent** "Portal approval page" says).
+Wherever this file says to relay `hub.open_url`, also open it in the browser when you can ("Browser consent and handoff pages" in `{SKILL:sohopay-setup}`), then wait as "Waiting for the borrower" in `{SKILL:sohopay-onboard}` says.
 
 Load a sibling **only when that step is next**:
 
-- [ ] Onboarding until `purchasing_power.can_pay` is true — **sohopay-onboard** (`{SKILL:sohopay-onboard}`), then **sohopay-authorize-agent** in that same turn (hub-mode grant: on the borrower portal approval page, wait and continue as **sohopay-authorize-agent** "Portal approval page" says; on the setup page, wait for the borrower to say they approved). A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one. A connect-and-authorize only request stops at the ACTIVE grant (**sohopay-onboard** "Connect-and-authorize only")
+- [ ] Onboarding until `purchasing_power.can_pay` is true — **sohopay-onboard** (`{SKILL:sohopay-onboard}`), then **sohopay-authorize-agent** in that same turn (hub-mode grant: "Waiting for the borrower" in the onboarding-context reference of `{SKILL:sohopay-onboard}`). A missing handle does not block `can_pay`, but the borrower is not fully onboarded without one. A connect-and-authorize only request stops at the ACTIVE grant (**sohopay-onboard** "Connect-and-authorize only")
 - [ ] Send credit to an `@handle` — **sohopay-a2a-transfer** (`{SKILL:sohopay-a2a-transfer}`), after `can_pay`
 - [ ] HTTP 402 — **sohopay-x402** (`{SKILL:sohopay-x402}`)
 - [ ] `AGENT_AUTHORIZATION_REQUIRED` — recovery only — **sohopay-authorize-agent** (`{SKILL:sohopay-authorize-agent}`)
@@ -32,9 +32,9 @@ get_context (v8+) or whoami (v7)
   → register_borrower (store operational_agent_id + terminal_id)
   → register_agent_workload_key (even with no wallet; VERIFY_IDENTITY and COMPLETE_PROFILE do not delay this)
   → request_borrower_token (credit:facility:accept and handle:claim; no chat question)
-  → authorize_agent (consent_url: open it, poll until ACTIVE; status DRAFT: relay summary + hub.open_url; portal approval page: wait for DONE as sohopay-authorize-agent says; setup page: no poll, ACTIVE = get_context hub.step DONE after the borrower says they approved)
+  → authorize_agent (consent_url: open it, poll until ACTIVE; status DRAFT: relay summary + hub.open_url, then read get_context every 15s for up to 15 min, ACTIVE = hub.step DONE)
   → repeat get_context, one current blocker (claim a listed CLAIM_HANDLE before ending any turn; connect-and-authorize only: stop at the ACTIVE grant instead):
-       VERIFY_IDENTITY first (report; relay hub.open_url when non-null, else relay the under-review message verbatim when get_context includes it and give no link; no tool; no identity details in chat; end the turn)
+       VERIFY_IDENTITY first (report; relay hub.open_url when non-null, else relay the under-review message verbatim when get_context includes it and give no link; no tool; no identity details in chat; wait when you gave a link, else end the turn)
        COMPLETE_PROFILE next (report; no link; no wallet or bank; end the turn)
        CONNECT_WALLET + CONNECT_BANK: ask once, start_browser_handoff with that action
        PROVE_WALLET + CONNECT_BANK: proof, or action CONNECT_BANK (never CONNECT_WALLET)

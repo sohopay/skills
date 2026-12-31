@@ -31,6 +31,8 @@ Use the `terminal_id` from **Terminal id** in `{SKILL:sohopay-x402}` `references
 
 **Paste the terminal id itself** after `--terminal`, exactly as `terminal id` printed it. Never put it in a variable. Write `<signer>` exactly as the candidate that answered (`sohopay-signer` or `"$SOHOPAY_SIGNER"`) — never an absolute path to the binary and never `${SOHOPAY_SIGNER:-…}`.
 
+**Try before you stop.** "Bash call" here means one command in whatever your app calls its shell tool (`exec_command` in Codex). If that tool ran `sohopay-signer terminal id`, it can run these commands too. They write outside the current folder, so in a sandboxed app ask for permission to run them outside the sandbox from the first try, not only after a failure. Never tell the operator that a signer command cannot run unless you ran it there and it failed.
+
 Run each command below as **its own** Bash call: the command and its heredoc — nothing else. Never chain anything before or after it (no `;`, `&&` or `|`, no `echo`, no `timeout` wrapper, no `capabilities` / `verify-vectors` check in the same call). A key-touching call with anything else in it counts as an access to the key store.
 
 Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EOF`) exactly as shown, filling in the values — never `echo … |` or `printf … |`, and never an unquoted heredoc.
@@ -75,6 +77,8 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 
 **Prerequisite:** step 1 (`register_borrower`, or `register_terminal` when `get_context` lists `REGISTER_TERMINAL`) must have created this terminal with the same `terminal_id`. Before approval (`get_context` returns the status form) `get_context` has already created it: do not call either tool. Registering against an unregistered or guessed terminal returns `TERMINAL_NOT_OWNED`. The same happens when the key was generated under the signer's id but the host's terminal was registered under the MCP server's default id: take the id the registration returned (`register_borrower` / `register_terminal` name it) and generate the key for that one, before the first key exists.
 
+**Before approval, `TERMINAL_NOT_OWNED` usually means `get_context` was called without `terminal_id`.** If this terminal has no registered key yet, call `get_context` once with the signer's `terminal_id`, which creates that terminal, then run `pop sign` for a new proof and register again. Keep the same key and terminal id. If it fails again, stop and surface.
+
 ### Registration refused: `AGENT_KEY_ROTATION_REQUIRED` (lost or replaced key)
 
 `409 AGENT_KEY_ROTATION_REQUIRED` means this terminal's agent already has a **different** key registered, usually because the old key file is gone and step 1 made a new one. This is recoverable. **Do not stop, do not call `register_agent_workload_key` again, and never delete or move a key file** (the one `terminal_id` move in "Connecting again after removal" is the only exception, and it is not a key file). Replace the key with `rotate_agent_key`; the borrower approves the change with their passkey.
@@ -84,7 +88,7 @@ Supply stdin with a **single-quoted heredoc** (`<<'SOHOPAY_EOF'` … `SOHOPAY_EO
 3. Call `rotate_agent_key` with `operational_agent_id`, `borrower_id`, `public_jwk` and `jkt` from step 1, `nonce`, `iat` and `pop_signature` from the new proof, and a fresh `idempotency_key`. **Send no terms:** the current approval's limits carry over.
 4. Open the returned `consent_url` verbatim. Then call `rotate_agent_key` with only `operational_agent_id`, `rotation_id` and a fresh `idempotency_key` every 5 seconds for up to 2 minutes, until `status` is `ACTIVATED`. The new key does not work before that. On `EXPIRED` or `SUPERSEDED`, stop and tell the borrower.
 
-- `AGENT_AUTHORIZATION_TERMS_INVALID` when you sent no terms: there is no approval in force to carry over. Ask the borrower for a per-payment limit, a daily limit and an end date (never pick them yourself), then call again with `max_per_payment` and `daily_limit` (USDC base units), `valid_until` (unix seconds), another fresh proof and a fresh `idempotency_key`.
+- `AGENT_AUTHORIZATION_TERMS_INVALID` when you sent no terms: there is no approval in force to carry over. Ask the borrower for a per-payment limit, a daily limit and an end date (never pick them yourself), then call again with `max_per_payment` and `daily_limit` (USDC base units), `valid_until` (unix seconds, as a string), another fresh proof and a fresh `idempotency_key`.
 - `AGENT_KEY_ROTATION_STATE_INVALID` on `rotate_agent_key`: the key you sent is the one already registered, so nothing needs replacing. Do not rotate. Re-run `get_context` and follow what it lists; the refusal that sent you here came from something else.
 - `AGENT_NOT_ACTIVE`: the agent is revoked, expired or paused, so its key cannot be replaced now. Stop and tell the borrower. For a removed (revoked) agent only, see "Connecting again after removal".
 - `rotate_agent_key` not offered, or refused for scope: stop and tell the borrower the key cannot be replaced from this session.
@@ -114,7 +118,7 @@ Surface the signer's error **code** and stop. The same holds for the resolver st
 | `CROSS_BORROWER_KEY` | A key for a different borrower exists at the path. Stop and surface — never delete/move/rename the key file |
 | `TERMINAL_MISMATCH` | The key is bound to another terminal, or `--terminal` and the input `terminal_id` differ. Stop and surface — no destructive "fix" on your own. One path with the operator's say-so: the key was generated under a terminal id that is not the registered one, it was never registered (`get_context` still lists `REGISTER_AGENT_WORKLOAD_KEY`), and no other borrower is involved. Name the two terminal ids, say that removing the mis-bound key file and generating a new key for the registered terminal is the fix, ask once, and do nothing until the operator says yes |
 | `KEY_INTEGRITY_FAILED` | Stored public ≠ derived. Stop and **escalate to the human as possible tampering** |
-| `KEY_PATH_INVALID` | Stop and surface — never edit the signer config (`~/.config/sohopay-signer/config.json`) and never set `SOHOPAY_SIGNER_KEY_ROOTS` to widen roots |
+| `KEY_PATH_INVALID` | If the message says `cannot create` and you ran the command inside a sandbox, the sandbox blocked the key folder: ask for permission and run the same command once outside the sandbox. Any other case: stop and surface. Either way, never edit the signer config (`~/.config/sohopay-signer/config.json`) and never set `SOHOPAY_SIGNER_KEY_ROOTS` to widen roots |
 | `KEY_PERSIST_FAILED` | Surface the I/O failure; do not retry blindly |
 | `MALFORMED_INPUT` | Fix the call shape (e.g. a wrongly client-supplied `nonce`/`iat`) and retry correctly |
 | `INVALID_HARNESS` | `terminal id` got a harness outside its list. Stop and surface — never invent a harness name |

@@ -31,6 +31,8 @@ The harness is **the agent environment actually executing this document** — no
 
 **Claude.ai chat is not Claude Code.** If you are running on claude.ai (web chat, a Claude Project, or the claude.ai sandbox), you are **not** a supported MCP client: there is no `claude mcp` config to write, and sandbox egress often blocks SohoPay hosts. **STOP**, report that to the operator, and tell them to re-run this setup from **Claude Code** on their machine.
 
+**Gemini CLI is not supported yet.** SohoPay's signing helper has no identity for it, so setup cannot finish there. **STOP** before you add or install anything, tell the operator, and suggest Claude Code, Codex, Cursor or Hermes.
+
 The probes below only detect *installed* CLIs, which can differ from the harness you are running in — e.g. the ChatGPT desktop app may find `claude` / `cursor` / `codex` installed alongside it without being any of them. Treat the output as a hint, not the answer:
 
 ```bash

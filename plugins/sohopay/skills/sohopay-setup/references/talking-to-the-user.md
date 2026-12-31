@@ -51,7 +51,7 @@ Adapt the wording to the conversation; keep the meaning and add nothing. `<link>
 | Sign-in, you started it | "Your browser is opening so you can sign in to SohoPay. Approve the connection there; I'll carry on as soon as it's done." |
 | Sign-in, they have to start it | Say why in a few words, then: "Run this in a terminal window and leave it open until it says you're signed in:" then the command on its own line, then "Your browser will open so you can approve the connection. Tell me when it's done." In an app with a sign-in button, name the button instead of a command. |
 | Signing helper could not be installed | "I couldn't install SohoPay's signing helper, so I've stopped. You can install it yourself with:" then the command, then the `Reference:` line. |
-| Identity check, link available | "SohoPay needs to verify your identity before anything else. That happens on a SohoPay page, not here in chat (United States only):" `<link>` "When you've finished, come back and say 'continue my SohoPay setup'." |
+| Identity check, link available | "SohoPay needs to verify your identity before anything else. That happens on a SohoPay page, not here in chat (United States only):" `<link>` "I'll notice when you've finished and carry on." |
 | Identity check, no link | When `get_context` includes the identity-under-review `message`, say it verbatim. Otherwise: "Your identity check is in progress or not available right now, so there's nothing for you to do at the moment." |
 | Profile details | "SohoPay needs a few details from you: your legal name, date of birth and a contact email. You enter them on the SohoPay page, not here in chat." Use "a contact email" alone when that is all the skill says is missing. |
 | Bank or wallet choice | "To get a credit line, SohoPay needs to see either a bank account or a crypto wallet. Which would you like to connect?" |
@@ -61,8 +61,8 @@ Adapt the wording to the conversation; keep the meaning and add nothing. `<link>
 | Credit check did not finish | "SohoPay's credit check didn't complete. You can try again on the setup page if it offers that:" `<link>` |
 | Not eligible | "SohoPay can't offer you a credit line right now. If you have questions about this, you can write to support@sohopay.xyz." Give no reason you were not given, never tie it to the bank or wallet they connected, and do not say a notice or email is on its way unless a tool result says so. |
 | Credit offer ready | "SohoPay has a credit offer for you. Review and accept it on this page; accepting opens your credit line:" then the page you opened, or `<link>`. |
-| Spending permission proposed (setup page flow, not the borrower portal approval page) | The server's summary sentence, then: "Review and approve it on the SohoPay setup page:" `<link>` the key fingerprint line from **sohopay-authorize-agent** (`{SKILL:sohopay-authorize-agent}`), then "Tell me once you've approved it." |
-| Spending permission, approval page opened (including the borrower portal approval page) | "I've opened a SohoPay page asking you to approve what this assistant may spend. Confirm with your passkey; I'll continue as soon as it's approved." On the borrower portal approval page, add the link and the key fingerprint line; if you could not open a browser, say "Open this SohoPay page to approve" instead of "I've opened a SohoPay page asking you to approve". |
+| Spending permission proposed (setup page or borrower portal) | "My suggestion:" then the server's summary sentence, then: "The page may start with other amounts; you choose the final limits there. Review and approve it on this SohoPay page:" `<link>` the key fingerprint line from **sohopay-authorize-agent** (`{SKILL:sohopay-authorize-agent}`), then "I'll notice when you've approved it and carry on from there." |
+| Spending permission, approval page opened | "I've opened a SohoPay page asking you to approve what this assistant may spend. Confirm with your passkey; I'll continue as soon as it's approved." |
 | Approval timed out | "The approval hasn't come through yet. Finish it on the SohoPay page and tell me, or ask me for a fresh link." |
 | @name | "Pick your SohoPay @name:" the suggestions, "or tell me one you'd prefer." Then repeat the exact @name and ask for a yes before claiming it. |
 | Set up but cannot pay yet | "Your SohoPay account is set up, but you can't pay with it yet:" the one thing that is missing, in plain words. |
@@ -79,7 +79,7 @@ Instead of:
 
 say:
 
-> This assistant is ready on your side. One thing left for you: approve what it's allowed to spend (up to $1.00 per payment and $5.00 per day for the next 7 days).
+> This assistant is ready on your side. One thing left for you: choose how much it may spend on the SohoPay page and approve it with your passkey.
 >
 > Review and approve it on the SohoPay setup page:
 >
@@ -87,7 +87,7 @@ say:
 >
 > Key fingerprint: `<first 8 characters of your jkt>`. If the approval page shows a key fingerprint, approve only if it matches this one.
 >
-> Tell me once you've approved it.
+> I'll notice when you've approved it and carry on from there.
 
 Instead of:
 

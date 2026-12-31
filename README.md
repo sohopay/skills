@@ -115,7 +115,9 @@ Or edit `~/.cursor/mcp.json` (create the file if absent), with **no** `headers`:
 
 Staging: use id `sohopay-staging` and `"url": "https://staging.mcp.sohopay.ai/mcp"`. Cursor shows **Needs Login**; approve in the browser. No `type` / `transport` field is needed. Write tools must pass `idempotency_key` as a tool argument (UUID v4).
 
-### Gemini CLI
+### Gemini CLI (connection only, setup not supported yet)
+
+The agent signer has no identity for Gemini CLI, so the setup prompt cannot finish there and payments cannot be signed. The commands below only connect the MCP server.
 
 ```bash
 # Production

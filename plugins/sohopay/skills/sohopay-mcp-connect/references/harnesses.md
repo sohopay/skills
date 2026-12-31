@@ -23,17 +23,19 @@ is exactly that failure.
 **Agent rule — start the login yourself, and keep it alive.** Do not hand the login command to the operator
 when you can run it. The operator's part is approving in the browser, nothing else.
 
-1. **Run the harness login command yourself** (`claude mcp login {MCP_SERVER_ID}`, `codex mcp login {MCP_SERVER_ID}`, `hermes mcp login {MCP_SERVER_ID}`) so that your environment will not cut it off, in one of two ways: a foreground command with your tool's timeout raised to **at least 5 minutes**, or a background job that you check on. Run it alone: never chain it with other commands (`;`, `&&`, `|`) and never wrap it in `timeout`.
+**Check for a browser first.** If `SSH_CONNECTION` is set, or on Linux both `DISPLAY` and `WAYLAND_DISPLAY` are empty (WSL excepted: there `WSL_DISTRO_NAME` is set and the Windows browser opens), do not start a login: nothing would open for the operator. Go to "No browser on this machine" below.
+
+1. **Run the harness login command yourself** (for Claude Code, the wrapped form under "Register per harness"; `codex mcp login {MCP_SERVER_ID}`, `hermes mcp login {MCP_SERVER_ID}`) so that your environment will not cut it off, in one of two ways: a foreground command with your tool's timeout raised to **at least 5 minutes**, or a background job that you check on. Run it alone: never chain it with other commands (`;`, `&&`, `|`) and never wrap it in `timeout`.
 2. **Tell the operator once, in one line,** that their browser is opening and that they approve the SohoPay connection there. The approval is theirs: never approve, click through or fill in the consent page for them, even when you have a browser tool.
 3. **Wait for the command to finish.** Do not end the turn, do not abandon the job, and do not ask the operator to tell you when they are done. A foreground command returns when login ends. For a background job, check that it is still running until it exits; do not assume it finished. Success is **exit code 0 and then the harness listing the server as connected**; only then run the read-only smoke call and continue the checklist in the same turn. Anything else is a failed attempt.
 4. **Keep the login output out of chat.** It can contain the authorization URL with its `state` and challenge values. The operator's browser has already opened, so do not repeat or quote that output.
-5. **One attempt.** Do not start a second login while the first is still waiting, and do not loop on failures.
+5. **One attempt.** Do not start a second login while the first is still waiting, and do not loop on failures. One later login is expected: after the borrower approves this agent, `get_context` can return `reauthorize: true`, and you run the same command once more by the same rules (`{SKILL:sohopay-onboard}` "Before approval").
 
 **Ask the operator to log in instead only when:**
 
 - your environment cannot keep a command running for 5 minutes, or you cannot tell whether it can;
 - the harness has no login command (Cursor shows a "Needs Login" button; ChatGPT uses its connector settings);
-- this machine has no browser the operator can use (headless, a remote shell);
+- this machine has no browser the operator can use (headless, a remote shell): give them the command under "No browser on this machine", not the ordinary one;
 - your one attempt exited with an error, timed out, or stopped to ask for a pasted redirect URL you cannot supply.
 
 **End your own login job first.** Before you ask the operator, stop the login command you started and confirm it has exited. A leftover job can hold the callback port or use up the authorization code, and the operator's login then fails.
@@ -50,7 +52,7 @@ Then say which of these it was, and have the operator run the harness login comm
 1. **Let the harness reload.** Some harnesses reload MCP servers inside the running session when their config or login changes. Hermes does (only Hermes is confirmed; do not assume another harness will): it prints "MCP server config changed — reloading connections… Added: {MCP_SERVER_ID}" and the tools appear at once. Wait about 10 seconds, then look the tools up again (tool search for `get_context`; or re-list your tools). Look at most twice, then go to step 2.
 2. **Trigger the reload yourself** when the harness gives you a way you can run (a reconnect or reload command, or a tool for it), and look again. Never ask the operator to do something you can do.
 3. **Carry on.** As soon as the tools are there, call `get_context` and run the next onboarding step in the same turn. Do not wait for the operator to say "continue my SohoPay setup".
-4. **Only when the tools are still missing after steps 1 and 2** (for a CLI harness, `{harness} mcp test {MCP_SERVER_ID}` lists them but your session still has none): say so, and ask the operator to start a new conversation and say "continue my SohoPay setup".
+4. **Only when the tools are still missing after steps 1 and 2** (Claude Code and Codex: use the one restart under "Register per harness" instead; for a CLI harness, `{harness} mcp test {MCP_SERVER_ID}` lists them but your session still has none): say so, and ask the operator to start a new conversation and say "continue my SohoPay setup".
 
 **Wait times (defaults):**
 
@@ -82,6 +84,12 @@ authorization server advertises it).
 
 ### Register per harness (OAuth — primary)
 
+**Before you ask for a restart**, load `{SKILL:sohopay-onboard}`, so that its steps are already in the conversation when it is reopened.
+
+**Right after a restart, SohoPay may still be connecting.** If its tools are missing in the first moments of a reopened conversation, that is not a failure: look for them again every **5 seconds** for up to **1 minute**, and do not ask for another restart in that time. Only if they are still missing, tell the operator the connection did not start.
+
+**After the restart, carry on in the same turn.** First run `sohopay-signer terminal id --harness <your app>` (for example `codex` or `claude-code`), then call `get_context` with that value as `terminal_id`; never call `get_context` without it, because SohoPay would then set up a different terminal and refuse your key. Continue with the onboarding steps in `{SKILL:sohopay-onboard}`; if you have not read it in this conversation, load it first. `sohopay-signer` is a command you run in your shell, not a SohoPay tool: it is never in the tool list, and that does not block you. `REGISTER_AGENT_WORKLOAD_KEY` is yours to do with that command and `register_agent_workload_key`, so never hand it to the operator.
+
 <!-- Claude Code / Cursor / Codex OAuth verified 2026-08-02; Hermes + ChatGPT verified 2026-08-03 — all against vendor docs. ChatGPT connector UI labels shift between releases. -->
 
 **Claude Code** — register with no auth header, then authorize:
@@ -90,13 +98,20 @@ authorization server advertises it).
 # Idempotent check:
 claude mcp get {MCP_SERVER_ID} || claude mcp list
 
-# Add without a header so OAuth discovery engages:
-claude mcp add {MCP_SERVER_ID} --transport http {MCP_URL}
+# Add without a header so OAuth discovery engages. User scope: SohoPay works in every folder, not only this one:
+claude mcp add --scope user {MCP_SERVER_ID} --transport http {MCP_URL}
 
 # Authorize: the agent runs this as a long-running command (see "OAuth browser login" above).
-# Operator fallback: the same command in a Terminal tab, or /mcp inside Claude Code → "Authenticate".
-claude mcp login {MCP_SERVER_ID}
+# This command needs a terminal, and your own shell is not one, so give it one.
+# Linux:
+script -qec "claude mcp login {MCP_SERVER_ID}" /dev/null
+# macOS (keep `< /dev/null`: without it `script` stops with `tcgetattr/ioctl: Operation not supported on socket`):
+script -q /dev/null claude mcp login {MCP_SERVER_ID} < /dev/null
 ```
+
+Run without that wrapper, the login stops at once with `this isn't an interactive terminal` and no browser opens. That message is not your one attempt: run the wrapped command. On Windows, or when `script` is missing or the wrapped command fails, ask the operator to restart as below, then type `/mcp`, choose `{MCP_SERVER_ID}` and then **Authenticate**.
+
+**Claude Code needs one restart.** A running session does not load a server that was added after it started, and the server is not in its `/mcp` menu either. Sign in first. If the tools are then missing, do not look for them again: ask the operator to type `/exit` and run `claude --continue "continue my SohoPay setup"` in the same folder. That one command reopens this conversation and carries on, so they have nothing else to type. When SohoPay was already added before this session started, no restart is needed.
 
 Do **not** add `--header "Authorization: ..."` here — if the server rejects a
 supplied header, Claude Code marks the connection failed instead of falling back to OAuth.
@@ -125,6 +140,7 @@ prompt; approve in the browser to complete the OAuth 2.1 + PKCE flow. No
 [mcp_servers.{MCP_SERVER_ID}]
 url = "{MCP_URL}"
 auth = "oauth"
+startup_timeout_sec = 30
 ```
 
 ```bash
@@ -133,6 +149,12 @@ codex mcp login {MCP_SERVER_ID}
 
 `auth = "oauth"` is the default; `codex mcp login` binds an ephemeral local callback
 port and opens the consent page in your browser.
+
+`codex mcp login` opens the browser itself and also prints the link. Do not open the printed link too, unless the operator says no page appeared.
+
+**Codex needs one restart.** A running conversation does not load a server that was added after it started. Sign in first. If the tools are then missing, ask the operator to close Codex and run `codex resume --last -c mcp_optional_startup_grace_ms=30000 "continue my SohoPay setup"` in the same folder: it reopens this conversation, not a new conversation that has not read these steps. Give the whole command: by default Codex waits only 1 second for a server and then starts without its tools, and SohoPay can take longer to connect. The setting applies to that one start and changes no file. If they started Codex with extra options, they add the same ones.
+
+**Old Codex versions cannot sign in.** If the login fails with `No authorization support detected`, the installed Codex is too old: 0.128.0 fails this way and 0.180.0 works. Do not ask for a token and do not change the server URL. Ask the operator to update Codex the way they installed it (for npm: `npm i -g @openai/codex@latest`), start it again and paste the setup prompt again.
 
 **Hermes** — edit `~/.hermes/config.yaml` and add under the top-level `mcp_servers:` key, then log in:
 
@@ -158,13 +180,34 @@ Or add it in one step with `hermes mcp add {MCP_SERVER_ID} --url {MCP_URL} --aut
    - **Authentication:** `OAuth`
 3. On first use ChatGPT opens a browser consent page — approve it to complete the OAuth flow. Then select the connector from the chat's tools menu (web or desktop app) to use its tools.
 
-ChatGPT connectors are **remote-only** (no local `sohopay-mcp-server`) and support **OAuth or no-auth only** — there is no static-header option, so the headless token fallback below does not apply to ChatGPT. Pass `idempotency_key` in tool arguments on every write.
+ChatGPT connectors are **remote-only** (no local `sohopay-mcp-server`) and support **OAuth or no-auth only** — there is no static-header option, so the CI token fallback below does not apply to ChatGPT. Pass `idempotency_key` in tool arguments on every write.
 
-### Headless / CI fallback (no browser)
+### No browser on this machine
 
-Interactive OAuth needs a browser to render the consent page. In headless or CI
-environments — or Claude Code non-interactive runs (`claude -p`, Agent SDK) where the
-`/mcp` panel is unavailable — use a **pre-issued** token instead. Obtain it out of
+On a remote shell or a machine without a browser, a person can still sign in: the link opens on any device they have. Never open a browser on the remote machine and say it opened on theirs.
+
+- **Claude Code:** the operator runs this in their own terminal on this machine:
+
+  ```bash
+  claude mcp login {MCP_SERVER_ID} --no-browser
+  ```
+
+  It prints the sign-in link. They open it on their own device and approve. Their browser then lands on an address that does not load; that is expected. They copy that full address and paste it into the same terminal, never into chat, within 120 seconds of approving.
+- **Codex:** the operator runs this in their own terminal on this machine, then approves and pastes the address back the same way (what they paste stays hidden):
+
+  ```bash
+  codex mcp login {MCP_SERVER_ID} --no-browser
+  ```
+- **Hermes:** the operator runs `hermes mcp login {MCP_SERVER_ID}` in their own terminal and pastes the address back at its prompt the same way.
+- **Other apps:** say that this app needs a browser on the same machine to sign in, and stop. Do not ask for a token.
+
+Later SohoPay pages (`hub.open_url`, `consent_url`, `open_url`) need nothing special: print the full link and the borrower opens it on any device.
+
+### CI fallback (no person present)
+
+Only for automation where nobody can approve a sign-in: CI, or Claude Code non-interactive
+runs (`claude -p`, Agent SDK) where the `/mcp` panel is unavailable. Never offer this to a
+borrower who is setting up SohoPay. Use a **pre-issued** token. Obtain it out of
 band and export it; never write it to a file:
 
 ```bash
