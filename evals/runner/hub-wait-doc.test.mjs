@@ -35,6 +35,7 @@ test("the wait rule names its steps, interval, cap and stop conditions", () => {
   assert.match(wait, /`DONE`/);
   assert.match(wait, /`reauthorize: true`/);
   assert.match(wait, /`AGENT_REMOVED`/);
+  assert.match(wait, /not in the list above and is not `EVALUATING`/);
 });
 
 test("while waiting, a page opens once per step and the grant is never proposed again", () => {
