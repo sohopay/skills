@@ -323,3 +323,15 @@ test("the end date example cannot be copied and go out of date", () => {
   assert.doesNotMatch(skill, /"1\d{9}"/);
   assert.match(skill, /`"<now \+ 604800>"`/);
 });
+
+test("when Codex rejects a permission request by itself, the borrower is told which setting to change", () => {
+  for (const path of ["sohopay-setup-staging/SKILL.md", "sohopay-setup/SKILL.md"]) {
+    const doc = read(path);
+    const rule = line(doc, "**The app rejects the request by itself.**");
+    assert.match(rule, /`you cannot ask for escalated permissions`/);
+    assert.match(rule, /not a refusal/);
+    assert.match(rule, /`\/permissions`[^\n]*\*\*Ask for approval\*\*[^\n]*"continue my SohoPay setup"/);
+    assert.match(rule, /Never change this setting yourself/);
+    assert.ok(doc.indexOf("**The app rejects the request by itself.**") < doc.indexOf("**Global failure rule:**"), `${path}: read before the STOP rule`);
+  }
+});
