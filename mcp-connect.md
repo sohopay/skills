@@ -154,7 +154,7 @@ script -q /dev/null claude mcp login {MCP_SERVER_ID}
 
 Run without that wrapper, the login stops at once with `this isn't an interactive terminal` and no browser opens. That message is not your one attempt: run the wrapped command. On Windows, or when `script` is missing or the wrapped command fails, ask the operator to restart as below, then type `/mcp`, choose `{MCP_SERVER_ID}` and then **Authenticate**.
 
-**Claude Code needs one restart.** A running session does not load a server that was added after it started, and the server is not in its `/mcp` menu either. Sign in first. If the tools are then missing, do not look for them again: ask the operator to type `/exit`, run `claude --continue` in the same folder (it reopens this conversation), and say "continue my SohoPay setup". When SohoPay was already added before this session started, no restart is needed.
+**Claude Code needs one restart.** A running session does not load a server that was added after it started, and the server is not in its `/mcp` menu either. Sign in first. If the tools are then missing, do not look for them again: ask the operator to type `/exit` and run `claude --continue "continue my SohoPay setup"` in the same folder. That one command reopens this conversation and carries on, so they have nothing else to type. When SohoPay was already added before this session started, no restart is needed.
 
 Do **not** add `--header "Authorization: ..."` here — if the server rejects a
 supplied header, Claude Code marks the connection failed instead of falling back to OAuth.

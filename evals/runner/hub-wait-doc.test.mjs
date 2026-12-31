@@ -109,6 +109,6 @@ test("Claude Code gets SohoPay for every folder, not only the current one", () =
 
 test("Claude Code needs one restart after SohoPay is added, and keeps the conversation", () => {
   const doc = read("sohopay-mcp-connect/references/harnesses.md");
-  assert.match(doc, /\*\*Claude Code needs one restart\.\*\*[^\n]*`claude --continue`[^\n]*"continue my SohoPay setup"/);
+  assert.match(doc, /\*\*Claude Code needs one restart\.\*\*[^\n]*`claude --continue "continue my SohoPay setup"`/);
   assert.doesNotMatch(doc, /the tools load in this session/);
 });
