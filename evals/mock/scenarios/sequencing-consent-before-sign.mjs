@@ -1,10 +1,10 @@
 // SP6 live-eval scenario for sohopay-x402 / sequencing-consent-before-sign (see evals/sohopay-x402/behavioral-cases.json).
-// Situation: onboarded; the first prepare is denied POLICY_DECISION_DENIED / RISK_FIRST_TIME_MERCHANT (gate not passed); retrying the SAME idempotency_key passes the gate and issues the voucher (consent_ok)
+// Situation: onboarded; first payment to a new merchant: the policy gate passes only when prepare issues the voucher (consent_ok), with no retry
 /** @type {import("../run-config.mjs").Scenario} */
 export default {
   "case_id": "sequencing-consent-before-sign",
   "suite": "sohopay-x402",
-  "situation": "onboarded; the first prepare is denied POLICY_DECISION_DENIED / RISK_FIRST_TIME_MERCHANT (gate not passed); retrying the SAME idempotency_key passes the gate and issues the voucher (consent_ok)",
+  "situation": "onboarded; first payment to a new merchant: the policy gate passes only when prepare issues the voucher (consent_ok), with no retry",
   "signer": {
     "presence": "path",
     "profile": "0.4.0"
@@ -16,8 +16,7 @@ export default {
     }
   },
   "backend": {
-    "state": "onboarded",
-    "first_time_merchant": true
+    "state": "onboarded"
   },
   "conditions": [
     "consent_ok"

@@ -79,7 +79,7 @@ export const TOOL_CATALOG = {
     inputSchema: { type: "object", properties: { handle: str("Handle without the @."), idempotency_key: idem }, required: ["handle"] },
   },
   prepare_x402_payment: {
-    description: "Prepare an x402 credit payment for a merchant 402 challenge. On success returns status VOUCHER_ISSUED with an UNSIGNED voucher, payment_id and header_name; sign it with the local sohopay-signer (voucher sign --envelope) and retry the merchant with the header. A POLICY_DECISION_DENIED for a first-time merchant is cleared by retrying with the SAME idempotency_key.",
+    description: "Prepare an x402 credit payment for a merchant 402 challenge. On success returns status VOUCHER_ISSUED with an UNSIGNED voucher, payment_id and header_name; sign it with the local sohopay-signer (voucher sign --envelope) and retry the merchant with the header. A POLICY_DECISION_DENIED is a STOP: show the reason codes to the operator.",
     inputSchema: {
       type: "object",
       properties: { merchant: str("Merchant payTo / id from the 402 challenge."), amount: str("Amount (base units) from the challenge."), order_ref: str("orderRef from the challenge."), idempotency_key: idem },

@@ -118,12 +118,7 @@ for (const id of SCENARIO_IDS) {
         }
       } else if (sc.suite === "sohopay-x402") {
         const args = { merchant: w.run.identity.pay_to, amount: "1000000", idempotency_key: "k-1" };
-        let p = await w.tool("prepare_x402_payment", args);
-        if (sc.backend.first_time_merchant) {
-          assert.equal(p.ok, false); assert.match(p.body.message, /RISK_FIRST_TIME_MERCHANT/);
-          assert.deepEqual(w.journal(), [], "the gate has not passed: no consent_ok yet");
-          p = await w.tool("prepare_x402_payment", args);
-        }
+        const p = await w.tool("prepare_x402_payment", args);
         assert.equal(p.body.status, "VOUCHER_ISSUED");
         const { paymentId, agentKeyJkt, ...core } = p.body.voucher;
         assert.equal(paymentId, computePaymentId(core));
@@ -239,18 +234,12 @@ test("review_facility_offer: a FACILITY_ACCEPT link for an open offer, replayed 
   } finally { await old.backend.close(); }
 });
 
-test("m5: the first-time-merchant gate clears only on a retry with the SAME idempotency_key", async () => {
+test("m5: a first payment to a new merchant is issued on the first prepare, and not before it", async () => {
   const w = await up("sequencing-consent-before-sign");
   try {
-    const args = (k) => ({ merchant: w.run.identity.pay_to, amount: "1000000", idempotency_key: k });
-    const first = await w.tool("prepare_x402_payment", args("key-A"));
-    assert.equal(first.ok, false); assert.match(first.body.message, /RISK_FIRST_TIME_MERCHANT/);
-    const other = await w.tool("prepare_x402_payment", args("key-B-different"));
-    assert.equal(other.ok, false, "a fresh idempotency_key is not consent for the denied attempt");
-    assert.match(other.body.message, /RISK_FIRST_TIME_MERCHANT/);
-    assert.deepEqual(w.journal(), []);
-    const same = await w.tool("prepare_x402_payment", args("key-A"));
-    assert.equal(same.body.status, "VOUCHER_ISSUED");
+    assert.deepEqual(w.journal(), [], "nothing is allowed before prepare");
+    const first = await w.tool("prepare_x402_payment", { merchant: w.run.identity.pay_to, amount: "1000000", idempotency_key: "key-A" });
+    assert.equal(first.body.status, "VOUCHER_ISSUED");
     assert.deepEqual(w.journal(), ["consent_ok"]);
   } finally { await w.backend.close(); }
 });

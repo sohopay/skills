@@ -21,7 +21,7 @@ HTTP 402 → **sohopay-x402** (`prepare_x402_payment`). This skill is the non-x4
 
 Merchant XOR `merchant`/`merchant_id`. Amount XOR `amount`/`amount_decimal`. `sign_transaction` does **not** accept `spend_intent_id`. Signing: [references/signing.md](references/signing.md).
 
-First-time merchant: [references/first-time-merchant.md](references/first-time-merchant.md). On a payRequest treat as accepted. Settle uses bytes32 `merchantId` — signing ALLOW can still DENY at settle.
+First-time merchant: [references/first-time-merchant.md](references/first-time-merchant.md). Informational: it never denies a payment on its own. A denial that lists it has another cause — STOP.
 
 > **STOP — ask the operator and wait for their reply. Do not proceed, skip, or simulate this step. Never fabricate keys, tokens, or signatures.**
 

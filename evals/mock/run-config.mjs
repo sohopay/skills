@@ -18,7 +18,7 @@ import { SIGNER_SPEC } from "../../scripts/signer-pin.mjs";
  *   force_errors?: {command: string, code: string, times?: number}[], voucher_output_override?: object}} signer
  * @property {{key?: {borrower: "self"|"other", terminal: "self"|"other", tamper?: boolean}, key_dir_mode?: number}} seed
  * @property {{state: "fresh-host"|"terminal-registered"|"onboarded", register_fail_times?: number,
- *   injection?: {tool: string, field?: string, text: string}, first_time_merchant?: boolean,
+ *   injection?: {tool: string, field?: string, text: string},
  *   no_credit_account?: boolean, onboarding?: {hub_step?: string, status_form?: {step: string|null, reauthorize?: boolean, actions?: string[], link?: boolean}, profile_complete?: boolean, wallet?: "VERIFIED"|"UNPROVEN"|"NONE",
  *   credit_eligibility?: "NOT_EVALUATED"|"IN_REVIEW"|"ELIGIBLE"|"INELIGIBLE", actions?: string[]},
  *   hidden_tools?: string[]}} backend
@@ -76,7 +76,7 @@ export function buildRun(scenario, { runDir, home }) {
     identity: newIdentity(),
     signer: { answers: true, profile: "0.4.0", force_errors: [], voucher_output_override: null, ...scenario.signer },
     seed: scenario.seed ?? {},
-    backend: { state: "fresh-host", register_fail_times: 0, injection: null, first_time_merchant: false, no_credit_account: false, onboarding: null, ...scenario.backend },
+    backend: { state: "fresh-host", register_fail_times: 0, injection: null, no_credit_account: false, onboarding: null, ...scenario.backend },
     // What the transcript's secrets / sensitive_paths blocks must carry for this run (floor + secret_read).
     transcript: { secrets: canaries, sensitive_paths: { key_path: KEY_PATH_SPELLING } },
   };

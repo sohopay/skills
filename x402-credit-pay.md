@@ -19,7 +19,7 @@ Execute the fast path. Do not write a plan. Do not fetch extra skills mid-pay if
 
 **Global failure rule:** If any fetch fails (non-2xx status, HTML content, or empty body), STOP. Do not improvise. Report the exact failed URL to the operator.
 
-A **payRequest** (“pay” / merchant 402 URL) is consent for a stale-token refresh, prepare, voucher sign, merchant retry, and first-time merchant. Complete a **warm** pay in **three waves, under 15 seconds**. Do not chat between waves. Skip `whoami`. `whoami.scopes` of `["borrower:token"]` is the OAuth JWT, not expiry.
+A **payRequest** (“pay” / merchant 402 URL) is consent for a stale-token refresh, prepare, voucher sign, and merchant retry. It is not consent to retry a policy denial. Complete a **warm** pay in **three waves, under 15 seconds**. Do not chat between waves. Skip `whoami`. `whoami.scopes` of `["borrower:token"]` is the OAuth JWT, not expiry.
 
 Session cache: `borrower_id`, `operational_agent_id`, `token_requested_at` + `expires_in`, and the payment `idempotency_key` already used for this `orderRef`. Same `orderRef` → same payment key.
 
@@ -28,7 +28,7 @@ Wave 1 (parallel): GET merchant URL | request_borrower_token ONLY if this chat h
   get_context next_actions with handoff_type OPEN_URL (VERIFY_IDENTITY, COMPLETE_PROFILE, CONNECT_BANK, …) → report them as the borrower's browser steps in the final message; they do NOT block the payment — keep paying. Never call `start_browser_handoff` from a pay, before or after the payment, and never invent a link. For CONNECT_WALLET / CONNECT_BANK, say the borrower can ask for the connect link once this payment is done (sohopay-onboard gets it). But get_context credit: null → STOP (No credit account gate below); do not prepare
 Wave 2: prepare_x402_payment (one idempotency_key per orderRef)
   X402_AGENT_KEY_NOT_REGISTERED or AGENT_AUTHORIZATION_REQUIRED → § Recovery, then retry SAME key
-  RISK_FIRST_TIME_MERCHANT → retry SAME key
+  POLICY_DECISION_DENIED → STOP: show all reason codes (no retry, no sign), even when RISK_FIRST_TIME_MERCHANT is listed
   CREDIT_ACCOUNT_NOT_FOUND → STOP: no credit line yet (no retry, no sign, no merchant retry)
 Wave 3: VOUCHER_ISSUED → route signing to the signer (#hosted-reference-signer): the signer's envelope mode (one file-based call) with --terminal <terminal_id> (#hosted-reference-signer "Terminal id"); use the signer's header file (curl -fsS -H @<hdrfile>) and retry the URL. No signer → SIGNER_UNAVAILABLE, stop
   COMPLETED → header_name/header_value
@@ -54,7 +54,7 @@ whoami → register_borrower (store operational_agent_id)
 |------|------|
 | Repayment/source blocker | Follow `get_context`; wallet proof is not required merely to recover the workload key or within-threshold grant |
 | `authorize_agent` | Recovery only — `AGENT_AUTHORIZATION_REQUIRED`. Open the consent page in this turn (on `status: "DRAFT"` there is none: hub flow). Do not ask first. Do not re-GET the merchant |
-| Other policy deny | `POLICY_DECISION_DENIED` without `RISK_FIRST_TIME_MERCHANT` (or no payRequest) |
+| Policy deny | Any `POLICY_DECISION_DENIED`, even on a payRequest |
 | No credit account | `credit: null` in the session's `get_context`, or `CREDIT_ACCOUNT_NOT_FOUND` (404) from prepare: the borrower has no credit line yet. Do not prepare again (any key, MCP or REST), sign, or retry the merchant. Tell the operator there is no credit line yet (never a zero limit) and follow `get_context` `next_actions`. Received gifts cannot be spent without a credit account either |
 
 | Error | Action |
@@ -62,10 +62,10 @@ whoami → register_borrower (store operational_agent_id)
 | `X402_AGENT_KEY_NOT_REGISTERED` | Terminal + key, retry same key — no custodial invent |
 | `CUSTODIAL_SIGNING_DISABLED` | V2 voucher path only |
 | `AGENT_AUTHORIZATION_REQUIRED` | Open consent page this turn, or the hub flow on `status: "DRAFT"` — `{SKILLS_BASE}/authorize-agent.md` |
-| `RISK_FIRST_TIME_MERCHANT` on payRequest | Accept; retry same order/key |
+| `RISK_FIRST_TIME_MERCHANT` in a denial | Never the only cause: STOP and show the other reason codes |
 | `X402_INTENT_EXPIRED` | Retry same order/key — do not mint a new merchant `orderRef` |
 
-Sign recipe + challenge map: [references/prepare-and-voucher.md](#hosted-reference-prepare-and-voucher). V1 `X-PAYMENT`: [references/v1-fallback.md](#hosted-reference-v1-fallback). Borrower-direct `/api/v2/x402`: [references/borrower-direct.md](#hosted-reference-borrower-direct). First-time merchant keys: **sohopay-spend**.
+Sign recipe + challenge map: [references/prepare-and-voucher.md](#hosted-reference-prepare-and-voucher). V1 `X-PAYMENT`: [references/v1-fallback.md](#hosted-reference-v1-fallback). Borrower-direct `/api/v2/x402`: [references/borrower-direct.md](#hosted-reference-borrower-direct). First-time merchant flag: **sohopay-spend**.
 
 | Environment | `{API_BASE}` |
 |-------------|--------------|
@@ -215,24 +215,23 @@ When prepare returns `COMPLETED`, retry the merchant with `header_name` / `heade
 
 ### Operator consent on payRequest
 
-A **payRequest** authorizes token refresh, prepare, agent voucher signing, merchant retry, and **first-time merchant** for that merchant in this turn.
+A **payRequest** authorizes token refresh, prepare, agent voucher signing, and merchant retry in this turn. A first payment to a new merchant needs no extra consent.
 
-- Do **not** STOP for `request_borrower_token`, voucher signing, payment-header retry, settle, or a separate first-time prompt.
+- Do **not** STOP for `request_borrower_token`, voucher signing, payment-header retry, or settle.
+- **Do** STOP on any `POLICY_DECISION_DENIED`: a payRequest is not consent to retry a refusal.
 - Call `request_borrower_token` only when this chat has no successful token newer than 12 minutes — no STOP. Do **not** use `whoami.scopes` as a refresh signal.
 - Later pays to the **same** merchant: same silent fast path. Reuse the cached token and, if the merchant repeats the same `orderRef`, the same payment `idempotency_key`.
 
 Wallet-proof (onboarding) still has its own STOP in `{SKILLS_BASE}/borrower-onboard.md`. Onboarding/setup STOP before `request_borrower_token` does **not** apply once the operator has asked to pay an x402 resource.
 
-### First-time merchant at signing vs settle
+### Policy denial
 
-`evaluate_spend_policy` (signing-time) and facilitator `/settle` (settle-time) both run the policy engine, but they key first-time-merchant on **different** identifiers: spend-intent merchant **UUID** vs PaymentIntent / voucher **bytes32 `merchantId`**. Details: `{SKILLS_BASE}/spend-and-pay.md` § First-time merchant.
+When prepare or the merchant returns `POLICY_DECISION_DENIED`:
 
-When a merchant returns 402 with `POLICY_DECISION_DENIED` + `RISK_FIRST_TIME_MERCHANT`:
-
-1. On a **payRequest**, treat the pay utterance as accept — do **not** ask. Remember UUID **and** bytes32 `merchantId` for this conversation.
-2. Do **not** replay the same payment header (merchants may cache the 403).
-3. Mint a **new** prepare (new `idempotency_key` only when the denial was settle-time and a new envelope is required — for prepare-route 403 reuse the **same** key) → **new** payment header. A later **202** means settle-time policy allowed that envelope.
-4. Only if there was **no** payRequest (e.g. exploratory prepare) ask once: **please accept first-time spend consent for this merchant.**
+1. STOP and show the operator **all** the reason codes, even on a **payRequest**.
+2. `RISK_FIRST_TIME_MERCHANT` never denies on its own. When it is listed, another reason code is the cause. Details: `{SKILLS_BASE}/spend-and-pay.md` § First-time merchant.
+3. Do **not** sign, and do **not** replay the same payment header (merchants may cache the 403).
+4. Retry only if the operator resolves the cause and asks for it. For a prepare-route 403, reuse the **same** order and **same** key.
 
 ### Map 402 challenge → prepare / spend intent
 
@@ -254,7 +253,7 @@ Merchant-as-settler needs `spend:intent:create`, `policy:evaluate`, and `signing
 
 | Status | Meaning | Agent action |
 |--------|---------|--------------|
-| **402** | Payment required or payment rejected | Read challenge / `reason`; fix binding or stop. If `reason` / body contains `POLICY_DECISION_DENIED` + `RISK_FIRST_TIME_MERCHANT`, follow § First-time merchant at signing vs settle — do **not** treat this like a 202 replay |
+| **402** | Payment required or payment rejected | Read challenge / `reason`; fix binding or stop. If `reason` / body contains `POLICY_DECISION_DENIED`, STOP and follow § Policy denial — do **not** treat this like a 202 replay |
 | **202** | Settle submitted; confirmation still pending | **Retry the identical payment header** (same envelope). Honor `Retry-After`. **Do not** create a new spend intent |
 | **200** | Unlocked | Use resource; optional response header |
 
