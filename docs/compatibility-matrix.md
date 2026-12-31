@@ -4,11 +4,11 @@ What happened when the one-prompt staging setup was run in each app on 2026-12-3
 
 | | Claude Code | Codex |
 |---|---|---|
-| **Overall** | **Pass, with one restart** | **Partial: one restart and one typed message** |
+| **Overall** | **Pass, with one restart** | **Partial: needs start options, one restart and one typed message** |
 | App version | 2.1.358 | 0.180.0 |
 | Model | `claude-sonnet-5-6` | `gpt-6-luna` |
 | System | Ubuntu 22.04, desktop with a browser | Ubuntu 22.04, desktop with a browser |
-| Permission mode | Auto | Asks the person |
+| Started with | `claude`, auto permission mode | `codex -a on-request -c approvals_reviewer=user` |
 | Adds the SohoPay connection and keeps other entries | Yes | Yes |
 | Signer 0.4.0 | Installed | Reused |
 | Has its own terminal id and key | Yes | Yes |
@@ -30,7 +30,7 @@ The permission modes differ, so the two columns are not a like-for-like comparis
 - **Codex: carrying on after approval.** The waiting rule was made stricter after this run. That change has not been tested in Codex.
 - **Codex: permission for each check.** Codex asked before every `get_context` call, so waiting for the borrower needs clicks even when the agent keeps checking.
 - **Codex: sign-in renewal.** Codex lost the SohoPay connection when it renewed its sign-in, because the server refused the `scope` field in the request. Until the server accepts it, sign in again.
-- **Codex: sandbox.** Codex runs commands in a sandbox without network access, so it asks for permission several times. The setup did not start in "Approve for me" mode, because Codex did not ask to download the first doc.
+- **Codex: sandbox.** Codex runs commands in a sandbox without network access, so it asks for permission several times. Started without the options above, it was in "Approve for me" mode and stopped at the first step: it never asked to download the first doc. The setup docs cannot fix that, because they had not been read yet. Until the setup prompt covers it, start Codex with those options, and add them to the restart command too.
 - **Codex 0.128.0** cannot sign in. Update it.
 
 ## Not tested
