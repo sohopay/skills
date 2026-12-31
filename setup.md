@@ -312,7 +312,7 @@ Instead of:
 
 say:
 
-> This assistant is ready on your side. One thing left for you: approve what it's allowed to spend (up to $1.00 per payment and $5.00 per day for the next 7 days).
+> This assistant is ready on your side. One thing left for you: choose how much it may spend on the SohoPay page and approve it with your passkey.
 >
 > Review and approve it on the SohoPay setup page:
 >

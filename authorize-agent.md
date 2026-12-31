@@ -19,6 +19,8 @@ Execute this grant in the same turn (hub flow: after giving the link, wait for t
 
 **What the borrower reads.** Call this their spending permission for this assistant, with its limits in dollars ("up to $1.00 per payment, $5.00 per day, for 7 days"), approved or waiting for their approval. Do not write grant, DRAFT, ACTIVE, challenge or an id in chat. Wording: the "Talking to the person" reference in `{SKILLS_BASE}/setup.md`.
 
+**The borrower sets the limits.** When `authorize_agent` returned `status: "DRAFT"`, what you sent is only a proposal: the approval page lets the borrower choose, and it can show other starting amounts. Ask them to choose the limits on the page instead of telling them your amounts, and never report the amounts you proposed as the approved limits. If no result gives you the approved limits, say they can see them on their dashboard.
+
 **Two response shapes.** The shape of the `authorize_agent` response decides the flow, and `status: "DRAFT"` alone selects the hub flow. No `status` (onboarding hub off) → the challenge flow below. `status: "DRAFT"` (onboarding hub on) → the hub flow under it. Never mix them: a DRAFT has no `consent_url` and no `challenge_id`.
 
 Challenge flow, consent link: open the `consent_url` returned by the challenge **verbatim** (`…/agent/authorize#<challenge_id>`) — never rebuild it from `typed_data`. Details: [references/consent-page.md](#hosted-reference-consent-page). Staging `https://staging.hub.sohopay.ai/agent/authorize`. Production `https://hub.sohopay.ai/agent/authorize`.

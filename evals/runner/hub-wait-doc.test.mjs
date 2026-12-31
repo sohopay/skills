@@ -125,3 +125,11 @@ test("a request the borrower declined ends the wait instead of running to the ca
   assert.match(wait, /do not propose again unless the borrower asks/);
   assert.doesNotMatch(wait, /looks the same as one who has not decided/);
 });
+
+test("the agent does not promise its proposed limits: the borrower sets them on the approval page", () => {
+  const skill = read("sohopay-authorize-agent/SKILL.md");
+  assert.match(skill, /\*\*The borrower sets the limits\.\*\*[^\n]*can show other starting amounts[^\n]*never report the amounts you proposed as the approved limits/);
+  const example = read("sohopay-setup/references/talking-to-the-user.md").split("\n").find((l) => l.includes("One thing left for you"));
+  assert.doesNotMatch(example, /\$/);
+  assert.match(example, /choose how much it may spend/);
+});
