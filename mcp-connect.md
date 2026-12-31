@@ -74,7 +74,7 @@ is exactly that failure.
 **Agent rule — start the login yourself, and keep it alive.** Do not hand the login command to the operator
 when you can run it. The operator's part is approving in the browser, nothing else.
 
-1. **Run the harness login command yourself** (`claude mcp login {MCP_SERVER_ID}`, `codex mcp login {MCP_SERVER_ID}`, `hermes mcp login {MCP_SERVER_ID}`) so that your environment will not cut it off, in one of two ways: a foreground command with your tool's timeout raised to **at least 5 minutes**, or a background job that you check on. Run it alone: never chain it with other commands (`;`, `&&`, `|`) and never wrap it in `timeout`.
+1. **Run the harness login command yourself** (for Claude Code, the wrapped form under "Register per harness"; `codex mcp login {MCP_SERVER_ID}`, `hermes mcp login {MCP_SERVER_ID}`) so that your environment will not cut it off, in one of two ways: a foreground command with your tool's timeout raised to **at least 5 minutes**, or a background job that you check on. Run it alone: never chain it with other commands (`;`, `&&`, `|`) and never wrap it in `timeout`.
 2. **Tell the operator once, in one line,** that their browser is opening and that they approve the SohoPay connection there. The approval is theirs: never approve, click through or fill in the consent page for them, even when you have a browser tool.
 3. **Wait for the command to finish.** Do not end the turn, do not abandon the job, and do not ask the operator to tell you when they are done. A foreground command returns when login ends. For a background job, check that it is still running until it exits; do not assume it finished. Success is **exit code 0 and then the harness listing the server as connected**; only then run the read-only smoke call and continue the checklist in the same turn. Anything else is a failed attempt.
 4. **Keep the login output out of chat.** It can contain the authorization URL with its `state` and challenge values. The operator's browser has already opened, so do not repeat or quote that output.
@@ -141,13 +141,18 @@ authorization server advertises it).
 # Idempotent check:
 claude mcp get {MCP_SERVER_ID} || claude mcp list
 
-# Add without a header so OAuth discovery engages:
-claude mcp add {MCP_SERVER_ID} --transport http {MCP_URL}
+# Add without a header so OAuth discovery engages. User scope: SohoPay works in every folder, not only this one:
+claude mcp add --scope user {MCP_SERVER_ID} --transport http {MCP_URL}
 
 # Authorize: the agent runs this as a long-running command (see "OAuth browser login" above).
-# Operator fallback: the same command in a Terminal tab, or /mcp inside Claude Code → "Authenticate".
-claude mcp login {MCP_SERVER_ID}
+# This command needs a terminal, and your own shell is not one, so give it one.
+# Linux:
+script -qec "claude mcp login {MCP_SERVER_ID}" /dev/null
+# macOS:
+script -q /dev/null claude mcp login {MCP_SERVER_ID}
 ```
+
+Run without that wrapper, the login stops at once with `this isn't an interactive terminal` and no browser opens. That message is not your one attempt: run the wrapped command. On Windows, or when `script` is missing or the wrapped command fails, ask the operator to type `/mcp` in this same Claude Code session, choose `{MCP_SERVER_ID}` and then **Authenticate**. That needs no second terminal, and the tools load in this session.
 
 Do **not** add `--header "Authorization: ..."` here — if the server rejects a
 supplied header, Claude Code marks the connection failed instead of falling back to OAuth.
@@ -245,7 +250,7 @@ export SOHO_TOKEN=<oauth-access-token>
 
 Then register with the token as a bearer header. Use exactly one path — token OR OAuth, never both:
 
-- **Claude Code:** `claude mcp add {MCP_SERVER_ID} --transport http {MCP_URL} --header "Authorization: Bearer $SOHO_TOKEN"`
+- **Claude Code:** `claude mcp add --scope user {MCP_SERVER_ID} --transport http {MCP_URL} --header "Authorization: Bearer $SOHO_TOKEN"`
 - **Cursor** (`~/.cursor/mcp.json`): `"headers": { "Authorization": "Bearer ${env:SOHO_TOKEN}" }` — keep the `${env:NAME}` form; a bare `${SOHO_TOKEN}` is sent literally.
 - **Codex** (`~/.codex/config.toml`): add `bearer_token_env_var = "SOHO_TOKEN"` (Codex has no generic `headers` field; it sends `Authorization: Bearer <token>`).
 - **Hermes** (`~/.hermes/config.yaml`, under `mcp_servers:`): a `headers` mapping with `Authorization: "Bearer ${SOHO_TOKEN}"`. Hermes resolves the bare `${SOHO_TOKEN}` form from `~/.hermes/.env` or your shell — correct for Hermes (unlike Cursor, which needs `${env:...}`).

@@ -92,3 +92,17 @@ test("an old Codex that cannot sign in is updated by the operator, not worked ar
   assert.match(doc, /No authorization support detected[^\n]*npm i -g @openai\/codex@latest/);
   assert.match(doc, /0\.128\.0[^\n]*0\.180\.0/);
 });
+
+test("the agent can start the Claude Code login itself, although its shell is not a terminal", () => {
+  const doc = read("sohopay-mcp-connect/references/harnesses.md");
+  assert.ok(doc.includes('script -qec "claude mcp login {MCP_SERVER_ID}" /dev/null'), "Linux wrapper");
+  assert.ok(doc.includes("script -q /dev/null claude mcp login {MCP_SERVER_ID}"), "macOS wrapper");
+  assert.match(doc, /isn't an interactive terminal/);
+  assert.match(doc, /`\/mcp`[^\n]*Authenticate/);
+});
+
+test("Claude Code gets SohoPay for every folder, not only the current one", () => {
+  const doc = read("sohopay-mcp-connect/references/harnesses.md");
+  assert.ok(doc.includes("claude mcp add --scope user {MCP_SERVER_ID} --transport http {MCP_URL}"));
+  assert.doesNotMatch(doc, /claude mcp add \{MCP_SERVER_ID\}/);
+});
