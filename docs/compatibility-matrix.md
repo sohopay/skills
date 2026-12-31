@@ -30,7 +30,8 @@ The permission modes differ, so the two columns are not a like-for-like comparis
 - **Codex: carrying on after approval.** The waiting rule was made stricter after this run. That change has not been tested in Codex.
 - **Codex: permission for each check.** Codex asked before every `get_context` call, so waiting for the borrower needs clicks even when the agent keeps checking.
 - **Codex: sign-in renewal.** Codex lost the SohoPay connection when it renewed its sign-in, because the server refused the `scope` field in the request. Until the server accepts it, sign in again.
-- **Codex: sandbox.** Codex runs commands in a sandbox without network access, so it asks for permission several times. Started without the options above, it was in "Approve for me" mode and stopped at the first step: it never asked to download the first doc. The setup docs cannot fix that, because they had not been read yet. Until the setup prompt covers it, start Codex with those options, and add them to the restart command too.
+- **Codex: sandbox.** Codex runs commands in a sandbox without network access, so it asks for permission several times.
+- **Codex outside a Git project.** Started as plain `codex` in a folder that is not a Git project, with no saved permission settings, Codex 0.180.0 rejects every request to leave the sandbox without asking the person, so setup stops at a download. `/status` shows this as `Workspace (granular)`. It is a known Codex report ([openai/codex#56732](https://github.com/openai/codex/issues/56732)), and no wording in the prompt or docs can turn it off. In a Git project, or with `--approve-for-me` or the options above, Codex can ask. Only the options above were used for a full setup.
 - **Codex 0.128.0** cannot sign in. Update it.
 
 ## Not tested
