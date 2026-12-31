@@ -57,3 +57,15 @@ for (const path of POINTING_DOCS) {
     assert.doesNotMatch(doc, /relay `hub\.open_url` and end the turn/);
   });
 }
+
+test("after approval the agent signs in again by itself, once, and keeps its key", () => {
+  const before = section(context(), "### Before approval (the status form)");
+  assert.doesNotMatch(before, /tell the user to reconnect SohoPay in their app/);
+  assert.match(before, /run the app's own login command again/);
+  assert.match(before, /existing key/);
+  assert.match(before, /Do this once/);
+});
+
+test("the login rules allow that second sign-in", () => {
+  assert.match(read("sohopay-mcp-connect/references/harnesses.md"), /`reauthorize: true`/);
+});

@@ -27,7 +27,7 @@ when you can run it. The operator's part is approving in the browser, nothing el
 2. **Tell the operator once, in one line,** that their browser is opening and that they approve the SohoPay connection there. The approval is theirs: never approve, click through or fill in the consent page for them, even when you have a browser tool.
 3. **Wait for the command to finish.** Do not end the turn, do not abandon the job, and do not ask the operator to tell you when they are done. A foreground command returns when login ends. For a background job, check that it is still running until it exits; do not assume it finished. Success is **exit code 0 and then the harness listing the server as connected**; only then run the read-only smoke call and continue the checklist in the same turn. Anything else is a failed attempt.
 4. **Keep the login output out of chat.** It can contain the authorization URL with its `state` and challenge values. The operator's browser has already opened, so do not repeat or quote that output.
-5. **One attempt.** Do not start a second login while the first is still waiting, and do not loop on failures.
+5. **One attempt.** Do not start a second login while the first is still waiting, and do not loop on failures. One later login is expected: after the borrower approves this agent, `get_context` can return `reauthorize: true`, and you run the same command once more by the same rules (`{SKILL:sohopay-onboard}` "Before approval").
 
 **Ask the operator to log in instead only when:**
 
