@@ -199,3 +199,13 @@ test("a signer command is tried before the agent says it cannot run", () => {
   const key = read("sohopay-onboard/references/workload-key.md");
   assert.match(key, /\*\*Try before you stop\.\*\*[^\n]*whatever your app calls its shell tool[^\n]*outside the sandbox/);
 });
+
+test("a key folder the sandbox blocks is retried outside the sandbox, without touching the signer's settings", () => {
+  const key = read("sohopay-onboard/references/workload-key.md");
+  const row = key.split("\n").find((l) => l.startsWith("| `KEY_PATH_INVALID` |"));
+  assert.match(row, /`cannot create`[^\n]*inside a sandbox[^\n]*same command once outside the sandbox/);
+  assert.match(row, /Any other case: stop and surface/);
+  assert.match(row, /never edit the signer config/);
+  assert.match(row, /never set `SOHOPAY_SIGNER_KEY_ROOTS`/);
+  assert.match(key, /from the first try, not only after a failure/);
+});

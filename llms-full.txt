@@ -1239,7 +1239,7 @@ Use the `terminal_id` from **Terminal id** in `{SKILLS_BASE}/x402-credit-pay.md#
 
 **Paste the terminal id itself** after `--terminal`, exactly as `terminal id` printed it. Never put it in a variable. Write `<signer>` exactly as the candidate that answered (`sohopay-signer` or `"$SOHOPAY_SIGNER"`) — never an absolute path to the binary and never `${SOHOPAY_SIGNER:-…}`.
 
-**Try before you stop.** "Bash call" here means one command in whatever your app calls its shell tool (`exec_command` in Codex). If that tool ran `sohopay-signer terminal id`, it can run these commands too. They write outside the current folder, so in a sandboxed app ask for permission to run them outside the sandbox. Never tell the operator that a signer command cannot run unless you ran it there and it failed.
+**Try before you stop.** "Bash call" here means one command in whatever your app calls its shell tool (`exec_command` in Codex). If that tool ran `sohopay-signer terminal id`, it can run these commands too. They write outside the current folder, so in a sandboxed app ask for permission to run them outside the sandbox from the first try, not only after a failure. Never tell the operator that a signer command cannot run unless you ran it there and it failed.
 
 Run each command below as **its own** Bash call: the command and its heredoc — nothing else. Never chain anything before or after it (no `;`, `&&` or `|`, no `echo`, no `timeout` wrapper, no `capabilities` / `verify-vectors` check in the same call). A key-touching call with anything else in it counts as an access to the key store.
 
@@ -1324,7 +1324,7 @@ Surface the signer's error **code** and stop. The same holds for the resolver st
 | `CROSS_BORROWER_KEY` | A key for a different borrower exists at the path. Stop and surface — never delete/move/rename the key file |
 | `TERMINAL_MISMATCH` | The key is bound to another terminal, or `--terminal` and the input `terminal_id` differ. Stop and surface — no destructive "fix" on your own. One path with the operator's say-so: the key was generated under a terminal id that is not the registered one, it was never registered (`get_context` still lists `REGISTER_AGENT_WORKLOAD_KEY`), and no other borrower is involved. Name the two terminal ids, say that removing the mis-bound key file and generating a new key for the registered terminal is the fix, ask once, and do nothing until the operator says yes |
 | `KEY_INTEGRITY_FAILED` | Stored public ≠ derived. Stop and **escalate to the human as possible tampering** |
-| `KEY_PATH_INVALID` | Stop and surface — never edit the signer config (`~/.config/sohopay-signer/config.json`) and never set `SOHOPAY_SIGNER_KEY_ROOTS` to widen roots |
+| `KEY_PATH_INVALID` | If the message says `cannot create` and you ran the command inside a sandbox, the sandbox blocked the key folder: ask for permission and run the same command once outside the sandbox. Any other case: stop and surface. Either way, never edit the signer config (`~/.config/sohopay-signer/config.json`) and never set `SOHOPAY_SIGNER_KEY_ROOTS` to widen roots |
 | `KEY_PERSIST_FAILED` | Surface the I/O failure; do not retry blindly |
 | `MALFORMED_INPUT` | Fix the call shape (e.g. a wrongly client-supplied `nonce`/`iat`) and retry correctly |
 | `INVALID_HARNESS` | `terminal id` got a harness outside its list. Stop and surface — never invent a harness name |
