@@ -86,3 +86,9 @@ test("Gemini CLI is stopped before anything is installed", () => {
   const prereqs = read("sohopay-setup/references/prereqs.md");
   assert.match(prereqs, /\*\*Gemini CLI is not supported yet\.\*\*[^\n]*STOP/);
 });
+
+test("an old Codex that cannot sign in is updated by the operator, not worked around", () => {
+  const doc = read("sohopay-mcp-connect/references/harnesses.md");
+  assert.match(doc, /No authorization support detected[^\n]*npm i -g @openai\/codex@latest/);
+  assert.match(doc, /0\.128\.0[^\n]*0\.180\.0/);
+});

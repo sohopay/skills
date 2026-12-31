@@ -134,6 +134,8 @@ codex mcp login {MCP_SERVER_ID}
 `auth = "oauth"` is the default; `codex mcp login` binds an ephemeral local callback
 port and opens the consent page in your browser.
 
+**Old Codex versions cannot sign in.** If the login fails with `No authorization support detected`, the installed Codex is too old: 0.128.0 fails this way and 0.180.0 works. Do not ask for a token and do not change the server URL. Ask the operator to update Codex the way they installed it (for npm: `npm i -g @openai/codex@latest`), start it again and paste the setup prompt again.
+
 **Hermes** — edit `~/.hermes/config.yaml` and add under the top-level `mcp_servers:` key, then log in:
 
 ```yaml
