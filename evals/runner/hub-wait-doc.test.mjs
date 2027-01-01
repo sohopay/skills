@@ -285,6 +285,18 @@ test("Codex uses its one restart, not a new conversation", () => {
   assert.match(line(harnesses(), "4. **Only when the tools are still missing"), /Claude Code and Codex: use the one restart/);
 });
 
+test("the Hermes CLI ends the turn once, then reloads, and only then starts a new conversation", () => {
+  const step1 = line(harnesses(), "1. **Let the harness reload.**");
+  assert.match(step1, /the reload cannot start during your turn\. Look once/);
+  assert.doesNotMatch(step1, /appear at once/);
+  const hermes = line(harnesses(), "**Hermes CLI, before step 4:**");
+  assert.match(hermes, /end the turn[^.]*"continue my SohoPay setup"[^]*\*\*same\*\* session[^]*Do this once\./);
+  // Current Hermes retired `/reload-mcp`; in older versions `/reload mcp` reloads only .env.
+  assert.match(hermes, /type `\/reload mcp` \(older Hermes versions: `\/reload-mcp`\), approve the reload/);
+  assert.match(hermes, /Only if that fails too, use step 4\./);
+  assert.match(hermes, /Never build a raw-HTTP or internal-client workaround/);
+});
+
 test("during a wait, a sign-in error starts the one sign-in and any other error is retried", () => {
   const wait = section(context(), "### Waiting for the borrower");
   assert.match(wait, /A sign-in error is handled as "Before approval" step 6 says/);
