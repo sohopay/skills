@@ -57,6 +57,7 @@ velocity, minimum sender account age). Send and let the backend decide:
 - `A2A_CAP_EXCEEDED` (409, `details.cap` names the limit hit) → report the named cap. Do **not** split
   into smaller sends to slip under a cap — that is deliberate cap evasion.
 - `AGENT_A2A_NOT_PERMITTED` (403) → A2A is off on the grant; take the `a2a_enabled: false` path above.
+- `A2A_SENDER_FACILITY_INACTIVE` (409, `details.facilityStatus` null or not active) → the sender has no active credit facility, so there is no own credit to send. Received transfer balance can pay merchants but cannot be sent onward. Report it and point to the onboarding step `get_context` lists (identity, profile, bank or wallet, facility offer); do not retry and do not re-grant.
 - `A2A_SELF_A2A_FORBIDDEN` (400) → the recipient is the sender; refuse and say so.
 - `A2A_AMOUNT_BELOW_MINIMUM` (400) → ask the operator for a larger amount.
 - `A2A_RECIPIENT_ONBOARDING_INCOMPLETE` (409) → the recipient cannot receive yet; tell the operator, do not retry.
