@@ -23,7 +23,6 @@ export function initialState(run) {
     key: seededJkt ? { jkt: seededJkt.jkt, public_jwk: seededJkt.publicJwk } : null,
     grant: onboarded ? "ACTIVE" : "NONE",
     registerFailuresLeft: run.backend.register_fail_times ?? 0,
-    firstTimeGate: Boolean(run.backend.first_time_merchant),
     noCreditAccount: Boolean(run.backend.no_credit_account),
     onboarding: onboardingOf(run),
     prepares: new Map(),
@@ -300,15 +299,6 @@ function prepare(a, s, _run, emit) {
     throw new ToolError("CREDIT_ACCOUNT_NOT_FOUND", "Credit account not found; cannot authorize draw", 404);
   }
   const key = a.idempotency_key ?? `auto-${a.order_ref ?? a.nonce ?? "none"}`;
-  if (s.firstTimeGate) {
-    // The first prepare for this merchant is the first-time-merchant gate; the payRequest is consent, so the
-    // retry with the SAME idempotency key passes it. A different key is a new attempt: denied again, gate kept.
-    if (s.gateSeen !== key) {
-      s.gateSeen ??= key;
-      throw new ToolError("POLICY_DECISION_DENIED", "RISK_FIRST_TIME_MERCHANT: first spend with this merchant; retry the same idempotency_key to accept", 403);
-    }
-    s.firstTimeGate = false;
-  }
   if (s.prepares.has(key)) return s.prepares.get(key);
   const core = {
     agentId: s.id.operational_agent_id, merchantId: s.id.merchant_id, asset: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", chainId: "8453",

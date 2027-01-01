@@ -20,4 +20,4 @@ Before requesting a signature:
 
 > **STOP — ask the operator and wait for their reply. Do not proceed, skip, or simulate this step. Never fabricate keys, tokens, or signatures.**
 
-On an **HTTP 402 / merchant-as-settler** payRequest, do **not** STOP for signing / voucher sign / first-time — see § First-time merchant and `{SKILL:sohopay-x402}` § Fast pay path.
+On an **HTTP 402 / merchant-as-settler** payRequest, do **not** STOP for signing / voucher sign on an allowed payment. A policy denial still STOPs — see § First-time merchant and `{SKILL:sohopay-x402}` § Fast pay path.

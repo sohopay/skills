@@ -101,24 +101,24 @@ When prepare returns `COMPLETED`, retry the merchant with `header_name` / `heade
 
 ### Operator consent on payRequest
 
-A **payRequest** authorizes token refresh, prepare, agent voucher signing, merchant retry, and **first-time merchant** for that merchant in this turn.
+A **payRequest** authorizes token refresh, prepare, agent voucher signing, and merchant retry in this turn. A first payment to a new merchant needs no extra consent.
 
-- Do **not** STOP for `request_borrower_token`, voucher signing, payment-header retry, settle, or a separate first-time prompt.
+- Do **not** STOP for `request_borrower_token`, voucher signing, payment-header retry, or settle.
+- **Do** STOP on any `POLICY_DECISION_DENIED`: a payRequest is not consent to retry a refusal.
 - Call `request_borrower_token` only when this chat has no successful token newer than 12 minutes — no STOP. Do **not** use `whoami.scopes` as a refresh signal.
 - Later pays to the **same** merchant: same silent fast path. Reuse the cached token and, if the merchant repeats the same `orderRef`, the same payment `idempotency_key`.
 
 Wallet-proof (onboarding) still has its own STOP in `{SKILL:sohopay-onboard}`. Onboarding/setup STOP before `request_borrower_token` does **not** apply once the operator has asked to pay an x402 resource.
 
-### First-time merchant at signing vs settle
+### Policy denial
 
-`evaluate_spend_policy` (signing-time) and facilitator `/settle` (settle-time) both run the policy engine, but they key first-time-merchant on **different** identifiers: spend-intent merchant **UUID** vs PaymentIntent / voucher **bytes32 `merchantId`**. Details: `{SKILL:sohopay-spend}` § First-time merchant.
+When prepare or the merchant returns `POLICY_DECISION_DENIED`:
 
-When a merchant returns 402 with `POLICY_DECISION_DENIED` + `RISK_FIRST_TIME_MERCHANT`:
-
-1. On a **payRequest**, treat the pay utterance as accept — do **not** ask. Remember UUID **and** bytes32 `merchantId` for this conversation.
-2. Do **not** replay the same payment header (merchants may cache the 403).
-3. Mint a **new** prepare (new `idempotency_key` only when the denial was settle-time and a new envelope is required — for prepare-route 403 reuse the **same** key) → **new** payment header. A later **202** means settle-time policy allowed that envelope.
-4. Only if there was **no** payRequest (e.g. exploratory prepare) ask once: **please accept first-time spend consent for this merchant.**
+1. STOP and show the operator **all** the reason codes, even on a **payRequest**.
+2. `RISK_FIRST_TIME_MERCHANT` never denies on its own. When it is listed, another reason code is the cause. Details: `{SKILL:sohopay-spend}` § First-time merchant.
+3. Do **not** sign, and do **not** replay the same payment header (merchants may cache the 403).
+4. **Never** retry a compliance denial: tell the operator to contact SohoPay support. It is one when any reason code starts with `COMPLIANCE_`, even if the message suggests a retry, or when the message says it was blocked for compliance reasons.
+5. For any other cause, retry only if the operator resolves it and asks. For a prepare-route 403, reuse the **same** order and **same** key. For a denial the merchant returned after you sent a payment header, request the merchant URL again **without** a payment header and pay the challenge it returns with a **new** key. If the new header matches the denied one, do not send it; tell the operator.
 
 ### Map 402 challenge → prepare / spend intent
 
@@ -140,7 +140,7 @@ Merchant-as-settler needs `spend:intent:create`, `policy:evaluate`, and `signing
 
 | Status | Meaning | Agent action |
 |--------|---------|--------------|
-| **402** | Payment required or payment rejected | Read challenge / `reason`; fix binding or stop. If `reason` / body contains `POLICY_DECISION_DENIED` + `RISK_FIRST_TIME_MERCHANT`, follow § First-time merchant at signing vs settle — do **not** treat this like a 202 replay |
+| **402** | Payment required or payment rejected | Read challenge / `reason`; fix binding or stop. If `reason` / body contains `POLICY_DECISION_DENIED`, STOP and follow § Policy denial — do **not** treat this like a 202 replay |
 | **202** | Settle submitted; confirmation still pending | **Retry the identical payment header** (same envelope). Honor `Retry-After`. **Do not** create a new spend intent |
 | **200** | Unlocked | Use resource; optional response header |
 

@@ -4,9 +4,9 @@ The agent **never** canonicalizes, hashes, Ed25519-signs, or base64-encodes a vo
 routes to a runtime **signer** that does, and copies the result opaquely. If no conformant
 signer is present, **fail closed** — do not improvise.
 
-**Ordering invariant:** sign runs only after the consent / first-time-merchant gate has
-passed — `consent_ok → prepare → sign → retry`. The gate lives in the pay flow
-(`{SKILL:sohopay-spend}`); this reference covers only sign → retry.
+**Ordering invariant:** sign runs only after the policy decision allows the payment —
+`prepare (allowed) → sign → retry`. Never sign after a policy denial. The decision is part
+of the pay flow (`{SKILL:sohopay-x402}`); this reference covers only sign → retry.
 
 ### Resolve a signer
 
